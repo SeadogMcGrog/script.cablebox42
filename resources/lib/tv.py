@@ -152,8 +152,9 @@ class TVWindow(xbmcgui.WindowXML):
         self.static_until = 0
         self.hold_until = 0
         self.toast_until = 0
-        self.careful_static = use_static_clip()
-        self.gui_sounds = GuiSounds()
+        self.gui_sounds = GuiSounds()        # the viewer's Play GUI sounds, read once, never changed
+        self.static_how = static_how(self.gui_sounds)    # clip / quick / silent
+        self.careful_static = self.static_how == "clip"
         self.sleep_at = 0
         self.guide_next = 0
         self.promo_next = 0
@@ -225,8 +226,7 @@ class TVWindow(xbmcgui.WindowXML):
                 K.log_err("overlay: %s" % exc)
                 self.overlay = None
         xbmc.executebuiltin("InhibitScreensaver(true)")
-        if not self.careful_static:          # our sounds are interface sounds: on for the whole session
-            self.gui_sounds.start()
+        self.note_sound_fallback()
         if not self.lineup.channels:
             self.set_mode("card")
             self.card("CableBox 42", _("No channels yet"), _("Open the add-on and choose 'Build my lineup'"), "")
@@ -291,7 +291,6 @@ class TVWindow(xbmcgui.WindowXML):
         self.clear_music()               # or Kodi carries on with the guide's music afterwards
         if power_off and K.setting_bool("power_effect", True):
             stopped = self.play_power_off() or stopped
-        self.gui_sounds.stop()               # the viewer's own interface sound setting back
         if self.playing_ours():
             try:
                 self.player.stop()
@@ -413,7 +412,7 @@ class TVWindow(xbmcgui.WindowXML):
             elif static and self.static_on:
                 self.setProperty("static", "1")
                 self.static_until = time.time() + 0.45
-                if self.static_sound:
+                if self.static_sound and self.static_how == "quick":
                     xbmc.playSFX(K.media("static.wav"), False)
             self.lineup.schedule(ch)
             self.tick()
@@ -2160,9 +2159,28 @@ class TVWindow(xbmcgui.WindowXML):
         except Exception as exc:
             K.log_err("tip: %s" % exc)
 
+    def note_sound_fallback(self):
+        """The quick static (or turn-off sound) wanted, but the viewer's Play GUI sounds
+        doesn't let Kodi play it: the menu says once how to get it (never the TV)."""
+        try:
+            quick = not use_static_clip()
+            static = quick and self.static_on and self.static_sound and self.static_how != "quick"
+            power = quick and K.setting_bool("power_effect", True) and power_off_how(self.gui_sounds) != "quick"
+            if not (static or power):
+                return
+            st = K.load_state()
+            if st.get("gui_hint_told") or st.get("gui_hint_due"):
+                return
+            K.update_state({"gui_hint_due": 1})
+            K.log("gui sounds: static %s, turn-off %s (Play GUI sounds %s)" %
+                  (self.static_how, power_off_how(self.gui_sounds), self.gui_sounds.mode), xbmc.LOGINFO)
+        except Exception as exc:
+            K.log_err("gui sounds hint: %s" % exc)
+
     def play_power_off(self):
         """Returns when the programme actually stopped (quick turn-off), or None."""
-        if not use_static_clip():
+        how = power_off_how(self.gui_sounds)
+        if how != "clip":
             # Kodi switching the TV's refresh rate for a new video blanks the
             # screen for a second or two (common on CoreELEC), which would hide
             # a clip: draw the turn-off over the picture instead, sound as an
@@ -2183,10 +2201,11 @@ class TVWindow(xbmcgui.WindowXML):
                 pass
             self.setProperty("poweroff", "1")    # the flash hides the picture going away
             stopped = self.release_audio()
-            try:
-                xbmc.playSFX(K.media("power_off.wav"), False)
-            except Exception:
-                pass
+            if how == "quick":                   # "silent": Play GUI sounds is Never and a clip would blank
+                try:
+                    xbmc.playSFX(K.media("power_off.wav"), False)
+                except Exception:
+                    pass
             xbmc.sleep(1100)
             return stopped
         clip = self.POWER_OFF
@@ -2231,7 +2250,8 @@ class TVWindow(xbmcgui.WindowXML):
                     break
             except Exception:
                 break
-            xbmc.sleep(20)
+            if K.closing(0.02):
+                break
         stopped = time.time()
         # Kodi reopens its audio output for interface sounds just after the
         # player reports stopped; a sound sent in that moment loses its start
@@ -2988,8 +3008,7 @@ class TVWindow(xbmcgui.WindowXML):
         self.tune(ch)
 
 
-GUI_SOUNDS_ALWAYS = 2      # Kodi: 0 never, 1 only when playback is stopped, 2 always
-GUI_SOUNDS_IDLE = 1
+GUI_SOUNDS_NEVER, GUI_SOUNDS_IDLE, GUI_SOUNDS_ALWAYS = 0, 1, 2   # Kodi's Play GUI sounds
 STATIC_AUTO, STATIC_QUICK, STATIC_CLIP = 0, 1, 2
 
 
@@ -3022,96 +3041,76 @@ def use_static_clip():
 
 
 class GuiSounds(object):
-    """Kodi's interface sounds while CableBox is on.
+    """Kodi's 'Play GUI sounds', read once when the TV comes on - and never changed.
 
-    The static and the turn-off sound are Kodi interface sounds, which Kodi only
-    plays during a video with 'Play GUI sounds' set to Always.  CableBox sets
-    Always once when the TV comes on and puts the viewer's own setting back when
-    it goes off (or next time, if Kodi was closed before that).
-
-    Never switched per channel change: in Kodi 21 every change of that setting
-    rebuilds the whole audio output, and doing it twice on each channel change,
-    while one programme closes and the next opens, made the sound sputter and
-    could leave HDMI audio unable to reopen at all (CoreELEC) until Kodi was
-    restarted.  The price is that Kodi's own button clicks are heard while the
-    TV is on - like a cable box that beeps."""
+    The quick static and the turn-off sound are Kodi interface sounds.  Kodi mixes one
+    into a playing programme only with 'Play GUI sounds' set to Always; with 'Only when
+    playback stopped' (Kodi's default) it plays them when nothing is playing.  CableBox
+    takes the viewer's setting as it is: Kodi settings are not the add-on's to change,
+    not even for a moment, and in Kodi 21 every change of this one rebuilds the whole
+    audio output (switching it on each channel change made the sound sputter and could
+    leave CoreELEC HDMI audio unable to reopen until Kodi restarted).  Read once per
+    session, never per channel change."""
     SETTING = "audiooutput.guisoundmode"
 
     def __init__(self):
-        self.active = False
-        self.orig = None
-
-    def _get(self):
-        try:
-            v = K.rpc("Settings.GetSettingValue", {"setting": self.SETTING}).get("value")
-            return None if v is None else int(v)
-        except Exception:
-            return None
-
-    def _set(self, v):
-        try:
-            K.rpc("Settings.SetSettingValue", {"setting": self.SETTING, "value": int(v)})
-        except Exception as exc:
-            K.log_err("gui sounds: %s" % exc)
-
-    FILE = os.path.join(K.PROFILE, "gui_sounds.json")     # {"orig": n, "active": bool}; GuiSounds writes it alone
-
-    def _saved(self):
-        """The backup file (and, once, the old state.json key) as {"orig", "active"};
-        None when the file is there but can't be read."""
-        try:
-            d = K._read_state(self.FILE)
-        except K.StateUnreadable as exc:
-            K.log_err("gui sounds: %s unreadable (%s)" % (os.path.basename(self.FILE), exc))
-            return None
-        legacy = K.load_state().get("gui_sounds_orig")      # builds before ~all10 kept it in state.json
-        if legacy is not None and not d.get("active"):
-            d = {"orig": int(legacy), "active": True}
-        return d
+        self.mode = None
+        self.read = False
 
     def start(self):
-        """Once, before anything plays: Always, for the whole time the TV is on.  The
-        viewer's own value goes to gui_sounds.json first (only this class writes it, so
-        nothing else can wipe it); a session Kodi closed before it ended left
-        "active": true there, and its "orig" is the one to keep."""
-        cur = self._get()
-        if cur is None:
-            return
-        saved = self._saved()
-        if saved and saved.get("active") and saved.get("orig") is not None:
-            orig = int(saved["orig"])               # left over: Kodi closed while CableBox was on
-        else:
-            orig = cur
-        self.orig = orig
-        if saved is not None:                       # never written over when it couldn't be read
-            K.update_state({"orig": orig, "active": True}, path=self.FILE)
-        K.update_state({"gui_sounds_orig": K.DELETE})
-        K.log("gui sounds: viewer's setting %d (now %d)" % (orig, cur), xbmc.LOGINFO)
-        if cur != GUI_SOUNDS_ALWAYS:
-            self._set(GUI_SOUNDS_ALWAYS)
-            xbmc.sleep(150)                         # Kodi's audio output reopens once, before any programme
-        self.active = True
+        """Kodi's value for this TV session (None if it couldn't be read)."""
+        if not self.read:
+            self.read = True
+            try:
+                v = K.rpc("Settings.GetSettingValue", {"setting": self.SETTING}).get("value")
+                self.mode = None if v is None else int(v)
+            except Exception:
+                self.mode = None
+            K.log("gui sounds: Play GUI sounds is %s" % self.mode, xbmc.LOGINFO)
+        return self.mode
+
+    def during_video(self):
+        """Can an interface sound be heard over a playing programme?  (Unknown: assume so.)"""
+        m = self.start()
+        return m is None or m == GUI_SOUNDS_ALWAYS
+
+    def when_stopped(self):
+        """...or once the programme has stopped (the turn-off sound)?"""
+        m = self.start()
+        return m is None or m != GUI_SOUNDS_NEVER
 
     def loud(self, secs):
-        """Kept for the callers: interface sounds are already on for the session."""
+        """Kept for the callers: nothing to switch."""
         return
 
     def tick(self, now):
         return
 
     def stop(self):
-        """Once, after the last programme has stopped: the viewer's own setting back."""
-        if not self.active:
-            return
-        self.active = False
-        orig = self.orig
-        saved = self._saved()                       # read again: right even if start's read failed
-        if saved and saved.get("active") and saved.get("orig") is not None:
-            orig = int(saved["orig"])
-        if orig is not None and orig != GUI_SOUNDS_ALWAYS:
-            self._set(orig)
-        if saved is not None and orig is not None:
-            K.update_state({"orig": orig, "active": False}, path=self.FILE)
+        return
+
+
+def static_how(gui):
+    """How the static between channels sounds this session: "clip" (a short video clip
+    with its own sound), "quick" (an interface sound over the picture) or "silent"
+    (the picture static only).  Quick needs Play GUI sounds = Always; otherwise the
+    clip, unless the display switches refresh rate per video (a clip would blank the
+    screen), where the static is silent."""
+    if use_static_clip():
+        return "clip"
+    if gui.during_video():
+        return "quick"
+    return "silent" if refresh_rate_switching() else "clip"
+
+
+def power_off_how(gui):
+    """The same choice for the turn-off: its sound plays after the programme has
+    stopped, which Kodi allows unless Play GUI sounds is Never."""
+    if use_static_clip():
+        return "clip"
+    if gui.when_stopped():
+        return "quick"
+    return "silent" if refresh_rate_switching() else "clip"
 
 
 last_exit = None     # how the last TV session ended (see run())

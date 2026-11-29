@@ -88,10 +88,16 @@ A task often starts as "implement `briefs\<name>.md`".
   `audiooutput.guisoundmode` (and the other settings in `ActiveAESettings.cpp`)
   rebuilds the whole audio output. Toggling it on every channel change made sound
   sputter and wedged CoreELEC HDMI audio ("CAESinkALSA::Initialize - Unable to open
-  the requested channel layout", every 0.5 s until Kodi restarts). Since 1.1.1
-  `GuiSounds` sets *Always* once at TV start and restores the user's value at TV
-  stop (crash recovery: `gui_sounds_orig` in state.json). Kodi's own button clicks are
-  therefore audible while the TV is on — documented, accepted.
+  the requested channel layout", every 0.5 s until Kodi restarts).
+- **Never change a Kodi setting, not even for a moment or to put it back** (Kodi repository
+  review of 1.2.0, 29 Nov). No `Settings.SetSettingValue` anywhere in `resources/lib`; reading
+  (`GetSettingValue`) is fine. 1.1.1-1.2.0 set *Play GUI sounds* to Always while the TV was on and
+  switched off *Pause when searching for subtitles* during a search. Since 1.2.1 `GuiSounds` only
+  reads *Play GUI sounds* once at TV start: `tv.static_how` = quick (Always) / clip / silent (clip
+  would blank: refresh switching), `power_off_how` = quick unless Never (the sound plays after the
+  stop). `tv.note_sound_fallback` -> state `gui_hint_due`, said once in the menu (`manager.gui_sounds_hint`).
+  1.2.0's leftovers (`gui_sounds.json` "active", `gui_sounds_orig`, `cc_pause_orig`) are never put
+  back: `manager.kodi_settings_leftovers` says once what changed and deletes them.
 - **DTS passthrough: never open a DTS file at an offset** (N2, 18 Nov). Kodi 21's passthrough
   parser can misread the first DTS-HD MA frame after a StartOffset open ('SyncDTS - dts stream
   detected (6 channels ... syncword: 0x5b48fc8e ... framesize 3612)'; Planet Earth II S01E03 at
@@ -101,14 +107,14 @@ A task often starts as "implement `briefs\<name>.md`".
   output-device switch while stuck do NOT clear it. Opened at 0 and seeked to the same spots it never
   stuck (the stream is already DTS-HD; the seek's misread keeps the type): `tv.dts_risky` /
   `seek_dts` (library audio codec via Files.GetFileDetails). Safety net `audiowatch.py` (service
-  thread, tails kodi.log): TV on -> RestartApp + `resume_tv`; TV off -> asks. With *DTS-HD capable
+  thread, tails kodi.log): asks *Restart Kodi* / *Not now* (TV on or off, since 1.2.1); TV on + yes ->
+  `resume_tv`, then RestartApp. With *DTS-HD capable
   receiver* off the same misread reads as 'dtsHD (core)' and plays (19 Nov): the wedge needs DTS-HD on. Tools:
   `.claude/tools/n2/dts_probe.py`, `dts_wedge.py`, `flip_test.py`.
 - **state.json: only `K.update_state()` writes it** (lock, fresh read, only its keys, own temp file,
   never over an unreadable file); `K.load_state()` reads. The old shared `state.json.tmp` + read-
   modify-write lost cc_on / last_channel / gui_sounds_orig when two saves met (TV start);
-  `.claude/tools/state_race.py` proves it (old code FAIL, new PASS). Play GUI sounds' backup is
-  `gui_sounds.json` (GuiSounds alone writes it; `active` = a session Kodi closed mid-way).
+  `.claude/tools/state_race.py` proves it (old code FAIL, new PASS).
 - **Never change Kodi's volume from the add-on** (it shows the volume bar, changes the
   viewer's own volume, and stays wrong if anything fails). No `Application.SetVolume` /
   `SetMute` and no volume-step fades: promo themes play at the file's own level and are
@@ -330,6 +336,9 @@ A task often starts as "implement `briefs\<name>.md`".
   process it still holds the values from when it was made, and `setSetting` writes them all back (rig, 19 Nov:
   a script's old object wrote `chapters_status` and Promo look went back to Early-90s after the viewer's OK).
   Write with `K.set_setting` (a fresh object each time); read with `K.setting`.
+- **Waits in loops use `K.closing(secs)`** (`xbmc.Monitor().waitForAbort` per thread, a plain sleep
+  outside Kodi), never `xbmc.sleep` / `time.sleep`, and stop when it returns True: the kodi-review bot
+  flags `py.sleep-loop`, and a long loop must not hold up Kodi's exit.
 - `kodi-addon-checker` rejects `<news>` over 1500 characters. Keep the newest release
   notes there and the full history in `changelog.txt`.
 

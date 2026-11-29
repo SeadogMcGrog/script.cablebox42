@@ -73,8 +73,7 @@ def nudge_enabled():
     return mode == NUDGE_ALWAYS or _is_coreelec()
 
 
-PAUSE_SETTING = "subtitles.pauseonsearch"
-PAUSE_ORIG = "cc_pause_orig"           # state.json key while the search is open
+PAUSE_ORIG = "cc_pause_orig"           # 1.2.0's state.json key (it switched Kodi's setting off): the menu tells once
 
 KEYMAP = "special://profile/keymaps/cablebox42-captions.xml"
 KEYMAP_XML = """<?xml version="1.0" encoding="UTF-8"?>
@@ -132,7 +131,7 @@ def _lang_name(code):
     return code or _("Unknown language")
 
 
-# ------------------------------------------------------------------ Kodi setting swap
+# ------------------------------------------------------------------ Kodi settings (read only)
 def _get_setting(sid):
     try:
         return K.rpc("Settings.GetSettingValue", {"setting": sid}).get("value")
@@ -140,27 +139,9 @@ def _get_setting(sid):
         return None
 
 
-def _set_setting(sid, value):
-    try:
-        K.rpc("Settings.SetSettingValue", {"setting": sid, "value": value})
-    except Exception as exc:
-        K.log_err("captions setting %s: %s" % (sid, exc))
-
-
-def restore_leftovers():
-    """Kodi closed while the subtitle search was open: put its setting back.
-    Called when the TV starts and by the service when Kodi starts."""
-    st = K.load_state()
-    if PAUSE_ORIG not in st:
-        return
-    _set_setting(PAUSE_SETTING, bool(st[PAUSE_ORIG]))
-    K.update_state({PAUSE_ORIG: K.DELETE})
-
-
 class Captions(object):
     def __init__(self, player):
         self.player = player
-        restore_leftovers()
         st = K.load_state()
         # never chosen = off, as the menu says (it used to leave Kodi's per-file
         # "subtitles on" memory alone: subtitles popped on and went full screen)
@@ -765,29 +746,23 @@ class Captions(object):
         return ""
 
     def search(self, video_path):
-        """Kodi's own subtitle search, without pausing live TV.  Whatever it
-        downloads becomes this programme's captions, after the breaks too."""
+        """Kodi's own subtitle search.  With the viewer's 'Pause when searching for
+        subtitles' on (Kodi's default) the programme pauses meanwhile; CableBox never
+        changes that setting, and live TV catches up on the clock afterwards, as after
+        any pause.  Whatever it downloads becomes this programme's captions, after the
+        breaks too."""
         before, before_cur, before_on = self.tracks()
-        swapped = _get_setting(PAUSE_SETTING) is True
-        if swapped:
-            K.update_state({PAUSE_ORIG: True})       # put back next start if Kodi closes meanwhile
-            _set_setting(PAUSE_SETTING, False)
         mon = xbmc.Monitor()
-        try:
-            xbmc.executebuiltin("ActivateWindow(subtitlesearch)")
-            for _i in range(30):                     # give it up to 3 s to open
-                if xbmc.getCondVisibility("Window.IsActive(subtitlesearch)") or mon.waitForAbort(0.1):
-                    break
-            waited = 0.0
-            while xbmc.getCondVisibility("Window.IsActive(subtitlesearch)") and waited < 900:
-                if mon.waitForAbort(0.25):
-                    break
-                waited += 0.25
-        finally:
-            if swapped:
-                _set_setting(PAUSE_SETTING, True)
-                K.update_state({PAUSE_ORIG: K.DELETE})
-        if xbmc.getCondVisibility("Player.Paused"):  # Kodi paused anyway: carry on, back on the clock
+        xbmc.executebuiltin("ActivateWindow(subtitlesearch)")
+        for _i in range(30):                         # give it up to 3 s to open
+            if xbmc.getCondVisibility("Window.IsActive(subtitlesearch)") or mon.waitForAbort(0.1):
+                break
+        waited = 0.0
+        while xbmc.getCondVisibility("Window.IsActive(subtitlesearch)") and waited < 900:
+            if mon.waitForAbort(0.25):
+                break
+            waited += 0.25
+        if xbmc.getCondVisibility("Player.Paused"):  # Kodi paused for the search: carry on, back on the clock
             try:
                 self.player.pause()
             except Exception:

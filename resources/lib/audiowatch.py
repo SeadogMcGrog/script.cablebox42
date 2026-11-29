@@ -13,8 +13,9 @@ The TV no longer opens DTS files partway in (tv.dts_risky: open at 0, then seek)
 wedged.  This is the safety net for anything else: the service tails kodi.log (`Watch`, its
 own thread).  Nothing inside a running Kodi clears the wedge - passthrough off and on, and
 another output device and back, were both tried on the N2 while it was stuck - so the only
-cure is a restart: with the TV on, CableBox restarts Kodi at once and the service tunes the
-same channel in again when Kodi is back (state `resume_tv`); with the TV off it asks."""
+cure is a restart, and CableBox asks first (TV on or off: a restart nobody asked for is a
+surprise).  Restart Kodi with the TV on: the service tunes the same channel in again when Kodi
+is back (state `resume_tv`)."""
 import os
 import re
 import threading
@@ -50,30 +51,26 @@ def bad_sync(line):
 
 
 def recover(why):
-    """Restart Kodi (the TV on: at once, coming back on the same channel; off: if the
-    viewer says so).  False when it didn't (said no, or too many restarts this hour)."""
+    """Ask the viewer (TV on or off) whether to restart Kodi; with the TV on it comes back
+    on the same channel.  False when it didn't (Not now, or too many restarts this hour)."""
     home = xbmcgui.Window(10000)
     now = time.time()
     recent = [t for t in (K.load_state().get("audio_restarts") or []) if now - t < 3600]
     if len(recent) >= MAX_RESTARTS:
         K.log_err("audio watch: %s - not restarting: %d restarts in the last hour" % (why, len(recent)))
         return False
-    tv_on = home.getProperty("cablebox42.running") == "1"
     K.log("audio watch: %s - Kodi's sound output is stuck until Kodi restarts" % why, xbmc.LOGWARNING)
-    if tv_on:
+    if not xbmcgui.Dialog().yesno(_("Sound output stuck"),
+                                  _("Kodi's sound stopped after a DTS programme and stays off until Kodi restarts."),
+                                  nolabel=_("Not now"), yeslabel=_("Restart Kodi")):
+        K.log("audio watch: restart declined", xbmc.LOGINFO)
+        return False
+    now = time.time()
+    save = {"audio_restarts": recent + [now]}
+    if home.getProperty("cablebox42.running") == "1":       # read now: the TV may have gone off meanwhile
         ch = home.getProperty("cablebox42.channel")
-        K.update_state({"resume_tv": {"ch": int(ch) if ch.isdigit() else None, "at": now},
-                        "audio_restarts": recent + [now]})
-        xbmcgui.Dialog().notification(K.ADDON_NAME, _("Sound output stuck - restarting Kodi"),
-                                      xbmcgui.NOTIFICATION_WARNING, 4000, False)
-        xbmc.sleep(2500)
-    else:
-        if not xbmcgui.Dialog().yesno(_("Sound output stuck"),
-                                      _("Kodi's sound stopped after a DTS programme and stays off until Kodi restarts."),
-                                      nolabel=_("Not now"), yeslabel=_("Restart Kodi")):
-            K.log("audio watch: restart declined", xbmc.LOGINFO)
-            return False
-        K.update_state({"audio_restarts": recent + [now]})
+        save["resume_tv"] = {"ch": int(ch) if ch.isdigit() else None, "at": now}
+    K.update_state(save)
     K.log("audio watch: restarting Kodi", xbmc.LOGWARNING)
     xbmc.executebuiltin("RestartApp")
     return True

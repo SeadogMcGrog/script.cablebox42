@@ -1,3 +1,30 @@
+v1.2.1 (2026-11-29)
+- CableBox no longer changes any Kodi setting, not even for a moment and not
+  to put one back (Kodi repository review). 1.2.0 set 'Play GUI sounds' to
+  Always while the TV was on and switched off 'Pause when searching for
+  subtitles' during a subtitle search
+- Static and turn-off sounds: with your own 'Play GUI sounds' on Always the
+  quick static plays as before. Otherwise the static plays as the video clip
+  (as with 'Static plays as: Video clip'), or without sound where a clip would
+  blank the screen (Adjust display refresh rate on). The turn-off sound plays
+  after the programme has stopped, which Kodi allows unless 'Play GUI sounds'
+  is Never. The CableBox menu says once how to get the quick sound: Settings >
+  System > Audio > Play GUI sounds > Always
+- Subtitle search with the TV on follows Kodi's 'Pause when searching for
+  subtitles': if Kodi pauses, the programme pauses, and the channel catches up
+  with the clock afterwards
+- A setting 1.2.0 left changed because Kodi closed while the TV was on (or
+  during a subtitle search) is not put back: the CableBox menu says once what
+  your own value was and where to change it
+- Stuck sound output after a DTS programme with the TV on: CableBox asks
+  'Restart Kodi' / 'Not now', as with the TV off, instead of restarting after
+  a notification. Restart Kodi still comes back on the same channel
+- Kodi closes promptly while CableBox reads the library or its subtitle
+  folders: waits in those loops stop when Kodi is shutting down
+- addon.xml licence: MPL-2.0 AND CC0-1.0 AND OFL-1.1 AND Bitstream-Vera, for
+  the station logos and promo art (CC0), the Bebas Neue and DejaVu letter
+  pictures
+
 v1.2.0 (2026-11-25)
 - On from the start: promos in breaks, house ads mixed in with commercials,
   a show's own Promo / Trailer clips from its Extras folder, and summer reruns
@@ -12,7 +39,8 @@ v1.2.0 (2026-11-25)
   which never got stuck (N2: 158 fast channel changes, 65 DTS starts, 40 starts
   at the bad spots). If Kodi's sound output gets stuck anyway, CableBox notices
   within a second: with the TV on it restarts Kodi and comes back on the same
-  channel; with the TV off it asks (nothing inside a running Kodi clears it)
+  channel; with the TV off it asks (nothing inside a running Kodi clears it).
+  Since 1.2.1 it asks first with the TV on too
 - Fixed: subtitles showing with CC off, the last channel and the Play GUI
   sounds backup forgotten: two saves of CableBox's state file at once (as when
   the TV comes on) could leave it empty. Saves now take a lock, change only
