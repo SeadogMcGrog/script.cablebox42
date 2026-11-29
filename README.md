@@ -1354,7 +1354,7 @@ Each category is in the order Settings shows it, under the same headings.
 | *Changing channels* | | |
 | TV turn-on and turn-off effect | On | Switching on: the picture warms up from a bright line, the CableBox 42 title card, then your channel - press any button to skip it. Switching off (Back, *Turn off* or the sleep timer): the picture shrinks to a dot - as a short clip on Windows, drawn over the picture elsewhere (a new video would make a TV that switches refresh rate blank out). Both with sound |
 | Static between channels / Static sound | On / On | |
-| Static plays as | Automatic | *Quick*: Kodi interface sound over the picture, the fastest. *Video clip*: a short static clip with its own sound, slightly slower but picture and sound always match. *Automatic* uses the clip on Windows, which drops interface sounds between videos, unless *Adjust display refresh rate* is on. |
+| Static plays as | Automatic | *Quick*: Kodi interface sound over the picture, the fastest; needs Kodi's *Play GUI sounds* on **Always** (otherwise the static plays as the clip, or silently where the clip would blank the screen - the CableBox menu says so once). *Video clip*: a short static clip with its own sound, slightly slower but picture and sound always match. *Automatic* uses the clip on Windows, which drops interface sounds between videos, unless *Adjust display refresh rate* is on. |
 | *Picture* | | |
 | CRT effect | Off | Off / Subtle / Full |
 | *Captions* | | |
@@ -1532,17 +1532,32 @@ that some skins make for add-ons placed on their home menu.
 Kodi 21 can misread the first frame of a DTS / DTS-HD track opened partway in, and
 then can't open the sound output again until it restarts (passthrough on). CableBox
 opens DTS programmes at the start and jumps to the position, which avoids it; if
-Kodi's sound gets stuck anyway, CableBox restarts Kodi and comes back on the same
-channel (TV on) or asks first (TV off).
+Kodi's sound gets stuck anyway, CableBox asks *Restart Kodi* / *Not now* (TV on or
+off). With the TV on, *Restart Kodi* comes back on the same channel.
 
-**No static sound when changing channel, or only the first time.** Some
-systems, Windows especially, reset their audio output between videos and drop
-Kodi's interface sounds. Set *Settings → On screen → Static plays as* to
-**Video clip**. With *Quick*, CableBox handles Kodi's *Play GUI sounds* setting
-itself while the TV is on: button clicks stay silent during shows, the static
-still plays, and your own setting comes back when you turn the TV off. Avoid *Video clip* if your TV switches refresh rate
-for each video (*Adjust display refresh rate*), because it would blank the
-screen briefly on every change.
+**No static sound when changing channel, or only the first time.** The quick
+static is a Kodi interface sound, and Kodi plays one over a programme only when
+*Kodi Settings → System → Audio → Play GUI sounds* is **Always** (Kodi's default is
+*Only when playback stopped*). CableBox never changes Kodi's settings: with any
+other value it plays the static as a short video clip instead, or without sound
+when your TV switches refresh rate for each video (*Adjust display refresh rate*),
+where a clip would blank the screen on every change. The CableBox menu says this
+once. For the quick sound, set *Play GUI sounds* to **Always** (Kodi's own button
+clicks are then heard during shows too). Some systems, Windows especially, reset
+their audio output between videos and drop interface sounds anyway: there, set
+*Settings → On screen → Static plays as* to **Video clip**.
+
+**The programme pauses while I search for subtitles.** That's Kodi's own
+*Pause when searching for subtitles* (*Kodi Settings → Player → Subtitles*, shown
+at the Advanced settings level), on by default. CableBox leaves it as you set it;
+after the search the channel catches up with the clock, as after any pause.
+
+**"CableBox no longer changes Kodi's settings" when the menu opens.** CableBox
+1.2.0 set *Play GUI sounds* to Always while the TV was on (and switched off *Pause
+when searching for subtitles* during a search), putting them back afterwards. If
+Kodi closed in between, the change stayed. 1.2.1 doesn't change Kodi's settings any
+more, not even to put them back: the message says once what your own value was and
+where to set it.
 
 **The guide says "Updating listings…"** That's normal right after installing or
 updating. Listings appear within a minute or two as each channel is prepared.

@@ -8163,9 +8163,6 @@ msgid "Holiday episodes of"
 msgstr ""
 
 
-msgctxt "#34600"
-msgid "Sound output stuck - restarting Kodi"
-msgstr ""
 
 msgctxt "#34601"
 msgid "Sound output stuck"
@@ -8205,4 +8202,24 @@ msgstr ""
 
 msgctxt "#34610"
 msgid "Still working - the menu comes back when it's done"
+msgstr ""
+
+msgctxt "#34611"
+msgid "Only when playback stopped"
+msgstr ""
+
+msgctxt "#34612"
+msgid "CableBox no longer changes Kodi's settings"
+msgstr ""
+
+msgctxt "#34613"
+msgid "CableBox 1.2.0 left Play GUI sounds on Always; yours was %s (Settings > System > Audio)."
+msgstr ""
+
+msgctxt "#34614"
+msgid "CableBox 1.2.0 left Pause when searching for subtitles off; yours was On (Settings > Player > Subtitles, Advanced level)."
+msgstr ""
+
+msgctxt "#34615"
+msgid "For the quick static sound, set Settings > System > Audio > Play GUI sounds to Always. Until then CableBox plays the static as a short clip, or without sound."
 msgstr ""

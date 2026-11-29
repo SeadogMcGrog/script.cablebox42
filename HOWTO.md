@@ -789,8 +789,10 @@ While a programme is on: **Menu → Caption options…**
 
 - Choose a subtitle track (language, forced, SDH…)
 - Load a subtitle file from disk
-- Search online (needs a Kodi subtitle add-on, e.g. OpenSubtitles) — live TV
-  doesn't pause while you search
+- Search online (needs a Kodi subtitle add-on, e.g. OpenSubtitles). With Kodi's
+  *Pause when searching for subtitles* on (Kodi's default; *Kodi Settings → Player →
+  Subtitles*, Advanced level) the programme pauses while you search, and the channel
+  catches up with the clock afterwards. CableBox doesn't change that setting.
 
 ### Use the remote's CC / subtitle button
 
@@ -1226,7 +1228,11 @@ No commercials folder is set for that channel, its commercials are switched off,
 or none of its clips can be read. *Breaks & clips* and *Check my videos*.
 
 **No static sound when changing channel (or only the first time).**
-*Settings → On screen → Static plays as → Video clip* (common on Windows).
+The quick static needs *Kodi Settings → System → Audio → Play GUI sounds → Always*;
+with Kodi's default (*Only when playback stopped*) CableBox plays the static as a
+short clip, or silently if your TV switches refresh rate for each video. CableBox
+never changes that setting itself, and its menu tells you once. On Windows:
+*Settings → On screen → Static plays as → Video clip*.
 
 **The sound sputters, freezes or stops after a few channel changes.**
 Update to 1.1.1 or later, then restart Kodi (on CoreELEC: `systemctl restart kodi`).
@@ -1238,23 +1244,25 @@ Kodi's sound output got stuck after a DTS / DTS-HD programme: Kodi 21 can misrea
 the first DTS frame when a file is opened partway in, and from then on it can't
 open the sound output until Kodi restarts (with passthrough on). From 1.2.0
 CableBox opens DTS programmes at the start and jumps to the right place, which
-avoids it. If it happens anyway, CableBox notices within a second: with the TV
-on, it restarts Kodi (about 20 seconds) and comes back on the same channel; with
-the TV off it asks *Restart Kodi* / *Not now*. By hand: restart Kodi (on CoreELEC:
-`systemctl restart kodi`).
+avoids it. If it happens anyway, CableBox notices within a second and asks
+*Restart Kodi* / *Not now*, with the TV on or off. *Restart Kodi* takes about 20
+seconds; with the TV on it comes back on the same channel. By hand: restart Kodi
+(on CoreELEC: `systemctl restart kodi`).
 
 **Subtitles show although captions are off.**
 Update to 1.2.0. Before it, two saves at the same moment (as when the TV comes
-on) could empty CableBox's own settings file, and with it your captions choice,
-the last channel and the backup of *Play GUI sounds*. Switch captions off once
+on) could empty CableBox's own settings file, and with it your captions choice
+and the last channel. Switch captions off once
 more (*Menu → Closed captions*) and it stays off.
 
 **I hear a click when I press a button while watching.**
-That's Kodi's own button sound. While the TV is on, CableBox lets Kodi play
-interface sounds (it needs them for the static and turn-off sounds), so Kodi's
-clicks are heard too. To silence them: *Kodi Settings → Interface → Skin →
-Navigation sounds → None* — but that also silences CableBox's static and
-turn-off sounds; *Static mode → Video clip* keeps the static sound in that case.
+That's Kodi's own button sound, heard during shows when *Kodi Settings → System →
+Audio → Play GUI sounds* is *Always*. CableBox doesn't change that setting (1.2.0
+set it to Always while the TV was on; 1.2.1 no longer does). For no clicks, choose
+*Only when playback stopped*: the static then plays as a short clip (or silently
+on a TV that switches refresh rate). *Kodi Settings → Interface → Skin → Navigation
+sounds → None* silences the clicks too, but also CableBox's quick static and
+turn-off sounds; *Static plays as → Video clip* keeps the static sound then.
 
 **No sound when turning the TV off.**
 Update to 1.1.0 or later. If it's still silent on a box that switches refresh

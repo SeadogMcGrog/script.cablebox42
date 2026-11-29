@@ -23,7 +23,7 @@ import xbmcvfs
 
 import os
 
-from .kodiutil import rpc, load_json, save_json, DURATIONS_FILE, PROFILE, log, setting_int
+from .kodiutil import rpc, load_json, save_json, DURATIONS_FILE, PROFILE, log, setting_int, closing
 from . import probe
 from . import titles as tnames
 
@@ -1458,7 +1458,8 @@ def musicvideos_refresh(abort=lambda: False, pause=None, sources=None, recheck=F
             break
         info = probe.media_info(p)
         if not (info and info.get("dur")) and not abort():
-            xbmc.sleep(500)              # a file that was busy a moment ago (copying, scanning): once more
+            if closing(0.5):           # a file that was busy a moment ago (copying, scanning): once more
+                break
             info = probe.media_info(p)
         if info and info.get("dur"):
             files[p] = {"s": _size(p), "d": round(info["dur"], 2), "f": info.get("fps") or 0,
@@ -1850,9 +1851,8 @@ def _paged(method, key, props):
         out.extend(items)
         total = (r.get("limits") or {}).get("total", 0)
         start += _PAGE
-        if not items or start >= total:
+        if not items or start >= total or closing(0.03):     # Kodi closing: what was read so far
             return out
-        xbmc.sleep(30)
 
 
 def _load_listing():
@@ -1901,7 +1901,8 @@ def _listing_dirs():
                 pass
             with _LISTING_LOCK:
                 _LISTING["dirs"][d] = subs
-            xbmc.sleep(10)
+            if closing(0.01):           # up to 200 folders on a slow share: never hold up Kodi's exit
+                return
 
 
 def _listing_kick():

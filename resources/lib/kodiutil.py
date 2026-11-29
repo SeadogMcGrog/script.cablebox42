@@ -136,6 +136,22 @@ def save_json(path, data):
 # can't be read is never written over.
 DELETE = object()                         # update_state({key: DELETE}) removes the key
 _STATE_THREAD_LOCK = threading.Lock()
+_WAITER = threading.local()
+
+
+def closing(secs):
+    """Wait `secs`; True when Kodi is shutting down (stop the loop).  Each thread has
+    its own xbmc.Monitor; outside Kodi (offline checks: no Monitor) a plain sleep."""
+    mon = getattr(_WAITER, "mon", None)
+    if mon is None:
+        try:
+            mon = _WAITER.mon = xbmc.Monitor()
+        except Exception:
+            mon = _WAITER.mon = False
+    if mon is False:
+        time.sleep(secs)
+        return False
+    return mon.waitForAbort(secs)
 
 
 class StateUnreadable(Exception):
@@ -166,7 +182,9 @@ def _file_lock(path, timeout=5.0):
                     if time.time() > end:
                         log_err("%s: lock busy for %.0f s, saving without it" % (os.path.basename(path), timeout))
                         break
-                    time.sleep(0.005 + random.random() * 0.01)
+                    if closing(0.005 + random.random() * 0.01):
+                        log("%s: Kodi is closing, saving without the lock" % os.path.basename(path))
+                        break
         except OSError as exc:
             log_err("%s: no lock file (%s)" % (os.path.basename(path), exc))
         try:
@@ -199,7 +217,8 @@ def _read_state(path, tries=8):
             err = "not an object"
         except (IOError, OSError, ValueError) as exc:
             err = exc
-        time.sleep(0.05)
+        if closing(0.05):                 # Kodi is closing: no more tries
+            break
     raise StateUnreadable(str(err))
 
 

@@ -1144,7 +1144,8 @@ class Busy(object):
     def _gone(self, most=1.0):
         t0 = time.time()
         while xbmc.getCondVisibility("Window.IsVisible(progressdialog)") and time.time() - t0 < most:
-            time.sleep(0.02)
+            if K.closing(0.02):
+                break
 
     def update(self, pct=None, text=None):
         with self.lock:
@@ -3815,6 +3816,86 @@ def menu_notes():
         home.setProperty("cablebox42.missing_told", "1")         # at most once per Kodi session
         K.update_state({"missing_told": at})
         D.notification(TITLE, _("Some planned episodes are missing; schedules updated"), time=5000)
+    try:
+        kodi_settings_leftovers()
+        gui_sounds_hint()
+    except Exception as exc:
+        K.log_err("menu notes: %s" % exc)
+
+
+GUI_SOUNDS_FILE = os.path.join(K.PROFILE, "gui_sounds.json")    # 1.2.0's backup of Play GUI sounds
+
+
+def _kodi_setting(sid):
+    """A Kodi setting's value (read only: CableBox never changes Kodi's settings)."""
+    try:
+        return K.rpc("Settings.GetSettingValue", {"setting": sid}).get("value")
+    except Exception:
+        return None
+
+
+def _gui_sounds_name(v):
+    names = {0: _("Never"), 1: _("Only when playback stopped"), 2: _("Always")}
+    try:
+        return names.get(int(v), str(v))
+    except (TypeError, ValueError):
+        return str(v)
+
+
+def kodi_settings_leftovers():
+    """1.2.0 switched two Kodi settings while the TV was on (or the subtitle search was
+    open) and put them back afterwards.  If Kodi closed first, the change stayed and
+    1.2.0 kept the viewer's own value: gui_sounds.json with "active": true, and
+    cc_pause_orig in state.json.  CableBox no longer changes Kodi's settings, not even to
+    put them back: say once what was changed and where to change it, then forget it."""
+    st = K.load_state()
+    try:
+        gs = K._read_state(GUI_SOUNDS_FILE)
+    except K.StateUnreadable:
+        gs = {}
+    orig = gs.get("orig") if gs.get("active") else None
+    if orig is None and st.get("gui_sounds_orig") is not None:       # builds before ~all10
+        orig = st.get("gui_sounds_orig")
+    pause = st.get("cc_pause_orig")
+    has_file = os.path.exists(GUI_SOUNDS_FILE)
+    if orig is None and pause is None and not has_file and "gui_sounds_orig" not in st:
+        return
+    lines = []
+    try:
+        orig = int(orig) if orig is not None else None
+    except (TypeError, ValueError):
+        orig = None
+    if orig is not None and orig != 2 and _kodi_setting("audiooutput.guisoundmode") != orig:
+        lines.append(_("CableBox 1.2.0 left Play GUI sounds on Always; yours was %s (Settings > System > Audio).") % _gui_sounds_name(orig))
+    if pause is not None and _kodi_setting("subtitles.pauseonsearch") != bool(pause):
+        lines.append(_("CableBox 1.2.0 left Pause when searching for subtitles off; yours was On (Settings > Player > Subtitles, Advanced level)."))
+    K.log("kodi settings left by 1.2.0: Play GUI sounds %s, subtitle pause %s - %s" %
+          (orig, pause, "telling the viewer" if lines else "already as before"), xbmc.LOGINFO)
+    if len(lines) == 1:
+        D.ok(_("CableBox no longer changes Kodi's settings"), lines[0])
+    elif lines:                                                   # more than the OK box's 4 lines
+        D.textviewer(_("CableBox no longer changes Kodi's settings"), "[CR][CR]".join(lines))
+    for f in (GUI_SOUNDS_FILE, GUI_SOUNDS_FILE + ".lock"):      # CableBox's own files
+        try:
+            if os.path.exists(f):
+                os.remove(f)
+        except OSError as exc:
+            K.log_err("%s: %s" % (os.path.basename(f), exc))
+    K.update_state({"cc_pause_orig": K.DELETE, "gui_sounds_orig": K.DELETE})
+
+
+def gui_sounds_hint():
+    """The TV played the static as a clip or without sound because Kodi's Play GUI
+    sounds isn't Always (tv.note_sound_fallback): say once how to get the quick sound."""
+    st = K.load_state()
+    if not st.get("gui_hint_due") or st.get("gui_hint_told"):
+        return
+    if _kodi_setting("audiooutput.guisoundmode") == 2:
+        K.update_state({"gui_hint_due": K.DELETE})          # set to Always meanwhile
+        return
+    K.update_state({"gui_hint_told": 1, "gui_hint_due": K.DELETE})
+    D.ok(_("Static sound"),
+         _("For the quick static sound, set Settings > System > Audio > Play GUI sounds to Always. Until then CableBox plays the static as a short clip, or without sound."))
 
 
 def _main_menu():
