@@ -369,8 +369,9 @@ A task often starts as "implement `briefs\<name>.md`".
 
 - **Where:** a WSL distro of its own, **`CableBoxRig`** (Ubuntu 26.04, Kodi 21.3, Xvfb,
   PulseAudio null sink you can record). Its disk is
-  `C:\Users\mrdav\AppData\Local\wsl\CableBoxRig\ext4.vhdx` (SSD: on G:, a USB hard
-  disk, a cold Kodi start took 20 s); snapshots go in `G:\CableBox42\rig\snapshots\`.
+  `G:\WSL\CableBoxRig\ext4.vhdx` (moved from the SSD to G:, a USB hard
+  disk, in Dec 2026: timings measured earlier on the SSD may now read slower; a cold Kodi start there took 20 s);
+  snapshots go in `G:\CableBox42\rig\snapshots\`.
   Outside the repo; it survives
   sessions, reboots and `wsl --shutdown`. Inside: Kodi profile `/root/.kodi`, test
   library `/root/library/tv` (Seinfeld, Friends, Mr. Bean, Star Trek TNG), outputs

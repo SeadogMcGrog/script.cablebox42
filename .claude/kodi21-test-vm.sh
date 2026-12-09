@@ -6,7 +6,7 @@
 # hardware-accurate: use it to catch errors and regressions; the N2 has the final word.
 #
 # On Windows the rig is a WSL distro of its own, CableBoxRig, kept for good: its disk in
-# %LOCALAPPDATA%\wsl\CableBoxRig\ (SSD), snapshots in G:\CableBox42\rig\snapshots\.
+# G:\WSL\CableBoxRig\ (a USB hard disk; moved there from the SSD in Dec 2026), snapshots in G:\CableBox42\rig\snapshots\.
 # Run this script from Git Bash; it passes each command on to the rig:
 #
 #   bash .claude/kodi21-test-vm.sh ensure          # reuse the rig; build it only if missing or broken
@@ -40,8 +40,8 @@ set -euo pipefail
 ADDON=script.cablebox42
 DISTRO=${CABLEBOX_RIG_DISTRO:-CableBoxRig}
 RIG_HOME=${CABLEBOX_RIG_HOME:-G:/CableBox42/rig}       # Windows side: snapshots (and a build's tar)
-# the distro's disk: on the SSD (G: is a USB hard disk; a cold Kodi start there took 20 s)
-RIG_DISK=${CABLEBOX_RIG_DISK:-${LOCALAPPDATA:-C:/Users/${USERNAME:-}/AppData/Local}/wsl/$DISTRO}
+# the distro's disk: on G: (a USB hard disk: a cold Kodi start took 20 s there, slower than on the old SSD place)
+RIG_DISK=${CABLEBOX_RIG_DISK:-G:/WSL/$DISTRO}
 BUILDER=${CABLEBOX_RIG_BUILDER:-Ubuntu}                 # a WSL distro that can debootstrap a new rig
 KODI_BIN=/usr/lib/x86_64-linux-gnu/kodi/kodi.bin
 SEED_LINEUP='{"version": 2, "channels": [
