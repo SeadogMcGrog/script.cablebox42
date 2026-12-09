@@ -1,3 +1,8 @@
+Next release (the version heading and date go here at release time)
+- Channel number 0 in the Channel manager, Rearrange and Add a channel now says
+  'Channel numbers start at 1' and leaves the number alone (Add a channel asks
+  again); before, it did nothing and said nothing
+
 v1.2.1 (2026-11-29)
 - CableBox no longer changes any Kodi setting, not even for a moment and not
   to put one back (Kodi repository review). 1.2.0 set 'Play GUI sounds' to

@@ -233,6 +233,18 @@ def search_pick(heading, items, multi=False, preselected=None, details=None, que
             chosen.append(item)
 
 
+def typed_number(v):
+    """What a number dialog returned -> a channel number of 1 or more, or None (Back, empty,
+    or 0: channel numbers start at 1, said in a notice so the viewer knows it was heard)."""
+    if not v:
+        return None
+    n = int(v)
+    if n < 1:
+        D.notification(TITLE, _("Channel numbers start at 1"), time=2500)
+        return None
+    return n
+
+
 def ask_time(heading, default="00:00"):
     v = D.numeric(2, heading, default)
     return v.strip() if v else None
@@ -1416,15 +1428,15 @@ def rearrange():
             return
         if i == 0:
             first = D.numeric(0, _("Start numbering at"), str(chans[0]["number"] if chans else 2))
-            if first and int(first) > 0:
-                C.renumber(chans, int(first))    # Weather stays on 25, News on 42
+            n = typed_number(first)
+            if n:
+                C.renumber(chans, n)    # Weather stays on 25, News on 42
                 C.save(chans)
-            elif first:
-                D.notification(TITLE, _("Channel numbers start at 1"), time=2500)
             continue
         ch = chans[i - 1]
         v = D.numeric(0, _("Move %s to channel") % ch["name"], str(ch["number"]))
-        if v and int(v) > 0 and move_channel(chans, ch, int(v)):
+        n = typed_number(v)
+        if n and move_channel(chans, ch, n):
             C.save(chans)
 
 
@@ -1434,10 +1446,13 @@ def _new_number(chans):
     Changes `chans` in memory only; returns the number, or None for Cancel/Back."""
     v = str(C.next_free_number(chans))
     while True:
-        v = D.numeric(0, _("Channel number"), v)
-        if not v or int(v) <= 0:
+        typed = D.numeric(0, _("Channel number"), v)
+        if not typed:
             return None
-        num = int(v)
+        num = typed_number(typed)
+        if num is None:
+            continue                # 0: the notice is up, ask again
+        v = str(num)
         other = next((c for c in chans if c["number"] == num), None)
         if other is None:
             return num
@@ -1828,9 +1843,9 @@ def _edit_row(key, ch, chans, cid):
             _rename(ch, v)
             _folder_follows(ch, old_folder)
     elif key == "number":
-        v = D.numeric(0, _("Move %s to channel") % ch["name"], str(ch["number"]))
-        if v and int(v) > 0:
-            move_channel(chans, ch, int(v))
+        n = typed_number(D.numeric(0, _("Move %s to channel") % ch["name"], str(ch["number"])))
+        if n:
+            move_channel(chans, ch, n)
     elif key == "callsign":
         v = D.input(_("Call letters"), ch.get("callsign", ""))
         if v and v.upper()[:6] != ch.get("callsign"):     # Back leaves them as they are
