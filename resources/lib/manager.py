@@ -241,15 +241,11 @@ def search_pick(heading, items, multi=False, preselected=None, details=None, que
 
 
 def typed_number(v):
-    """What a number dialog returned -> a channel number of 1 or more, or None (Back, empty,
-    or 0: channel numbers start at 1, said in a notice so the viewer knows it was heard)."""
+    """What a number dialog returned -> a channel number (0 is one: a guide on channel 0, as on
+    some cable boxes), or None for Back / an empty entry.  Test the result with `is not None`."""
     if not v:
         return None
-    n = int(v)
-    if n < 1:
-        D.notification(TITLE, _("Channel numbers start at 1"), time=2500)
-        return None
-    return n
+    return int(v)
 
 
 def ask_time(heading, default="00:00"):
@@ -1459,14 +1455,14 @@ def rearrange():
         if i == 0:
             first = D.numeric(0, _("Start numbering at"), str(chans[0]["number"] if chans else 2))
             n = typed_number(first)
-            if n:
+            if n is not None:
                 C.renumber(chans, n)    # Weather stays on 25, News on 42
                 C.save(chans)
             continue
         ch = chans[i - 1]
         v = D.numeric(0, _("Move %s to channel") % ch["name"], str(ch["number"]))
         n = typed_number(v)
-        if n and move_channel(chans, ch, n):
+        if n is not None and move_channel(chans, ch, n):
             C.save(chans)
 
 
@@ -1480,8 +1476,6 @@ def _new_number(chans):
         if not typed:
             return None
         num = typed_number(typed)
-        if num is None:
-            continue                # 0: the notice is up, ask again
         v = str(num)
         other = next((c for c in chans if c["number"] == num), None)
         if other is None:
@@ -1874,7 +1868,7 @@ def _edit_row(key, ch, chans, cid):
             _folder_follows(ch, old_folder)
     elif key == "number":
         n = typed_number(D.numeric(0, _("Move %s to channel") % ch["name"], str(ch["number"])))
-        if n:
+        if n is not None:
             move_channel(chans, ch, n)
     elif key == "callsign":
         v = D.input(_("Call letters"), ch.get("callsign", ""))

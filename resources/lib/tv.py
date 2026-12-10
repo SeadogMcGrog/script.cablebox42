@@ -259,7 +259,7 @@ class TVWindow(xbmcgui.WindowXML):
             self.threads.append(t)
 
     def start_channel(self):
-        if getattr(self, "wanted_channel", None):
+        if getattr(self, "wanted_channel", None) is not None:     # channel 0 is a channel too
             ch = self.lineup.by_number(self.wanted_channel)
             if ch:
                 return ch
@@ -268,7 +268,7 @@ class TVWindow(xbmcgui.WindowXML):
         if fixed and not self.lineup.by_number(fixed):
             fixed = 0                    # no such channel (any more): the last one watched
         want = fixed or state.get("last_channel")
-        ch = self.lineup.by_number(int(want)) if want else None
+        ch = self.lineup.by_number(int(want)) if want is not None else None
         if not fixed and state.get("last_channel_id"):
             # follow the channel itself, even if it was renumbered since
             ch = next((c for c in self.lineup.channels if c["id"] == state["last_channel_id"]), ch)

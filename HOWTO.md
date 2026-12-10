@@ -898,9 +898,10 @@ Advanced*, turn on *Developer tools* (off by default). Then, while watching a
 channel, press **0 0 0** on the remote (within 2 seconds, as for a channel
 number). The promo that channel's next break would air plays at once, then the
 channel comes back at the live point, as after a break. Promos must be on
-(*Settings → Breaks*); nothing in the schedule changes. 0 0 0 can't clash
-with a channel: channel numbers start at 1, and 007 still tunes channel 7. With
-Developer tools off, 0 0 0 says *Channel 0 not available*, as always.
+(*Settings → Breaks*); nothing in the schedule changes. If your lineup has a
+channel 0 (a guide on 0, say), 0 0 0 tunes it as usual and the promo code is off;
+007 still tunes channel 7. With Developer tools off, 0 0 0 just tunes channel 0
+(or says *Channel 0 not available* when there is none).
 
 ---
 

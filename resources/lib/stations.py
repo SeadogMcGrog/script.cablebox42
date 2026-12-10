@@ -529,7 +529,7 @@ def _subfolder(folder, *names, **kw):
 
 def folder_names(ch):
     """Folder names that count as this channel's, best first."""
-    num = str(ch.get("number", "") or "")
+    num = "" if ch.get("number") is None else str(ch["number"])      # channel 0 is a number too
     return [n for n in (ch.get("name"), ch.get("callsign"),
                         num and "Channel " + num, num and "CH " + num, num) if n]
 

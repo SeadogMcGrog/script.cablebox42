@@ -378,7 +378,7 @@ def renumber(chans, start=2):
         if n is not None and n not in fixed:
             fixed[n] = c
     taken = set(fixed)
-    num = max(1, int(start))
+    num = max(0, int(start))     # 0 is a channel number too
     for c in chans:
         if any(c is f for f in fixed.values()):
             c["number"] = fixed_number(c)

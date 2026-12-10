@@ -6452,9 +6452,6 @@ msgctxt "#34143"
 msgid "[B]Close the gaps[/B] (renumber in order)"
 msgstr ""
 
-msgctxt "#34144"
-msgid "Channel numbers start at 1"
-msgstr ""
 
 msgctxt "#34145"
 msgid "Matched by name in the logo folder (Settings > Channels)."

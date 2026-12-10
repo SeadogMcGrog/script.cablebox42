@@ -1,7 +1,7 @@
 Next release (the version heading and date go here at release time)
-- Channel number 0 in the Channel manager, Rearrange and Add a channel now says
-  'Channel numbers start at 1' and leaves the number alone (Add a channel asks
-  again); before, it did nothing and said nothing
+- Channel 0: a channel (the guide, say) can now be numbered 0 in the Channel
+  manager, Rearrange (also Close the gaps from 0) and Add a channel; before, 0 did
+  nothing. Type 0 on the remote to tune it
 - Watched rule for a channel's programming (Discussion #12): when you add shows,
   a genre, a decade, movies, a studio, a tag or a title word, pick Any (as before),
   Watched only or Unwatched only. It follows Kodi's own play count, episode by
