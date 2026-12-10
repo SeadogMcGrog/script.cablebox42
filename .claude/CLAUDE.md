@@ -320,6 +320,13 @@ A task often starts as "implement `briefs\<name>.md`".
   1.2.0; the `guide_top` setting, `guide_top.json` and the service's TopReader went with it. Squeezed
   credits zoom control 10 too: check them on the N2. The Windows rig can't show any of this (no vsync:
   plain Kodi 365 fps, any window over video ~160): measure on the N2 (`System.FPS`, Kodi's skip counter).
+- **The TV skin needs one always-running animation to keep drawing** (N2, 10 Dec): 1.2.1's channel-number
+  group had a `condition="true" pulse="true"` fade that kept Kodi redrawing the window every frame
+  (System.FPS 59.5-60.5). Build 4 removed it with the number's flicker and the N2 fell to 13-16 fps
+  (System.FPS stuck, GUI not redrawing: on the N2 a video frame reaches the screen only on a redraw).
+  The "redraw heartbeat" (a 1 px, almost invisible image with the same pulse, last control in both
+  skins) restores 60. Never remove it; measure `n2 info System.FPS` on the N2 (video playing) after any
+  skin change. `n2 key` refuses volume actions, so the volume keys are tried by hand.
 - **Captions mode only on CableBox's settled choice** (`Captions.showing_settled`): right after a start
   Kodi still reports the file's remembered "subtitles on" (late on CoreELEC), so `fs_wanted` read
   `cc.showing` with CC off and went full screen - which switches the display to the film's rate
@@ -369,8 +376,9 @@ A task often starts as "implement `briefs\<name>.md`".
 
 - **Where:** a WSL distro of its own, **`CableBoxRig`** (Ubuntu 26.04, Kodi 21.3, Xvfb,
   PulseAudio null sink you can record). Its disk is
-  `C:\Users\mrdav\AppData\Local\wsl\CableBoxRig\ext4.vhdx` (SSD: on G:, a USB hard
-  disk, a cold Kodi start took 20 s); snapshots go in `G:\CableBox42\rig\snapshots\`.
+  `G:\WSL\CableBoxRig\ext4.vhdx` (moved from the SSD to G:, a USB hard
+  disk, in Dec 2026: timings measured earlier on the SSD may now read slower; a cold Kodi start there took 20 s);
+  snapshots go in `G:\CableBox42\rig\snapshots\`.
   Outside the repo; it survives
   sessions, reboots and `wsl --shutdown`. Inside: Kodi profile `/root/.kodi`, test
   library `/root/library/tv` (Seinfeld, Friends, Mr. Bean, Star Trek TNG), outputs

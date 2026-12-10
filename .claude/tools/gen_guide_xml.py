@@ -39,7 +39,10 @@ def layout():
                              "String.IsEqual(ListItem.Property(c%dk),%s)" % (n + 1, cat), col)
     out += image(0, 2, 1840, 84, "white.png", "String.IsEqual(ListItem.Property(rt),hdr)", "FF101A52")
     out += image(0, 2, 1840, 84, "white.png", "String.IsEqual(ListItem.Property(rt),ad)", "FF46226E")
-    out += label(20, 4, 110, 80, "font37", "FFFFD24A", "$INFO[ListItem.Label]", ch, "<align>center</align>")
+    # the channel number: pictures of the viewer's number style (tv.number_folder), up to three,
+    # right-aligned (properties n1..n3 set per row); steady and sharp, never a font
+    for k in range(3):
+        out += image(20 + 37 * k, 20, 37, 47, "$INFO[ListItem.Property(n%d)]" % (k + 1), ch)
     for f in CALL_FONTS:
         vis = "String.IsEqual(ListItem.Property(nfit),%s)" % f
         if f == "font37":

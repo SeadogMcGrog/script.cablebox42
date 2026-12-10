@@ -382,6 +382,15 @@ Main menu → **Channel manager**.
 | Anything whose title contains… | *Star Trek* |
 | Specific movies | Pick them one by one |
 
+Sources taken from your library (shows, a genre, a decade, movies, a studio, a tag, a title word,
+named movies) then ask **Watched**: *Any* (as before), 
+*Watched only* (repeats you've already seen, so nothing new starts by accident) or 
+*Unwatched only* (new episodes and films). It follows Kodi's own tick, episode by episode 
+and film by film, so a half-watched show airs just its unwatched episodes under 
+*Unwatched only*. CableBox only reads it and never changes what Kodi shows as watched. 
+A change shows from the next refresh; what's on air is never cut off. To change the 
+rule, remove the source and add it again.
+
 5. The channel editor opens so you can fine-tune it.
 
 ### The channel editor (pick a channel in the Channel manager)
@@ -889,9 +898,10 @@ Advanced*, turn on *Developer tools* (off by default). Then, while watching a
 channel, press **0 0 0** on the remote (within 2 seconds, as for a channel
 number). The promo that channel's next break would air plays at once, then the
 channel comes back at the live point, as after a break. Promos must be on
-(*Settings → Breaks*); nothing in the schedule changes. 0 0 0 can't clash
-with a channel: channel numbers start at 1, and 007 still tunes channel 7. With
-Developer tools off, 0 0 0 says *Channel 0 not available*, as always.
+(*Settings → Breaks*); nothing in the schedule changes. If your lineup has a
+channel 0 (a guide on 0, say), 0 0 0 tunes it as usual and the promo code is off;
+007 still tunes channel 7. With Developer tools off, 0 0 0 just tunes channel 0
+(or says *Channel 0 not available* when there is none).
 
 ---
 

@@ -91,6 +91,13 @@ def confirm_remove(text, button=None):
 
 
 def describe_source(s):
+    """One line about a source; a Watched rule ends it."""
+    text = _describe_source(s)
+    rule = {"yes": _("watched only"), "no": _("unwatched only")}.get(s.get("watched"))
+    return "%s (%s)" % (text, rule) if rule else text
+
+
+def _describe_source(s):
     t = s.get("type")
     from . import music
     if music.is_music_source(s):
@@ -233,12 +240,43 @@ def search_pick(heading, items, multi=False, preselected=None, details=None, que
             chosen.append(item)
 
 
+def typed_number(v):
+    """What a number dialog returned -> a channel number (0 is one: a guide on channel 0, as on
+    some cable boxes), or None for Back / an empty entry.  Test the result with `is not None`."""
+    if not v:
+        return None
+    return int(v)
+
+
 def ask_time(heading, default="00:00"):
     v = D.numeric(2, heading, default)
     return v.strip() if v else None
 
 
-def pick_source():
+WATCHED_TYPES = ("tvshow", "tvgenre", "tvdecade", "movies", "studio", "tag", "keyword", "movie")
+
+
+def ask_watched():
+    """The Watched rule of a source: None for Back (cancels the source), "" for Any (no
+    key is stored), "yes" / "no".  Kodi's own play counts, read only."""
+    j = D.select(_("Watched"), [_("Any"), _("Watched only"), _("Unwatched only")])
+    return None if j < 0 else ["", "yes", "no"][j]
+
+
+def pick_source(watched=False):
+    """Add programming.  watched=True (a channel's programming) also asks the Watched rule;
+    pins and specials, which name what airs, don't."""
+    src = _pick_source()
+    if watched and src and src.get("type") in WATCHED_TYPES:
+        rule = ask_watched()
+        if rule is None:
+            return None
+        if rule:
+            src["watched"] = rule
+    return src
+
+
+def _pick_source():
     kinds = [_("TV shows from my library"), _("A TV genre"), _("TV shows from a decade"),
              _("Movies (by genre / years / set)"), _("A folder of videos"), _("A Kodi smart playlist"),
              _("A studio / network (e.g. Disney) - movies and shows"), _("A Kodi tag - movies and shows"),
@@ -1416,15 +1454,15 @@ def rearrange():
             return
         if i == 0:
             first = D.numeric(0, _("Start numbering at"), str(chans[0]["number"] if chans else 2))
-            if first and int(first) > 0:
-                C.renumber(chans, int(first))    # Weather stays on 25, News on 42
+            n = typed_number(first)
+            if n is not None:
+                C.renumber(chans, n)    # Weather stays on 25, News on 42
                 C.save(chans)
-            elif first:
-                D.notification(TITLE, _("Channel numbers start at 1"), time=2500)
             continue
         ch = chans[i - 1]
         v = D.numeric(0, _("Move %s to channel") % ch["name"], str(ch["number"]))
-        if v and int(v) > 0 and move_channel(chans, ch, int(v)):
+        n = typed_number(v)
+        if n is not None and move_channel(chans, ch, n):
             C.save(chans)
 
 
@@ -1434,10 +1472,11 @@ def _new_number(chans):
     Changes `chans` in memory only; returns the number, or None for Cancel/Back."""
     v = str(C.next_free_number(chans))
     while True:
-        v = D.numeric(0, _("Channel number"), v)
-        if not v or int(v) <= 0:
+        typed = D.numeric(0, _("Channel number"), v)
+        if not typed:
             return None
-        num = int(v)
+        num = typed_number(typed)
+        v = str(num)
         other = next((c for c in chans if c["number"] == num), None)
         if other is None:
             return num
@@ -1526,7 +1565,7 @@ def _programming_step(ch, listed=False):
     first = listed and bool(ch["sources"])
     while True:
         if not first:
-            src = pick_source()
+            src = pick_source(watched=True)
             if src:
                 ch["sources"].append(src)
             elif not ch["sources"]:
@@ -1828,9 +1867,9 @@ def _edit_row(key, ch, chans, cid):
             _rename(ch, v)
             _folder_follows(ch, old_folder)
     elif key == "number":
-        v = D.numeric(0, _("Move %s to channel") % ch["name"], str(ch["number"]))
-        if v and int(v) > 0:
-            move_channel(chans, ch, int(v))
+        n = typed_number(D.numeric(0, _("Move %s to channel") % ch["name"], str(ch["number"])))
+        if n is not None:
+            move_channel(chans, ch, n)
     elif key == "callsign":
         v = D.input(_("Call letters"), ch.get("callsign", ""))
         if v and v.upper()[:6] != ch.get("callsign"):     # Back leaves them as they are
@@ -2356,7 +2395,7 @@ def edit_sources(sources, name):
         if i < 0:
             return
         if i == 0:
-            s = pick_source()
+            s = pick_source(watched=True)
             if s:
                 sources.append(s)
         elif confirm_remove(_("Remove this?[CR]%s") % rows[i]):

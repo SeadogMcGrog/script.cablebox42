@@ -52,6 +52,18 @@ CC_NEXT = {_a("ACTION_NEXT_SUBTITLE", 26), _a("ACTION_CYCLE_SUBTITLE", 99)}
 CC_MENU = {_a("ACTION_BROWSE_SUBTITLE", 247)}
 # (Kodi's default keymaps send these in its own full-screen player only:
 #  Settings > On screen > Remote CC button maps the remote's subtitle key for CableBox)
+# Settings > On screen > Channel number style: the folders in media/digits (look names only)
+NUMBER_STYLES = ("amber", "ice", "mono", "lime", "phosphor", "neon")
+DEFAULT_STYLE = 4          # Phosphor green
+
+
+def number_folder():
+    """media/digits/<style>/ for the viewer's choice, read at each use so a changed style
+    shows at once."""
+    i = K.setting_int("number_style", DEFAULT_STYLE)
+    return "digits/%s/" % NUMBER_STYLES[i if 0 <= i < len(NUMBER_STYLES) else DEFAULT_STYLE]
+
+
 DIGITS = dict((58 + i, i) for i in range(10))
 DIGITS.update(dict((140 + i, i) for i in range(2, 10)))  # JUMP_SMS2..9 numeric keypads
 
@@ -148,6 +160,9 @@ class TVWindow(xbmcgui.WindowXML):
         self.digits = ""
         self.digits_at = 0
         self.osd_until = 0
+        self.vol_seen = None            # Kodi's volume as last read (read only: CableBox never sets it)
+        self.vol_until = 0
+        self.vol_bar = K.setting_bool("volume_bar", True)
         self.banner_until = 0
         self.static_until = 0
         self.hold_until = 0
@@ -244,7 +259,7 @@ class TVWindow(xbmcgui.WindowXML):
             self.threads.append(t)
 
     def start_channel(self):
-        if getattr(self, "wanted_channel", None):
+        if getattr(self, "wanted_channel", None) is not None:     # channel 0 is a channel too
             ch = self.lineup.by_number(self.wanted_channel)
             if ch:
                 return ch
@@ -253,7 +268,7 @@ class TVWindow(xbmcgui.WindowXML):
         if fixed and not self.lineup.by_number(fixed):
             fixed = 0                    # no such channel (any more): the last one watched
         want = fixed or state.get("last_channel")
-        ch = self.lineup.by_number(int(want)) if want else None
+        ch = self.lineup.by_number(int(want)) if want is not None else None
         if not fixed and state.get("last_channel_id"):
             # follow the channel itself, even if it was renumbered since
             ch = next((c for c in self.lineup.channels if c["id"] == state["last_channel_id"]), ch)
@@ -378,6 +393,7 @@ class TVWindow(xbmcgui.WindowXML):
 
     # ----------------------------------------------------------- tuning
     def tune(self, ch, static=True):
+        self.hide_volume()                   # a channel change takes the volume bar off at once
         self.unsqueeze()
         self.uncover()
         with self.lock:
@@ -706,6 +722,7 @@ class TVWindow(xbmcgui.WindowXML):
         if self.osd_until and now > self.osd_until:
             self.osd_until = 0
             self.setProperty("osd", "")
+        self.volume_tick(now)
         if self.banner_until and now > self.banner_until:
             self.banner_until = 0
             self.setProperty("banner", "")
@@ -2618,17 +2635,60 @@ class TVWindow(xbmcgui.WindowXML):
         text = (text or "")[-3:]
         if text.isdigit():
             text = text.zfill(2)
-        names = [("digits/%s.png" % ("u" if c == "_" else c)) for c in text]
+        base = number_folder()
+        names = [("%s%s.png" % (base, "u" if c == "_" else c)) for c in text]
         names = names + [""] * (3 - len(names))
+        self.setProperty("chl", base + "ch.png")
         for i, n in enumerate(names):
             self.setProperty("d%d" % (i + 1), n)
         self.setProperty("osd", "1")
         self.osd_until = time.time() + 3.0
 
+    def volume_tick(self, now):
+        """The retro volume bar: when Kodi's own volume (or mute) differs from the last reading,
+        show it for 3 s in the channel-number style's letters.  Read only - CableBox never changes the volume - and it asks no audio
+        setting: Player.Volume / Player.Muted are plain info labels.  Kodi's volume key
+        reaches Kodi whether or not this window sees it, so reading is the reliable way."""
+        if not self.vol_bar:
+            return
+        try:
+            # Kodi 21 gives the level only as dB ("-24.7 dB"; its 0-100 % runs -60 dB .. 0 dB)
+            db = float(xbmc.getInfoLabel("Player.Volume").split()[0])
+        except (ValueError, IndexError):
+            return
+        vol = max(0, min(100, int(round(100 + db / 0.6))))
+        muted = xbmc.getCondVisibility("Player.Muted")
+        seen = (vol, muted)
+        if self.vol_seen is None:
+            self.vol_seen = seen                       # the level at the start: not a change
+        elif seen != self.vol_seen:
+            self.vol_seen = seen
+            self.vol_until = now + 3.0
+            self.setProperty("vol", str(0 if muted else int(round(vol / 5.0))))   # 0-20 ticks
+            base = number_folder()                     # the bar is lettered in the channel-number style
+            for i, c in enumerate("volume"):
+                self.setProperty("vl%d" % (i + 1), "%sl_%s.png" % (base, c))
+            right = "mute" if muted else str(vol).rjust(3)
+            right = right.rjust(4)
+            for i, c in enumerate(right):
+                self.setProperty("vr%d" % (i + 1), "" if c == " " else
+                                 "%s%s%s.png" % (base, "l_" if c.isalpha() else "", c))
+            self.setProperty("vi", base + "l_i.png")
+            self.setProperty("vu", base + "u.png")
+            self.setProperty("volume", "1")
+        if self.vol_until and now > self.vol_until:
+            self.hide_volume()
+
+    def hide_volume(self):
+        self.vol_until = 0
+        if self.getProperty("volume"):
+            self.setProperty("volume", "")
+
     def clear_overlays(self):
         """Nothing over the picture: banner, corner logo, static, toast and the
         CH number (show_digits would switch the CH display back on)."""
         self.osd_until = self.banner_until = self.toast_until = self.static_until = 0
+        self.hide_volume()
         for prop in ("banner", "bug", "static", "toast", "osd", "d1", "d2", "d3", "mvcap"):
             self.setProperty(prop, "")
 
@@ -2801,6 +2861,8 @@ class TVWindow(xbmcgui.WindowXML):
             nfit, name2 = guide.call_fit(call)
             props = {"rt": "ch", "nfit": nfit, "name2": name2,
                      "rowbg": "guide_row_a.png" if len(rows) % 2 == 0 else "guide_row_b.png"}
+            for i, c in enumerate(str(ch["number"])[-3:].rjust(3)):      # the number style's digits
+                props["n%d" % (i + 1)] = "" if c == " " else "%s%s.png" % (number_folder(), c)
             if sched.block_at(now) is None:
                 self.guide_pending = True
                 props["c1"] = _("Updating listings...")
