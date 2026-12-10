@@ -64,6 +64,7 @@ LAYOUT = [
         ("logo_corner", None, on("logo_bug")),
         ("logo_opacity", None, on("logo_bug")),
         ("rating_box",),
+        ("volume_bar", "Show a volume bar when the volume changes"),
         (H, "Changing channels"),
         ("power_effect",),
         ("static_effect",),

@@ -39,6 +39,7 @@
         <setting id="logo_corner" type="enum" label="32078" lvalues="32079|32080|32081|32082" default="3" enable="eq(-1,true)"/>
         <setting id="logo_opacity" type="enum" label="32083" lvalues="32084|32085|32086|32087" default="1" enable="eq(-2,true)"/>
         <setting id="rating_box" type="bool" label="34202" default="true"/>
+        <setting id="volume_bar" type="bool" label="34629" default="true"/>
         <setting label="34443" type="lsep"/>
         <setting id="power_effect" type="bool" label="32093" default="true"/>
         <setting id="static_effect" type="bool" label="32013" default="true"/>

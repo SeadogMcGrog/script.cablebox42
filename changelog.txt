@@ -9,6 +9,9 @@ Next release (the version heading and date go here at release time)
 - Channel numbers: six number styles (Settings > On screen > Channel number style:
   Amber pixel, Ice pixel, Mono box, Lime tube, Phosphor green, Neon magenta), also in
   the guide. The number no longer flickers, and the CRT effect never touches it
+- Retro volume bar (Discussion #14): when you change Kodi's volume or mute with the
+  remote, a green VOLUME bar with the level shows bottom left for 3 seconds. CableBox
+  only reads the volume, never sets it. Settings > On screen turns it off
 
 v1.2.1 (2026-11-29)
 - CableBox no longer changes any Kodi setting, not even for a moment and not

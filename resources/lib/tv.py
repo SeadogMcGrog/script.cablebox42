@@ -160,6 +160,9 @@ class TVWindow(xbmcgui.WindowXML):
         self.digits = ""
         self.digits_at = 0
         self.osd_until = 0
+        self.vol_seen = None            # Kodi's volume as last read (read only: CableBox never sets it)
+        self.vol_until = 0
+        self.vol_bar = K.setting_bool("volume_bar", True)
         self.banner_until = 0
         self.static_until = 0
         self.hold_until = 0
@@ -390,6 +393,7 @@ class TVWindow(xbmcgui.WindowXML):
 
     # ----------------------------------------------------------- tuning
     def tune(self, ch, static=True):
+        self.hide_volume()                   # a channel change takes the volume bar off at once
         self.unsqueeze()
         self.uncover()
         with self.lock:
@@ -718,6 +722,7 @@ class TVWindow(xbmcgui.WindowXML):
         if self.osd_until and now > self.osd_until:
             self.osd_until = 0
             self.setProperty("osd", "")
+        self.volume_tick(now)
         if self.banner_until and now > self.banner_until:
             self.banner_until = 0
             self.setProperty("banner", "")
@@ -2639,10 +2644,42 @@ class TVWindow(xbmcgui.WindowXML):
         self.setProperty("osd", "1")
         self.osd_until = time.time() + 3.0
 
+    def volume_tick(self, now):
+        """The retro volume bar: when Kodi's own volume (or mute) differs from the last reading,
+        show it for 3 s.  Read only - CableBox never changes the volume - and it asks no audio
+        setting: Player.Volume / Player.Muted are plain info labels.  Kodi's volume key
+        reaches Kodi whether or not this window sees it, so reading is the reliable way."""
+        if not self.vol_bar:
+            return
+        try:
+            # Kodi 21 gives the level only as dB ("-24.7 dB"; its 0-100 % runs -60 dB .. 0 dB)
+            db = float(xbmc.getInfoLabel("Player.Volume").split()[0])
+        except (ValueError, IndexError):
+            return
+        vol = max(0, min(100, int(round(100 + db / 0.6))))
+        muted = xbmc.getCondVisibility("Player.Muted")
+        seen = (vol, muted)
+        if self.vol_seen is None:
+            self.vol_seen = seen                       # the level at the start: not a change
+        elif seen != self.vol_seen:
+            self.vol_seen = seen
+            self.vol_until = now + 3.0
+            self.setProperty("vol", str(0 if muted else int(round(vol / 5.0))))   # 0-20 ticks
+            self.setProperty("voltxt", _("MUTE") if muted else str(vol))
+            self.setProperty("volume", "1")
+        if self.vol_until and now > self.vol_until:
+            self.hide_volume()
+
+    def hide_volume(self):
+        self.vol_until = 0
+        if self.getProperty("volume"):
+            self.setProperty("volume", "")
+
     def clear_overlays(self):
         """Nothing over the picture: banner, corner logo, static, toast and the
         CH number (show_digits would switch the CH display back on)."""
         self.osd_until = self.banner_until = self.toast_until = self.static_until = 0
+        self.hide_volume()
         for prop in ("banner", "bug", "static", "toast", "osd", "d1", "d2", "d3", "mvcap"):
             self.setProperty(prop, "")
 

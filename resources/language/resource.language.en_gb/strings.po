@@ -8275,3 +8275,15 @@ msgstr ""
 msgctxt "#34628"
 msgid "Neon magenta"
 msgstr ""
+
+msgctxt "#34629"
+msgid "Show a volume bar when the volume changes"
+msgstr ""
+
+msgctxt "#34630"
+msgid "VOLUME"
+msgstr ""
+
+msgctxt "#34631"
+msgid "MUTE"
+msgstr ""
