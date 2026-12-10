@@ -2,6 +2,10 @@ Next release (the version heading and date go here at release time)
 - Channel number 0 in the Channel manager, Rearrange and Add a channel now says
   'Channel numbers start at 1' and leaves the number alone (Add a channel asks
   again); before, it did nothing and said nothing
+- Watched rule for a channel's programming (Discussion #12): when you add shows,
+  a genre, a decade, movies, a studio, a tag or a title word, pick Any (as before),
+  Watched only or Unwatched only. It follows Kodi's own play count, episode by
+  episode and film by film, and never changes it
 
 v1.2.1 (2026-11-29)
 - CableBox no longer changes any Kodi setting, not even for a moment and not

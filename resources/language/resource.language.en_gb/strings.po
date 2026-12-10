@@ -8223,3 +8223,27 @@ msgstr ""
 msgctxt "#34615"
 msgid "For the quick static sound, set Settings > System > Audio > Play GUI sounds to Always. Until then CableBox plays the static as a short clip, or without sound."
 msgstr ""
+
+msgctxt "#34616"
+msgid "watched only"
+msgstr ""
+
+msgctxt "#34617"
+msgid "unwatched only"
+msgstr ""
+
+msgctxt "#34618"
+msgid "Watched"
+msgstr ""
+
+msgctxt "#34619"
+msgid "Any"
+msgstr ""
+
+msgctxt "#34620"
+msgid "Watched only"
+msgstr ""
+
+msgctxt "#34621"
+msgid "Unwatched only"
+msgstr ""

@@ -382,6 +382,15 @@ Main menu → **Channel manager**.
 | Anything whose title contains… | *Star Trek* |
 | Specific movies | Pick them one by one |
 
+Sources taken from your library (shows, a genre, a decade, movies, a studio, a tag, a title word,
+named movies) then ask **Watched**: *Any* (as before), 
+*Watched only* (repeats you've already seen, so nothing new starts by accident) or 
+*Unwatched only* (new episodes and films). It follows Kodi's own tick, episode by episode 
+and film by film, so a half-watched show airs just its unwatched episodes under 
+*Unwatched only*. CableBox only reads it and never changes what Kodi shows as watched. 
+A change shows from the next refresh; what's on air is never cut off. To change the 
+rule, remove the source and add it again.
+
 5. The channel editor opens so you can fine-tune it.
 
 ### The channel editor (pick a channel in the Channel manager)

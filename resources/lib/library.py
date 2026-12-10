@@ -36,6 +36,7 @@ MOVIE_PROPS = ["file", "title", "runtime", "streamdetails", "year"]
 
 _POOL_CACHE = {}
 _POOL_TTL = 1800
+_WATCHED = [0.0, None]     # [read at, set of files Kodi marks watched]; cleared with the pools
 # A refresh in one Kodi process (the service, after a library scan) clears the
 # library caches of the others too (the TV): it bumps this file, and every cached
 # read first checks it (at most every few seconds).
@@ -55,6 +56,7 @@ def _check_gen():
     if g != _GEN[0]:
         if _GEN[0]:
             _POOL_CACHE.clear()
+            _WATCHED[1] = None
             _AIR_CACHE.clear()
             _EXISTS.clear()
             _SHOWS[1] = None
@@ -719,6 +721,48 @@ def titles(pool):
     return [s["title"] for s in pool["series"]] + [i["title"] for i in pool["singles"]]
 
 
+def _watched_paths():
+    """Files Kodi has marked watched (its play count is above 0, the tick Kodi shows):
+    episodes and movies.  Read only.  None when Kodi couldn't be asked (the rule is then
+    left off, never half applied).  Read once per pool lifetime."""
+    if _WATCHED[1] is not None and time.time() - _WATCHED[0] < _POOL_TTL:
+        return _WATCHED[1]
+    flt = {"field": "playcount", "operator": "greaterthan", "value": "0"}
+    seen = set()
+    for method, key in (("VideoLibrary.GetEpisodes", "episodes"), ("VideoLibrary.GetMovies", "movies")):
+        start = 0
+        while True:
+            r = rpc(method, {"properties": ["file"], "filter": flt,
+                             "limits": {"start": start, "end": start + _PAGE}})
+            if "limits" not in r:
+                return None
+            items = r.get(key) or []
+            seen.update(i["file"] for i in items if i.get("file"))
+            start += _PAGE
+            if not items or start >= (r["limits"].get("total") or 0):
+                break
+            if closing(0.03):
+                return None
+    _WATCHED[0], _WATCHED[1] = time.time(), seen
+    return seen
+
+
+def _apply_watched(src, pool):
+    """A source's Watched rule: "yes" = only what Kodi shows as watched, "no" = only what
+    it doesn't, per episode and per film.  No rule (or "any"): the pool stays as it is."""
+    rule = src.get("watched")
+    if rule not in ("yes", "no"):
+        return
+    seen = _watched_paths()
+    if seen is None:
+        log("Watched rule left off for %s: Kodi's play counts couldn't be read" % src.get("type"))
+        return
+    want = rule == "yes"
+    for ser in pool["series"]:
+        ser["episodes"] = [e for e in ser["episodes"] if (e["path"] in seen) == want]
+    pool["singles"] = [i for i in pool["singles"] if (i["path"] in seen) == want]
+
+
 def _resolve_one(src):
     """Pool for a single source (cached).  Channel pools are merged from these,
     so the one-channel-per-show logic can see where each title came from."""
@@ -734,6 +778,7 @@ def _resolve_one(src):
             fn(src, pool)
         except Exception as exc:  # never let one bad source kill the channel
             log("Source %s failed: %s" % (src, exc))
+    _apply_watched(src, pool)
     series, seen = [], set()
     for ser in pool["series"]:
         if ser["key"] in seen:
@@ -899,6 +944,7 @@ def forget_bad():
 
 def clear_cache():
     _POOL_CACHE.clear()
+    _WATCHED[1] = None
     _AIR_CACHE.clear()
     _EXISTS.clear()
     listing_clear()

@@ -91,6 +91,13 @@ def confirm_remove(text, button=None):
 
 
 def describe_source(s):
+    """One line about a source; a Watched rule ends it."""
+    text = _describe_source(s)
+    rule = {"yes": _("watched only"), "no": _("unwatched only")}.get(s.get("watched"))
+    return "%s (%s)" % (text, rule) if rule else text
+
+
+def _describe_source(s):
     t = s.get("type")
     from . import music
     if music.is_music_source(s):
@@ -250,7 +257,30 @@ def ask_time(heading, default="00:00"):
     return v.strip() if v else None
 
 
-def pick_source():
+WATCHED_TYPES = ("tvshow", "tvgenre", "tvdecade", "movies", "studio", "tag", "keyword", "movie")
+
+
+def ask_watched():
+    """The Watched rule of a source: None for Back (cancels the source), "" for Any (no
+    key is stored), "yes" / "no".  Kodi's own play counts, read only."""
+    j = D.select(_("Watched"), [_("Any"), _("Watched only"), _("Unwatched only")])
+    return None if j < 0 else ["", "yes", "no"][j]
+
+
+def pick_source(watched=False):
+    """Add programming.  watched=True (a channel's programming) also asks the Watched rule;
+    pins and specials, which name what airs, don't."""
+    src = _pick_source()
+    if watched and src and src.get("type") in WATCHED_TYPES:
+        rule = ask_watched()
+        if rule is None:
+            return None
+        if rule:
+            src["watched"] = rule
+    return src
+
+
+def _pick_source():
     kinds = [_("TV shows from my library"), _("A TV genre"), _("TV shows from a decade"),
              _("Movies (by genre / years / set)"), _("A folder of videos"), _("A Kodi smart playlist"),
              _("A studio / network (e.g. Disney) - movies and shows"), _("A Kodi tag - movies and shows"),
@@ -1541,7 +1571,7 @@ def _programming_step(ch, listed=False):
     first = listed and bool(ch["sources"])
     while True:
         if not first:
-            src = pick_source()
+            src = pick_source(watched=True)
             if src:
                 ch["sources"].append(src)
             elif not ch["sources"]:
@@ -2371,7 +2401,7 @@ def edit_sources(sources, name):
         if i < 0:
             return
         if i == 0:
-            s = pick_source()
+            s = pick_source(watched=True)
             if s:
                 sources.append(s)
         elif confirm_remove(_("Remove this?[CR]%s") % rows[i]):
