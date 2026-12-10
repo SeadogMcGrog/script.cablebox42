@@ -127,10 +127,13 @@ def underscore(img, boxed):
     return out
 
 
-def fit(img, scale, nearest=False):
-    """RGBA crop -> a 110 x 140 cell: scaled, centred, bottom-aligned."""
+def fit(img, scale, nearest=False, full_height=False):
+    """RGBA crop -> a 110 x 140 cell: scaled, centred, bottom-aligned.  full_height: stretch
+    the height to exactly the cell (the sheets draw 3-9 about 7% shorter than 0-2; width kept)."""
     h, w = img.shape[:2]
     nw, nh = max(1, round(w * scale)), max(1, round(h * scale))
+    if full_height:
+        nh = CELL_H
     rgb = Image.fromarray(img[..., :3]).resize((nw, nh), Image.NEAREST if nearest else Image.BICUBIC)
     al = Image.fromarray(img[..., 3]).resize((nw, nh), Image.NEAREST if nearest else Image.BICUBIC)
     # black under transparent pixels (the outline colour), so edges never get a pale halo
@@ -178,7 +181,7 @@ def main():
         s = scale_of[folder]
         cell = {}
         for d in "0123456789":
-            cell[d] = fit(to_image(cls, boxes[d], fill), s)
+            cell[d] = fit(to_image(cls, boxes[d], fill), s, full_height=True)
         two = to_image(cls, boxes["2"], fill)
         cell["u"] = fit(underscore(two, mode == "box"), s)
         if folder == "ice":
