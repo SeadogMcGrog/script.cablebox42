@@ -3468,5 +3468,16 @@
                 <visible>!Integer.IsGreater(Window.Property(vol),19)</visible>
             </control>
         </control>
+
+        <!-- ============ Redraw heartbeat (N2) ============
+             1.2.1's number group had an always-true pulsing animation that, hidden or not, kept
+             Kodi drawing the window every frame (System.FPS 60). Without it the TV window sat at
+             ~13-16 fps on the N2 (build 4). A one-pixel, all but invisible image pulses the same way,
+             so the redraw rate stays as it was. Not tied to any setting. -->
+        <control type="image">
+            <left>0</left><top>0</top><width>1</width><height>1</height>
+            <texture colordiffuse="01FFFFFF">white.png</texture>
+            <animation effect="fade" start="92" end="78" time="120" condition="true" pulse="true">Conditional</animation>
+        </control>
     </controls>
 </window>
