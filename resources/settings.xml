@@ -46,6 +46,7 @@
         <setting id="static_mode" type="enum" label="32073" lvalues="32074|32075|32076" default="0" enable="eq(-2,true)+eq(-1,true)"/>
         <setting label="34444" type="lsep"/>
         <setting id="crt_mode" type="enum" label="32031" lvalues="32032|32033|32034" default="0"/>
+        <setting id="number_style" type="enum" label="34622" lvalues="34623|34624|34625|34626|34627|34628" default="4"/>
         <setting label="34445" type="lsep"/>
         <setting id="tool_cckeys" type="action" label="34446" action="RunScript(script.cablebox42,tool,cckeys)" option="close"/>
     </category>

@@ -133,10 +133,19 @@
                         <texture colordiffuse="FF46226E">white.png</texture>
                         <visible>String.IsEqual(ListItem.Property(rt),ad)</visible>
                     </control>
-                    <control type="label">
-                        <left>20</left><top>4</top><width>110</width><height>80</height>
-                        <font>font37</font><textcolor>FFFFD24A</textcolor><align>center</align>
-                        <label>$INFO[ListItem.Label]</label>
+                    <control type="image">
+                        <left>20</left><top>20</top><width>37</width><height>47</height>
+                        <texture>$INFO[ListItem.Property(n1)]</texture>
+                        <visible>String.IsEqual(ListItem.Property(rt),ch)</visible>
+                    </control>
+                    <control type="image">
+                        <left>57</left><top>20</top><width>37</width><height>47</height>
+                        <texture>$INFO[ListItem.Property(n2)]</texture>
+                        <visible>String.IsEqual(ListItem.Property(rt),ch)</visible>
+                    </control>
+                    <control type="image">
+                        <left>94</left><top>20</top><width>37</width><height>47</height>
+                        <texture>$INFO[ListItem.Property(n3)]</texture>
                         <visible>String.IsEqual(ListItem.Property(rt),ch)</visible>
                     </control>
                     <control type="label">
@@ -315,10 +324,19 @@
                         <texture colordiffuse="FF46226E">white.png</texture>
                         <visible>String.IsEqual(ListItem.Property(rt),ad)</visible>
                     </control>
-                    <control type="label">
-                        <left>20</left><top>4</top><width>110</width><height>80</height>
-                        <font>font37</font><textcolor>FFFFD24A</textcolor><align>center</align>
-                        <label>$INFO[ListItem.Label]</label>
+                    <control type="image">
+                        <left>20</left><top>20</top><width>37</width><height>47</height>
+                        <texture>$INFO[ListItem.Property(n1)]</texture>
+                        <visible>String.IsEqual(ListItem.Property(rt),ch)</visible>
+                    </control>
+                    <control type="image">
+                        <left>57</left><top>20</top><width>37</width><height>47</height>
+                        <texture>$INFO[ListItem.Property(n2)]</texture>
+                        <visible>String.IsEqual(ListItem.Property(rt),ch)</visible>
+                    </control>
+                    <control type="image">
+                        <left>94</left><top>20</top><width>37</width><height>47</height>
+                        <texture>$INFO[ListItem.Property(n3)]</texture>
                         <visible>String.IsEqual(ListItem.Property(rt),ch)</visible>
                     </control>
                     <control type="label">
@@ -3100,30 +3118,6 @@
             </control>
         </control>
 
-        <!-- ============ VCR style channel number, top right ============ -->
-        <control type="group" id="300">
-            <visible>String.IsEqual(Window.Property(osd),1)</visible>
-            <!-- emitted by the tube, not pasted on: slight transparency + faint interference flicker -->
-            <animation effect="fade" start="92" end="78" time="120" condition="true" pulse="true">Conditional</animation>
-            <!-- "CH 03": stroke-style cable-box digits, left-aligned after the CH label -->
-            <control type="image">
-                <left>1290</left><top>60</top><width>230</width><height>140</height>
-                <texture colordiffuse="E6FFFFFF">digits/ch.png</texture>
-            </control>
-            <control type="image">
-                <left>1560</left><top>60</top><width>110</width><height>140</height>
-                <texture colordiffuse="E6FFFFFF">$INFO[Window.Property(d1)]</texture>
-            </control>
-            <control type="image">
-                <left>1652</left><top>60</top><width>110</width><height>140</height>
-                <texture colordiffuse="E6FFFFFF">$INFO[Window.Property(d2)]</texture>
-            </control>
-            <control type="image">
-                <left>1744</left><top>60</top><width>110</width><height>140</height>
-                <texture colordiffuse="E6FFFFFF">$INFO[Window.Property(d3)]</texture>
-            </control>
-        </control>
-
         <!-- small toast (sleep timer etc.) -->
         <control type="label">
             <left>70</left><top>60</top><width>1300</width><height>60</height>
@@ -3198,6 +3192,31 @@
                 <left>0</left><top>0</top><width>1920</width><height>1080</height>
                 <texture>crt_bezel.png</texture>
                 <visible>String.IsEqual(Window.Property(crt),2)</visible>
+            </control>
+        </control>
+
+        <!-- ============ Channel number, top right ============
+             Drawn after (above) the CRT layer, so the CRT effect never touches it, and steady:
+             no fade, no pulse. The digits are pictures of the viewer's number style
+             (Settings > On screen > Channel number style): tv.show_digits sets chl (the "CH"
+             label) and d1-d3 to files in media/digits/<style>/. 110 x 140 each, pitch 110. -->
+        <control type="group" id="300">
+            <visible>String.IsEqual(Window.Property(osd),1)</visible>
+            <control type="image">
+                <left>1284</left><top>60</top><width>220</width><height>140</height>
+                <texture>$INFO[Window.Property(chl)]</texture>
+            </control>
+            <control type="image">
+                <left>1524</left><top>60</top><width>110</width><height>140</height>
+                <texture>$INFO[Window.Property(d1)]</texture>
+            </control>
+            <control type="image">
+                <left>1634</left><top>60</top><width>110</width><height>140</height>
+                <texture>$INFO[Window.Property(d2)]</texture>
+            </control>
+            <control type="image">
+                <left>1744</left><top>60</top><width>110</width><height>140</height>
+                <texture>$INFO[Window.Property(d3)]</texture>
             </control>
         </control>
     </controls>

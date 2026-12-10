@@ -6,6 +6,9 @@ Next release (the version heading and date go here at release time)
   a genre, a decade, movies, a studio, a tag or a title word, pick Any (as before),
   Watched only or Unwatched only. It follows Kodi's own play count, episode by
   episode and film by film, and never changes it
+- Channel numbers: six number styles (Settings > On screen > Channel number style:
+  Amber pixel, Ice pixel, Mono box, Lime tube, Phosphor green, Neon magenta), also in
+  the guide. The number no longer flickers, and the CRT effect never touches it
 
 v1.2.1 (2026-11-29)
 - CableBox no longer changes any Kodi setting, not even for a moment and not

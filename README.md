@@ -108,8 +108,8 @@ hardware video decoding works exactly as it does for the rest of your library.
 - **Weather channel.** Current conditions, Latest Observations from nearby
   cities, a text forecast, a regional map, a 4-day outlook and the next few
   hours, with a ticker and optional background music.
-- **The look of a CRT.** Static and a static sound between channels, a glowing
-  green "CH 03" channel number, and an optional CRT effect: scanlines,
+- **The look of a CRT.** Static and a static sound between channels, a steady
+  pixel-style "CH 03" channel number (six looks to choose from), and an optional CRT effect: scanlines,
   curved-glass corners, a phosphor mask and a rolling hum bar.
 - **Fine-tuning.** Move any show between channels, hide shows from a channel,
   and renumber channels with swap or slide.
@@ -1268,8 +1268,10 @@ decoding is unaffected. The only ongoing cost is the moving hum bar, which
 makes Kodi redraw its interface every frame. If you'd rather avoid that, use
 Subtle.
 
-The green **CH 03** channel number always has its own CRT styling: glow,
-colour fringing, scanlines and a faint flicker.
+The **CH 03** channel number is never touched by the CRT effect and does not flicker: it
+is a sharp, steady picture whatever *CRT effect* says. Pick its look in *Settings → On screen →
+Channel number style*: *Amber pixel*, *Ice pixel*, *Mono box*, *Lime tube*, *Phosphor green*
+(the default) or *Neon magenta*. The same digits number the channels in the guide.
 
 ---
 
@@ -1357,6 +1359,7 @@ Each category is in the order Settings shows it, under the same headings.
 | Static plays as | Automatic | *Quick*: Kodi interface sound over the picture, the fastest; needs Kodi's *Play GUI sounds* on **Always** (otherwise the static plays as the clip, or silently where the clip would blank the screen - the CableBox menu says so once). *Video clip*: a short static clip with its own sound, slightly slower but picture and sound always match. *Automatic* uses the clip on Windows, which drops interface sounds between videos, unless *Adjust display refresh rate* is on. |
 | *Picture* | | |
 | CRT effect | Off | Off / Subtle / Full |
+| Channel number style | Phosphor green | Amber pixel / Ice pixel / Mono box / Lime tube / Phosphor green / Neon magenta |
 | *Captions* | | |
 | Remote CC button... | | Lets the remote's subtitle button switch CableBox's captions, or undoes it |
 

@@ -8247,3 +8247,31 @@ msgstr ""
 msgctxt "#34621"
 msgid "Unwatched only"
 msgstr ""
+
+msgctxt "#34622"
+msgid "Channel number style"
+msgstr ""
+
+msgctxt "#34623"
+msgid "Amber pixel"
+msgstr ""
+
+msgctxt "#34624"
+msgid "Ice pixel"
+msgstr ""
+
+msgctxt "#34625"
+msgid "Mono box"
+msgstr ""
+
+msgctxt "#34626"
+msgid "Lime tube"
+msgstr ""
+
+msgctxt "#34627"
+msgid "Phosphor green"
+msgstr ""
+
+msgctxt "#34628"
+msgid "Neon magenta"
+msgstr ""

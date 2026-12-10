@@ -52,6 +52,18 @@ CC_NEXT = {_a("ACTION_NEXT_SUBTITLE", 26), _a("ACTION_CYCLE_SUBTITLE", 99)}
 CC_MENU = {_a("ACTION_BROWSE_SUBTITLE", 247)}
 # (Kodi's default keymaps send these in its own full-screen player only:
 #  Settings > On screen > Remote CC button maps the remote's subtitle key for CableBox)
+# Settings > On screen > Channel number style: the folders in media/digits (look names only)
+NUMBER_STYLES = ("amber", "ice", "mono", "lime", "phosphor", "neon")
+DEFAULT_STYLE = 4          # Phosphor green
+
+
+def number_folder():
+    """media/digits/<style>/ for the viewer's choice, read at each use so a changed style
+    shows at once."""
+    i = K.setting_int("number_style", DEFAULT_STYLE)
+    return "digits/%s/" % NUMBER_STYLES[i if 0 <= i < len(NUMBER_STYLES) else DEFAULT_STYLE]
+
+
 DIGITS = dict((58 + i, i) for i in range(10))
 DIGITS.update(dict((140 + i, i) for i in range(2, 10)))  # JUMP_SMS2..9 numeric keypads
 
@@ -2618,8 +2630,10 @@ class TVWindow(xbmcgui.WindowXML):
         text = (text or "")[-3:]
         if text.isdigit():
             text = text.zfill(2)
-        names = [("digits/%s.png" % ("u" if c == "_" else c)) for c in text]
+        base = number_folder()
+        names = [("%s%s.png" % (base, "u" if c == "_" else c)) for c in text]
         names = names + [""] * (3 - len(names))
+        self.setProperty("chl", base + "ch.png")
         for i, n in enumerate(names):
             self.setProperty("d%d" % (i + 1), n)
         self.setProperty("osd", "1")
@@ -2801,6 +2815,8 @@ class TVWindow(xbmcgui.WindowXML):
             nfit, name2 = guide.call_fit(call)
             props = {"rt": "ch", "nfit": nfit, "name2": name2,
                      "rowbg": "guide_row_a.png" if len(rows) % 2 == 0 else "guide_row_b.png"}
+            for i, c in enumerate(str(ch["number"])[-3:].rjust(3)):      # the number style's digits
+                props["n%d" % (i + 1)] = "" if c == " " else "%s%s.png" % (number_folder(), c)
             if sched.block_at(now) is None:
                 self.guide_pending = True
                 props["c1"] = _("Updating listings...")

@@ -71,6 +71,7 @@ LAYOUT = [
         ("static_mode", None, on("static_effect") + on("static_sound")),
         (H, "Picture"),
         ("crt_mode",),
+        ("number_style", "Channel number style"),
         (H, "Captions"),
         ("tool_cckeys", "Remote CC button..."),
     ]),
