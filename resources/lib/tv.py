@@ -2646,7 +2646,7 @@ class TVWindow(xbmcgui.WindowXML):
 
     def volume_tick(self, now):
         """The retro volume bar: when Kodi's own volume (or mute) differs from the last reading,
-        show it for 3 s.  Read only - CableBox never changes the volume - and it asks no audio
+        show it for 3 s in the channel-number style's letters.  Read only - CableBox never changes the volume - and it asks no audio
         setting: Player.Volume / Player.Muted are plain info labels.  Kodi's volume key
         reaches Kodi whether or not this window sees it, so reading is the reliable way."""
         if not self.vol_bar:
@@ -2665,7 +2665,16 @@ class TVWindow(xbmcgui.WindowXML):
             self.vol_seen = seen
             self.vol_until = now + 3.0
             self.setProperty("vol", str(0 if muted else int(round(vol / 5.0))))   # 0-20 ticks
-            self.setProperty("voltxt", _("MUTE") if muted else str(vol))
+            base = number_folder()                     # the bar is lettered in the channel-number style
+            for i, c in enumerate("volume"):
+                self.setProperty("vl%d" % (i + 1), "%sl_%s.png" % (base, c))
+            right = "mute" if muted else str(vol).rjust(3)
+            right = right.rjust(4)
+            for i, c in enumerate(right):
+                self.setProperty("vr%d" % (i + 1), "" if c == " " else
+                                 "%s%s%s.png" % (base, "l_" if c.isalpha() else "", c))
+            self.setProperty("vi", base + "l_i.png")
+            self.setProperty("vu", base + "u.png")
             self.setProperty("volume", "1")
         if self.vol_until and now > self.vol_until:
             self.hide_volume()

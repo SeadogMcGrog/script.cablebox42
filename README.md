@@ -1274,8 +1274,8 @@ Channel number style*: *Amber pixel*, *Ice pixel*, *Mono box*, *Lime tube*, *Pho
 (the default) or *Neon magenta*. The same digits number the channels in the guide.
 
 **The volume bar.** When you change the volume (or mute) with the remote while the TV is on, a
-retro bar appears bottom left: *VOLUME*, a tick for each step and dashes for the rest, with the
-level (*MUTE* when muted). It goes after 3 seconds, or at once when you change channel. It is
+retro bar appears bottom left, lettered in your *Channel number style*: *VOLUME*, a tick for each
+step and dashes for the rest, with the level (*MUTE* when muted). It goes after 3 seconds, or at once when you change channel. It is
 drawn by CableBox but the volume is always Kodi's own: CableBox never sets it. Turn it off in
 *Settings → On screen*.
 
@@ -1359,7 +1359,7 @@ Each category is in the order Settings shows it, under the same headings.
 | Station logo in the corner during programmes | On | Only shows when a channel has a logo |
 | Corner / Logo opacity | Bottom right / 50% | Greyed when the corner logo is off |
 | Show rating at start of programmes | On | The 1997-style *TV-PG* box in the top-left corner for the first 15 seconds of a show or movie (top right when the station logo is top left), with a *CC* box beside it when it has captions ([The rating box](#the-rating-box)) |
-| Show a volume bar when the volume changes | On | A green *VOLUME* bar of ticks and dashes with the level, bottom left, for 3 seconds after you change Kodi's volume (or mute) with the remote; a channel change hides it. CableBox only reads the level and never changes the volume |
+| Show a volume bar when the volume changes | On | A *VOLUME* bar, in the channel number style, of ticks and dashes with the level, bottom left, for 3 seconds after you change Kodi's volume (or mute) with the remote; a channel change hides it. CableBox only reads the level and never changes the volume |
 | *Changing channels* | | |
 | TV turn-on and turn-off effect | On | Switching on: the picture warms up from a bright line, the CableBox 42 title card, then your channel - press any button to skip it. Switching off (Back, *Turn off* or the sleep timer): the picture shrinks to a dot - as a short clip on Windows, drawn over the picture elsewhere (a new video would make a TV that switches refresh rate blank out). Both with sound |
 | Static between channels / Static sound | On / On | |

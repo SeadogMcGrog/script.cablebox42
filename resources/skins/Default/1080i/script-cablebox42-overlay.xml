@@ -381,219 +381,249 @@
 
         <!-- ============ Retro volume bar, bottom left ============
              Shown by tv.volume_tick for 3 s when Kodi's own volume (or mute) changes; CableBox
-             only reads the level. vol = 0-20 ticks, voltxt = the number. Drawn in the skin (no
-             pictures): a tick for each filled step, a dash for each empty one. Above the CRT
+             only reads the level. vol = 0-20 ticks, voltxt = the number. Drawn from the channel-number style's own
+             letters (digits/<style>/l_*.png): a tick for each filled step, a dash for each empty one. Above the CRT
              layer like the channel number. No video control here (N2 redraw rule). -->
         <control type="group" id="310">
             <visible>String.IsEqual(Window.Property(volume),1)</visible>
-            <control type="label">
-                <left>360</left><top>780</top><width>800</width><height>90</height>
-                <font>font52_title</font><textcolor>FF3CE88A</textcolor><shadowcolor>FF000000</shadowcolor>
-                <label>$ADDON[script.cablebox42 34630]</label>
-            </control>
-            <control type="label">
-                <left>1480</left><top>780</top><width>260</width><height>90</height>
-                <font>font45</font><textcolor>FF3CE88A</textcolor><shadowcolor>FF000000</shadowcolor><align>right</align>
-                <label>$INFO[Window.Property(voltxt)]</label>
+            <control type="image">
+                <left>360</left><top>770</top><width>55</width><height>70</height>
+                <texture>$INFO[Window.Property(vl1)]</texture>
             </control>
             <control type="image">
-                <left>360</left><top>874</top><width>14</width><height>56</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>415</left><top>770</top><width>55</width><height>70</height>
+                <texture>$INFO[Window.Property(vl2)]</texture>
+            </control>
+            <control type="image">
+                <left>470</left><top>770</top><width>55</width><height>70</height>
+                <texture>$INFO[Window.Property(vl3)]</texture>
+            </control>
+            <control type="image">
+                <left>525</left><top>770</top><width>55</width><height>70</height>
+                <texture>$INFO[Window.Property(vl4)]</texture>
+            </control>
+            <control type="image">
+                <left>580</left><top>770</top><width>55</width><height>70</height>
+                <texture>$INFO[Window.Property(vl5)]</texture>
+            </control>
+            <control type="image">
+                <left>635</left><top>770</top><width>55</width><height>70</height>
+                <texture>$INFO[Window.Property(vl6)]</texture>
+            </control>
+            <control type="image">
+                <left>1520</left><top>770</top><width>55</width><height>70</height>
+                <texture>$INFO[Window.Property(vr1)]</texture>
+            </control>
+            <control type="image">
+                <left>1575</left><top>770</top><width>55</width><height>70</height>
+                <texture>$INFO[Window.Property(vr2)]</texture>
+            </control>
+            <control type="image">
+                <left>1630</left><top>770</top><width>55</width><height>70</height>
+                <texture>$INFO[Window.Property(vr3)]</texture>
+            </control>
+            <control type="image">
+                <left>1685</left><top>770</top><width>55</width><height>70</height>
+                <texture>$INFO[Window.Property(vr4)]</texture>
+            </control>
+            <control type="image">
+                <left>360</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vi)]</texture>
                 <visible>Integer.IsGreater(Window.Property(vol),0)</visible>
             </control>
             <control type="image">
-                <left>360</left><top>920</top><width>42</width><height>10</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>360</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vu)]</texture>
                 <visible>!Integer.IsGreater(Window.Property(vol),0)</visible>
             </control>
             <control type="image">
-                <left>426</left><top>874</top><width>14</width><height>56</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>426</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vi)]</texture>
                 <visible>Integer.IsGreater(Window.Property(vol),1)</visible>
             </control>
             <control type="image">
-                <left>426</left><top>920</top><width>42</width><height>10</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>426</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vu)]</texture>
                 <visible>!Integer.IsGreater(Window.Property(vol),1)</visible>
             </control>
             <control type="image">
-                <left>492</left><top>874</top><width>14</width><height>56</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>492</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vi)]</texture>
                 <visible>Integer.IsGreater(Window.Property(vol),2)</visible>
             </control>
             <control type="image">
-                <left>492</left><top>920</top><width>42</width><height>10</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>492</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vu)]</texture>
                 <visible>!Integer.IsGreater(Window.Property(vol),2)</visible>
             </control>
             <control type="image">
-                <left>558</left><top>874</top><width>14</width><height>56</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>558</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vi)]</texture>
                 <visible>Integer.IsGreater(Window.Property(vol),3)</visible>
             </control>
             <control type="image">
-                <left>558</left><top>920</top><width>42</width><height>10</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>558</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vu)]</texture>
                 <visible>!Integer.IsGreater(Window.Property(vol),3)</visible>
             </control>
             <control type="image">
-                <left>624</left><top>874</top><width>14</width><height>56</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>624</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vi)]</texture>
                 <visible>Integer.IsGreater(Window.Property(vol),4)</visible>
             </control>
             <control type="image">
-                <left>624</left><top>920</top><width>42</width><height>10</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>624</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vu)]</texture>
                 <visible>!Integer.IsGreater(Window.Property(vol),4)</visible>
             </control>
             <control type="image">
-                <left>690</left><top>874</top><width>14</width><height>56</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>690</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vi)]</texture>
                 <visible>Integer.IsGreater(Window.Property(vol),5)</visible>
             </control>
             <control type="image">
-                <left>690</left><top>920</top><width>42</width><height>10</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>690</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vu)]</texture>
                 <visible>!Integer.IsGreater(Window.Property(vol),5)</visible>
             </control>
             <control type="image">
-                <left>756</left><top>874</top><width>14</width><height>56</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>756</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vi)]</texture>
                 <visible>Integer.IsGreater(Window.Property(vol),6)</visible>
             </control>
             <control type="image">
-                <left>756</left><top>920</top><width>42</width><height>10</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>756</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vu)]</texture>
                 <visible>!Integer.IsGreater(Window.Property(vol),6)</visible>
             </control>
             <control type="image">
-                <left>822</left><top>874</top><width>14</width><height>56</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>822</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vi)]</texture>
                 <visible>Integer.IsGreater(Window.Property(vol),7)</visible>
             </control>
             <control type="image">
-                <left>822</left><top>920</top><width>42</width><height>10</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>822</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vu)]</texture>
                 <visible>!Integer.IsGreater(Window.Property(vol),7)</visible>
             </control>
             <control type="image">
-                <left>888</left><top>874</top><width>14</width><height>56</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>888</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vi)]</texture>
                 <visible>Integer.IsGreater(Window.Property(vol),8)</visible>
             </control>
             <control type="image">
-                <left>888</left><top>920</top><width>42</width><height>10</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>888</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vu)]</texture>
                 <visible>!Integer.IsGreater(Window.Property(vol),8)</visible>
             </control>
             <control type="image">
-                <left>954</left><top>874</top><width>14</width><height>56</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>954</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vi)]</texture>
                 <visible>Integer.IsGreater(Window.Property(vol),9)</visible>
             </control>
             <control type="image">
-                <left>954</left><top>920</top><width>42</width><height>10</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>954</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vu)]</texture>
                 <visible>!Integer.IsGreater(Window.Property(vol),9)</visible>
             </control>
             <control type="image">
-                <left>1020</left><top>874</top><width>14</width><height>56</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>1020</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vi)]</texture>
                 <visible>Integer.IsGreater(Window.Property(vol),10)</visible>
             </control>
             <control type="image">
-                <left>1020</left><top>920</top><width>42</width><height>10</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>1020</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vu)]</texture>
                 <visible>!Integer.IsGreater(Window.Property(vol),10)</visible>
             </control>
             <control type="image">
-                <left>1086</left><top>874</top><width>14</width><height>56</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>1086</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vi)]</texture>
                 <visible>Integer.IsGreater(Window.Property(vol),11)</visible>
             </control>
             <control type="image">
-                <left>1086</left><top>920</top><width>42</width><height>10</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>1086</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vu)]</texture>
                 <visible>!Integer.IsGreater(Window.Property(vol),11)</visible>
             </control>
             <control type="image">
-                <left>1152</left><top>874</top><width>14</width><height>56</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>1152</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vi)]</texture>
                 <visible>Integer.IsGreater(Window.Property(vol),12)</visible>
             </control>
             <control type="image">
-                <left>1152</left><top>920</top><width>42</width><height>10</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>1152</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vu)]</texture>
                 <visible>!Integer.IsGreater(Window.Property(vol),12)</visible>
             </control>
             <control type="image">
-                <left>1218</left><top>874</top><width>14</width><height>56</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>1218</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vi)]</texture>
                 <visible>Integer.IsGreater(Window.Property(vol),13)</visible>
             </control>
             <control type="image">
-                <left>1218</left><top>920</top><width>42</width><height>10</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>1218</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vu)]</texture>
                 <visible>!Integer.IsGreater(Window.Property(vol),13)</visible>
             </control>
             <control type="image">
-                <left>1284</left><top>874</top><width>14</width><height>56</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>1284</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vi)]</texture>
                 <visible>Integer.IsGreater(Window.Property(vol),14)</visible>
             </control>
             <control type="image">
-                <left>1284</left><top>920</top><width>42</width><height>10</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>1284</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vu)]</texture>
                 <visible>!Integer.IsGreater(Window.Property(vol),14)</visible>
             </control>
             <control type="image">
-                <left>1350</left><top>874</top><width>14</width><height>56</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>1350</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vi)]</texture>
                 <visible>Integer.IsGreater(Window.Property(vol),15)</visible>
             </control>
             <control type="image">
-                <left>1350</left><top>920</top><width>42</width><height>10</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>1350</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vu)]</texture>
                 <visible>!Integer.IsGreater(Window.Property(vol),15)</visible>
             </control>
             <control type="image">
-                <left>1416</left><top>874</top><width>14</width><height>56</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>1416</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vi)]</texture>
                 <visible>Integer.IsGreater(Window.Property(vol),16)</visible>
             </control>
             <control type="image">
-                <left>1416</left><top>920</top><width>42</width><height>10</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>1416</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vu)]</texture>
                 <visible>!Integer.IsGreater(Window.Property(vol),16)</visible>
             </control>
             <control type="image">
-                <left>1482</left><top>874</top><width>14</width><height>56</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>1482</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vi)]</texture>
                 <visible>Integer.IsGreater(Window.Property(vol),17)</visible>
             </control>
             <control type="image">
-                <left>1482</left><top>920</top><width>42</width><height>10</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>1482</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vu)]</texture>
                 <visible>!Integer.IsGreater(Window.Property(vol),17)</visible>
             </control>
             <control type="image">
-                <left>1548</left><top>874</top><width>14</width><height>56</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>1548</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vi)]</texture>
                 <visible>Integer.IsGreater(Window.Property(vol),18)</visible>
             </control>
             <control type="image">
-                <left>1548</left><top>920</top><width>42</width><height>10</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>1548</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vu)]</texture>
                 <visible>!Integer.IsGreater(Window.Property(vol),18)</visible>
             </control>
             <control type="image">
-                <left>1614</left><top>874</top><width>14</width><height>56</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>1614</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vi)]</texture>
                 <visible>Integer.IsGreater(Window.Property(vol),19)</visible>
             </control>
             <control type="image">
-                <left>1614</left><top>920</top><width>42</width><height>10</height>
-                <texture colordiffuse="FF3CE88A">white.png</texture>
+                <left>1614</left><top>860</top><width>66</width><height>84</height>
+                <texture>$INFO[Window.Property(vu)]</texture>
                 <visible>!Integer.IsGreater(Window.Property(vol),19)</visible>
             </control>
         </control>
