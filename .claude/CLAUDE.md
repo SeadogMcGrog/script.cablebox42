@@ -502,9 +502,10 @@ A task often starts as "implement `briefs\<name>.md`".
   and ads* default of None (silent): ask the maintainer before choosing it. Themes play at their own level (see *Never change Kodi's volume*); if
   they are much louder than episodes on the N2, that is a content issue, not a volume
   setting to touch.
-- Kodi pull request in `xbmc/repo-scripts` still holds **1.1.0**; replace with 1.1.1
-  (force-push the fork branch — ask the maintainer first).
-- GitHub release v1.1.1 not yet published (maintainer).
+- Kodi pull request `xbmc/repo-scripts#2995` (fork branch `script.cablebox42-1.2.0`, clone in
+  `G:\CableBox42\kodi-pr\repo`) was updated to **1.2.2** on 10 Dec 2026 (force-push, with the maintainer's
+  yes); upstream omega still has 1.1.1. A later update replaces it the same way: ask first.
+- GitHub release v1.2.2: the maintainer creates it (zip: `test-builds\script.cablebox42-1.2.2.zip`).
 - Atmos (TrueHD/E-AC-3) passthrough not yet tested with channel flipping.
 - Ideas parked: Channel manager row hints; one-time README.txt in the stations root;
   matching improvements (auto-placed leftovers scored as weak, studio "contains" below
