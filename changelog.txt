@@ -1,4 +1,4 @@
-Next release (the version heading and date go here at release time)
+v1.2.2 (2026-12-10)
 - Channel 0: a channel (the guide, say) can now be numbered 0 in the Channel
   manager, Rearrange (also Close the gaps from 0) and Add a channel; before, 0 did
   nothing. Type 0 on the remote to tune it
@@ -10,9 +10,9 @@ Next release (the version heading and date go here at release time)
   Amber pixel, Ice pixel, Mono box, Lime tube, Phosphor green, Neon magenta), also in
   the guide. The number no longer flickers, and the CRT effect never touches it
 - Retro volume bar (Discussion #14): when you change Kodi's volume or mute with the
-  remote, a VOLUME bar with the level, lettered in the channel number style, shows bottom
-  left for 3 seconds. CableBox
-  only reads the volume, never sets it. Settings > On screen turns it off
+  remote, a VOLUME bar with the level, lettered in the channel number style, shows
+  bottom left for 3 seconds. CableBox only reads the volume, never sets it.
+  Settings > On screen turns it off
 
 v1.2.1 (2026-11-29)
 - CableBox no longer changes any Kodi setting, not even for a moment and not
