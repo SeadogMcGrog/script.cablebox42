@@ -347,6 +347,12 @@ on the same episode twice.
 
 ## Building and editing channels
 
+> **Companion editor (experimental).** Prefer a phone or computer to the TV remote?
+> [CableBox 42 Editor](https://github.com/SeadogMcGrog/cablebox42-editor) is a separate,
+> optional add-on that edits your channels, settings and logos in a browser and saves to
+> the box, with a backup first. It is not part of CableBox 42 and not in the Kodi
+> repository; it opens a network port (PIN-protected) only while you have it running.
+
 ### Main menu
 
 | Item | What it's for |
