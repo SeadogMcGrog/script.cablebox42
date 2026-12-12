@@ -1989,7 +1989,7 @@ msgid "Choose an image..."
 msgstr ""
 
 msgctxt "#32566"
-msgid "Use the logo folder (matched by name, call letters or number)"
+msgid "Find it automatically (station folder, then logo folder)"
 msgstr ""
 
 msgctxt "#32567"
@@ -7557,15 +7557,15 @@ msgid "What airs where"
 msgstr ""
 
 msgctxt "#34438"
-msgid "Folders"
+msgid "Your own logos and clips (use either or both)"
 msgstr ""
 
 msgctxt "#34439"
-msgid "Stations folder (one folder per channel)"
+msgid "Stations folder (holds a folder for each channel)"
 msgstr ""
 
 msgctxt "#34440"
-msgid "Logo folder (images named like the channel)"
+msgid "Logo folder (one folder of logos for all channels)"
 msgstr ""
 
 msgctxt "#34441"

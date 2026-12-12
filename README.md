@@ -347,6 +347,12 @@ on the same episode twice.
 
 ## Building and editing channels
 
+> **Companion editor (experimental).** Prefer a phone or computer to the TV remote?
+> [CableBox 42 Editor](https://github.com/SeadogMcGrog/cablebox42-editor) is a separate,
+> optional add-on that edits your channels, settings and logos in a browser and saves to
+> the box, with a backup first. It is not part of CableBox 42 and not in the Kodi
+> repository; it opens a network port (PIN-protected) only while you have it running.
+
 ### Main menu
 
 | Item | What it's for |
@@ -1345,9 +1351,9 @@ Each category is in the order Settings shows it, under the same headings.
 | Shows on more than one channel | TV shows on one channel each | Or everything on one channel each, or allow repeats |
 | Short programmes (under 12 min) | Pack several into one time slot | Back-to-back like a cartoon block (next episodes of the same series, or several short films), a break after each. Or *only where I pinned them* (skipped by the automatic schedule while anything longer is available), or *one per time slot* |
 | Skip episodes shorter than | 5 min | Off, 2, 5 or 10 min. A TV episode shorter than this (an intro, trailer or recap filed as an episode) is passed over and its series goes on to the next real episode. Not for series whose usual episode is that short (7-minute cartoons still air, packed), not for episodes of unknown length, never movies, short films, music videos or extras, and a pinned slot airs what you pinned. Files are never moved or hidden. *Tools → Check skipped episodes* lists them |
-| *Folders* | | |
-| Stations folder (one folder per channel) | – | Each channel's folder holds its logo, bumps, ids, commercials, and time-block subfolders (see [Stations and logos](#stations-and-logos)) |
-| Logo folder (images named like the channel) | – | Images named after each channel's name, call letters or number. Beats a built-in station logo |
+| *Your own logos and clips (use either or both)* | | |
+| Stations folder (holds a folder for each channel) | – | Each channel's folder holds its logo, bumps, ids, commercials, and time-block subfolders (see [Stations and logos](#stations-and-logos)) |
+| Logo folder (one folder of logos for all channels) | – | Images named after each channel's name, call letters or number. Beats a built-in station logo |
 
 **On screen**
 

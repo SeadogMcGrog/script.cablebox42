@@ -327,6 +327,12 @@ Three places answer "what did CableBox just do?":
 
 ## 6. Add, edit, rename and renumber channels
 
+> **Companion editor (experimental).** Prefer a phone or computer to the TV remote?
+> [CableBox 42 Editor](https://github.com/SeadogMcGrog/cablebox42-editor) is a separate,
+> optional add-on that edits your channels, settings and logos in a browser and saves to
+> the box, with a backup first. It is not part of CableBox 42 and not in the Kodi
+> repository; it opens a network port (PIN-protected) only while you have it running.
+
 Main menu → **Channel manager**.
 
 ### Add a channel
@@ -403,7 +409,7 @@ as you go.
 | Row | What it's for |
 |---|---|
 | Name / Number / Call letters | Renaming updates the call letters (unless you typed your own), asks about a station's time-of-day names (*Keep them* / *Remove them*), and offers to rename its station folder too |
-| Logo | Shows the logo in use and where it comes from. Select to choose an image, use the logo folder, or no logo |
+| Logo | Shows the logo in use and where it comes from. Select to choose an image, find one automatically (station folder, then logo folder), or no logo |
 | Names by time of day | Another name and logo for part of the day ([section 8](#8-time-of-day-branding-cam-jr-in-the-morning)) |
 | Station folder | The channel's own folder: look inside, create or repair it, adopt an existing folder ([section 7](#7-give-each-channel-its-own-logo-bumps-ids-and-commercials)) |
 | Built-in station / Use a built-in station... | Give it a built-in station (the question lists what changes: name, call letters, logo, time-of-day names, the shows it adds), or **Make this channel my own**: the station's logo and time-of-day names go, the channel's name and all its programming stay |

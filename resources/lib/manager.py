@@ -2375,14 +2375,16 @@ def _browse_logo(ch):
 def pick_logo(ch):
     from . import logos
     j = D.select(_("Station logo for %s") % ch["name"],
-                 [_("Choose an image..."), _("Use the logo folder (matched by name, call letters or number)"),
+                 [_("Choose an image..."), _("Find it automatically (station folder, then logo folder)"),
                   _("No logo")])
     if j == 0:
         _browse_logo(ch)
     elif j == 1:
+        from . import stations
         ch.pop("logo", None)
         logos.clear_cache()
-        if not K.setting("logo_folder"):
+        found = stations.brand(dict(ch, brand_blocks=[]))["logo_from"] in ("folder", "logofolder")
+        if not found and not K.setting("logo_folder"):
             D.ok(TITLE, _("Set the logo folder first: Settings > Channels > Logo folder."))
     elif j == 2:
         ch["logo"] = "none"
