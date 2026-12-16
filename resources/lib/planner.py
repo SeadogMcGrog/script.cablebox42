@@ -493,8 +493,14 @@ class Planner(xbmcgui.WindowXMLDialog):
                 "days": days, "order": order, "sources": [src]}
         if not self.resolve_conflicts(rule):
             return
+        shows = src.get("value") if src.get("type") == "tvshow" else None
+        title = shows[0] if isinstance(shows, list) and len(shows) == 1 else (shows if isinstance(shows, str) else "")
+        pos = M.ask_start_position(title, pinned=True) if title else None     # already part-way through?
         self.ch.setdefault("slots", []).append(rule)
         self.save()
+        if pos:
+            from . import scheduler
+            scheduler.Lineup(K.schedule_cfg()).seed_slot(self.ch["id"], rule["id"], title, pos[1])
         M.D.notification(_("Pinned: %s") % rule["label"], _("%s at %s") % (days_text(days), clock(m)),
                          time=3000)
 

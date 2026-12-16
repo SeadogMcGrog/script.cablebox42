@@ -8277,4 +8277,22 @@ msgctxt "#34629"
 msgid "Show a volume bar when the volume changes"
 msgstr ""
 
+msgctxt "#34630"
+msgid "Start %s from which episode?"
+msgstr ""
 
+msgctxt "#34631"
+msgid "Continue from %s"
+msgstr ""
+
+msgctxt "#34632"
+msgid "Start from episode 1"
+msgstr ""
+
+msgctxt "#34633"
+msgid "Pick an episode..."
+msgstr ""
+
+msgctxt "#34634"
+msgid "%s has already aired. Where should it start?"
+msgstr ""

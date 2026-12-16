@@ -376,7 +376,7 @@ Everything that works on the whole lineup rather than one channel.
 | Tool | What it's for |
 |---|---|
 | **Build my lineup** | Create a lineup from your library: replace yours, or add to it. Channels it adds get overnight sign-off; channels you already have keep their own off-air hours |
-| **Move shows between channels** | Pick a show or movie, then tick the channels it should air on. It airs exactly there |
+| **Move shows between channels** | Pick a show or movie, then tick the channels it should air on. It airs exactly there. A show that has already aired asks once where it goes on from: *Continue from S02E05*, *Start from episode 1* or *Pick an episode...* (the same question when you pin it in the weekly planner and when you use *Put it on a channel* in *Shows without a good channel*) |
 | **Shows without a good channel** | See below |
 | **Sign-off and prime time for all channels** | Overnight sign-off hours on or off, and prime-time lineups built or removed, with your choice of hours. If some channels already sign off at times of their own it asks: *Replace their hours* / *Only the others* / *Cancel* |
 | **Station folders** | Makes what's missing of each channel's folder (bumps, ids, commercials, time blocks) - an existing folder is reused, never copied - then shows which folder every channel uses, what's in it, and folders no channel uses |

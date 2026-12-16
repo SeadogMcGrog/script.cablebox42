@@ -4,6 +4,9 @@ Next release (the version heading and date go here at release time)
 - Guide and Weather channel music no longer stops after one pass of the folder: when the
   50 songs have played, a fresh shuffled round follows (every file is heard over time, no
   gap between rounds), for as long as you stay on the channel
+- A show put on a channel by hand (Move shows between channels, Shows without a good channel, a
+  pinned slot in the weekly planner) that has already aired asks once where it goes on from:
+  Continue from S02E05 (the default), Start from episode 1 or Pick an episode...
 
 v1.2.2 (2026-12-10)
 - Channel 0: a channel (the guide, say) can now be numbered 0 in the Channel

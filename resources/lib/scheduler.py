@@ -200,6 +200,36 @@ def rerun_range(eps, last_i):
     return rng if len(rng) >= RERUN_MIN else []
 
 
+def episode_after(eps, last):
+    """Index of the episode that airs after the file `last` (a bookmark): after the file's
+    last row (a double-episode file is two rows with one file).  0 when last is None or isn't
+    in the list."""
+    hit = [i for i, e in enumerate(eps) if e["path"] == last] if last else []
+    return (hit[-1] + 1) % len(eps) if hit else 0
+
+
+def episode_before(eps, start):
+    """The bookmark (a file) that makes the episode at path `start` air next: the file before
+    its first row.  None: start is None or the first episode (the series from its beginning)."""
+    if not start:
+        return None
+    i = next((j for j, e in enumerate(eps) if e["path"] == start), 0)
+    return eps[i - 1]["path"] if i > 0 else None
+
+
+def show_place(title):
+    """Where a TV show is in its series, for the question when the viewer puts it on a channel
+    by hand: None when it has no place yet (it starts at its first episode), else
+    {"episodes": [...], "next": index of the episode that airs next}."""
+    known, last = bookmarks.get("tv:%s" % title)
+    if not known or not last:
+        return None
+    ser = next((s for s in library.resolve([{"type": "alltv"}])["series"] if s["title"] == title), None)
+    if ser is None or not ser["episodes"] or not any(e["path"] == last for e in ser["episodes"]):
+        return None
+    return {"episodes": ser["episodes"], "next": episode_after(ser["episodes"], last), "last": last}
+
+
 # ----------------------------------------------------------------- holidays and specials
 _SPECIALS = [0.0, []]           # [looked at, specials]: calendar.json is checked every 2 s at most
 
@@ -3171,6 +3201,65 @@ class Lineup(object):
                 except Exception as exc:
                     log("Schedule build failed for %s: %s" % (c.get("name"), exc))
         log("Start series over: %s %s" % (kind, value or ""), level=xbmc.LOGINFO)
+
+    def set_positions(self, positions, progress=None):
+        """The viewer chose where TV shows go on from: positions {title: path of the episode
+        that airs next, or None for the first}.  Like Start series over for these shows:
+        every channel is cut after what's on air first (bookmarks back to what has aired),
+        then each show's shared bookmark, its own runs on other channels and its pinned
+        slots' runs are set to the episode before the chosen one, and the plans are made
+        again.  No other show's bookmark is touched.  The home channels are the saved ones."""
+        now = time.time()
+        with self.lock:
+            self.reload_channels()
+            if not bookmarks.exists():
+                self.migrate(now)
+            self.cut_changed(now, every=True)
+            series = dict((s["title"], s) for s in library.resolve([{"type": "alltv"}])["series"])
+            keys = {}
+            for title, start in positions.items():
+                ser = series.get(title)
+                if ser is not None:
+                    keys["tv:%s" % title] = episode_before(ser["episodes"], start)
+            for key, prev in keys.items():
+                bookmarks.put(key, prev)             # known: None = from its first episode
+            for c in self.channels:
+                s = self.schedule(c, ensure=False)
+                st = s.data["state"]["last"]
+                for k in [k for k in st if k.split("|", 1)[-1] in keys]:
+                    prev = keys[k.split("|", 1)[-1]]
+                    if prev is None:
+                        del st[k]
+                    else:
+                        st[k] = prev
+                s.save()
+            for i, c in enumerate(self.channels):
+                if progress:
+                    progress(i, len(self.channels), c)
+                try:
+                    self.schedule(c, ensure=False).ensure(now)
+                except Exception as exc:
+                    log("Schedule build failed for %s: %s" % (c.get("name"), exc))
+        log("Series positions set: %s" % ", ".join(sorted(positions)), level=xbmc.LOGINFO)
+
+    def seed_slot(self, channel_id, rule_id, title, start):
+        """A new pinned slot's own run starts at start (the path of its first episode; None:
+        from the first).  Its bookmark is the episode before."""
+        with self.lock:
+            ch = next((c for c in chmod.load() if c["id"] == channel_id), None)
+            ser = next((s for s in library.resolve([{"type": "alltv"}])["series"] if s["title"] == title), None)
+            if ch is None or ser is None:
+                return
+            prev = episode_before(ser["episodes"], start)
+            s = self.schedule(ch, ensure=False)
+            s.reload()
+            st = s.data["state"]["last"]
+            key = "rule:%s|%s" % (rule_id, ser["key"])
+            if prev is None:
+                st.pop(key, None)
+            else:
+                st[key] = prev
+            s.save()
 
     def migrate(self, now=None):
         """The first run with shared bookmarks (no series.json yet).  Each channel's

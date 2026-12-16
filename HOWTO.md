@@ -699,6 +699,12 @@ matches*, *Marked as fine*.
 channel it should air on. It airs **exactly** there. Unticking hides it even
 where its genre would include it.
 
+A show goes on where it was in its series, so one that has already aired asks once:
+*Continue from S02E05* (the default), *Start from episode 1* or *Pick an episode...*.
+The same question comes when you pin the show in the weekly planner (there *Continue*
+makes the pinned slot go on from where the show is; a pinned slot otherwise keeps its own
+run from episode 1) and when you use *Put it on a channel* in *Shows without a good channel*.
+
 Your choice always beats the automatic sort. Fantasy shares Orbit TV with
 science fiction, for example; if you'd rather have *The Storyteller* on your
 family channel, tick that channel and untick Orbit TV.

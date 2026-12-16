@@ -222,9 +222,12 @@ def _act(e, a, chans, progs, meta, studios):
         if k < 0:
             return False
         c = ranked[k]
+        pos = None if e["movie"] else manager.ask_start_position(e["title"])   # part-way through its series?
         c["exclude"] = [x for x in c.get("exclude", []) if x.lower() != tl]
         manager._add_title(c, e["title"], e["movie"])
         C.save(chans)
+        if pos:
+            manager.PENDING_POSITIONS[e["title"]] = pos[1]
         D.notification(TITLE, _("%s now airs on %s") % (e["title"], c["name"]), time=2500)
         return True
     if key in ("ok", "unok"):
@@ -305,3 +308,4 @@ def run():
     if changed:
         from . import manager
         manager.refresh_assignments()
+        manager.apply_pending_positions()

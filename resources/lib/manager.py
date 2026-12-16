@@ -2641,6 +2641,79 @@ def _remove_pick(ch, title):
     ch["sources"] = [s for s in ch.get("sources", []) if not (s.get("explicit") and not s.get("value"))]
 
 
+# ----------------------------------------------------------------------- where a show goes on from
+PENDING_POSITIONS = {}           # {title: path of the episode that airs next, or None}: set by the screens
+                                 # below, applied once the lineup is saved (apply_pending_positions)
+
+
+def episode_text(e):
+    """'S02E05 The Wedding' for a list of episodes."""
+    label = e.get("label") or ""
+    sub = e.get("sub") or ""
+    return ("%s %s" % (label, sub)).strip() or os.path.basename(e.get("path", ""))
+
+
+def pick_episode(title, eps, preselect=0):
+    """A list of a show's episodes in air order ('S01E01 Pilot'); the path of the chosen one,
+    None when backed out of."""
+    i = D.select(_("Start %s from which episode?") % title, [episode_text(e) for e in eps],
+                 preselect=preselect)
+    return eps[i]["path"] if i >= 0 else None
+
+
+def ask_start_position(title, pinned=False):
+    """The viewer put a TV show on a channel (or in a pinned slot) by hand and it is already part-way
+    through its series: ask once where it goes on from.  Returns ("start", path of the episode that airs
+    next, None = the first) when something has to be set, None to leave it as it is (Back, or the
+    default).  A channel's shows continue where they were (that is the default); a pinned slot has a run
+    of its own that starts from episode 1, so there its default of continuing sets the slot's run."""
+    place = scheduler.show_place(title)
+    if place is None:
+        return None
+    eps, nxt = place["episodes"], place["next"]
+    rows = [_("Continue from %s") % episode_text(eps[nxt]), _("Start from episode 1"), _("Pick an episode...")]
+    while True:
+        j = D.select(_("%s has already aired. Where should it start?") % title, rows, preselect=0)
+        if j < 0:
+            return None
+        if j == 0:
+            return ("start", eps[nxt]["path"]) if pinned else None
+        if j == 1:
+            return None if pinned else ("start", None)
+        path = pick_episode(title, eps, preselect=nxt)
+        if path:
+            return ("start", path)
+
+
+def set_positions(positions):
+    """Make these shows go on from the chosen episodes (Lineup.set_positions) with the progress bar."""
+    home = xbmcgui.Window(10000)
+    mine = not home.getProperty(TOOL_BUSY)
+    if mine:
+        home.setProperty(TOOL_BUSY, "positions")
+    try:
+        busy = xbmcgui.DialogProgressBG()
+        busy.create(TITLE, _("Updating schedules..."))
+        try:
+            scheduler.Lineup(K.schedule_cfg()).set_positions(
+                positions, progress=lambda i, n, _c: busy.update(int(100.0 * i / max(1, n))))
+            library.durations().save()
+            K.save_json(APPLIED_FILE, schedule_inputs())
+        finally:
+            busy.close()
+    finally:
+        if mine:
+            home.clearProperty(TOOL_BUSY)
+
+
+def apply_pending_positions():
+    """After the lineup is saved and the home channels worked out: the episodes the viewer chose."""
+    pos = dict(PENDING_POSITIONS)
+    PENDING_POSITIONS.clear()
+    if pos:
+        set_positions(pos)
+
+
 def shows_and_channels():
     """Pick a show, tick the channels it should air on."""
     k = D.select(_("Move shows between channels"), [_("TV shows"), _("Movies")])
@@ -2690,6 +2763,10 @@ def shows_and_channels():
         if sel is None:
             continue
         sel = set(sel)
+        if not is_movie and any(j in sel and not on(c0, title) for j, c0 in enumerate(chans)):
+            pos = ask_start_position(title)          # put on a channel by hand, part-way through its series
+            if pos:
+                PENDING_POSITIONS[title] = pos[1]
         all_chans = C.load()
         by_id = dict((c["id"], c) for c in all_chans)
         for j, c0 in enumerate(chans):
@@ -2709,6 +2786,7 @@ def shows_and_channels():
         recompute()
     if changed:
         refresh_assignments()
+    apply_pending_positions()
 
 
 def clean_in_progress():
