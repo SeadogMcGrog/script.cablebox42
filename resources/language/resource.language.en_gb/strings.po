@@ -8325,9 +8325,6 @@ msgctxt "#34641"
 msgid "Reading your library..."
 msgstr ""
 
-msgctxt "#34642"
-msgid "Shows that never air (pinned slots and marathons you set still air them)"
-msgstr ""
 
 msgctxt "#34643"
 msgid "%d shows never air"
@@ -8351,4 +8348,16 @@ msgstr ""
 
 msgctxt "#34648"
 msgid "Keep %s off every channel's automatic programming?[CR][CR]This goes on the list of shows that never air (Channel manager > Shows that never air), channels you add later too. Pinned slots in the weekly planner and marathons you set still air it."
+msgstr ""
+
+msgctxt "#34649"
+msgid "Shows that never air"
+msgstr ""
+
+msgctxt "#34650"
+msgid "[I]Pinned slots still air these shows[/I]"
+msgstr ""
+
+msgctxt "#34651"
+msgid "So do the marathons and holidays you set yourself"
 msgstr ""

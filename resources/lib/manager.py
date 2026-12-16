@@ -164,21 +164,27 @@ def _matches(items, query):
     return starts + rest
 
 
-def search_pick(heading, items, multi=False, preselected=None, details=None, query=""):
+def search_pick(heading, items, multi=False, preselected=None, details=None, query="", note=None):
     """Kodi's select dialog has no search, which is painful with 1000 tags.
 
     Single mode returns the chosen string (or None).  Multi mode toggles items
     on and off and returns the final list of chosen strings (or None if the
     user backs out).  Searching matches every typed word anywhere in the
-    name; names starting with the text come first.
+    name; names starting with the text come first.  note: (line, second line)
+    shown as the list's first row, above Search (OK on it does nothing; the
+    focus starts on Search), for what doesn't fit in the heading.
     """
     details = details or {}
     chosen = list(preselected or [])
-    pos = 0
+    top = 1 if note else 0                   # rows above Search
+    pos = top
     last_head = None
     while True:
         matches = _matches(items, query)
         rows, actions = [], []
+        if note:
+            rows.append(xbmcgui.ListItem(note[0], note[1]))
+            actions.append("note")
         rows.append(xbmcgui.ListItem(_("[B]Search...[/B]") if not query else _("[B]Search: %s[/B]") % query,
                                     _("Type part of a name  -  %d of %d shown") % (len(matches), len(items))))
         actions.append("search")
@@ -222,7 +228,7 @@ def search_pick(heading, items, multi=False, preselected=None, details=None, que
                         pos = head
             elif act == "clear":
                 query = ""
-                pos = 0
+                pos = top
             elif act == "done":
                 return chosen
             elif act == "selected":
@@ -1431,8 +1437,10 @@ def never_air():
     if not listed:
         D.ok(TITLE, _("No TV shows in the library"))
         return False
-    head = _("Shows that never air (pinned slots and marathons you set still air them)")
-    sel = search_pick(head, listed, multi=True, preselected=[t for t in listed if t in set(saved)])
+    sel = search_pick(_("Shows that never air"), listed, multi=True,
+                      preselected=[t for t in listed if t in set(saved)],
+                      note=(_("[I]Pinned slots still air these shows[/I]"),
+                            _("So do the marathons and holidays you set yourself")))
     if sel is None:
         return False
     if sorted(sel) == sorted(saved):
