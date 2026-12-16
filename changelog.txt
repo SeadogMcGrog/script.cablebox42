@@ -1,6 +1,9 @@
 Next release (the version heading and date go here at release time)
 - Guide: the channel numbers in the guide's table are plain text again, as before 1.2.2.
   The number styles are for the number on the TV screen only (steady, above the CRT effect)
+- Guide and Weather channel music no longer stops after one pass of the folder: when the
+  50 songs have played, a fresh shuffled round follows (every file is heard over time, no
+  gap between rounds), for as long as you stay on the channel
 
 v1.2.2 (2026-12-10)
 - Channel 0: a channel (the guide, say) can now be numbered 0 in the Channel

@@ -793,8 +793,10 @@ class TVWindow(xbmcgui.WindowXML):
         self.rating_tick(now)
         if e["k"] == "guide":
             self.guide_tick(now)
+            self.bg_tick(now)
         elif e["k"] == "weather":
             self.weather.tick(now)
+            self.bg_tick(now)
         if self.banner_until:
             self.update_progress(now)
 
@@ -841,6 +843,8 @@ class TVWindow(xbmcgui.WindowXML):
         self.uncover()
         self.promo_stop()                    # a promo's theme cut with its card, before anything else plays
         self.cc.leave()
+        if e.get("k") not in ("guide", "weather"):
+            self.bg = None                   # the guide's / weather's music is not refilled elsewhere
         if e.get("k") not in VIDEO_KINDS:
             self.fs_leave()                  # guide, weather and cards live in the TV window
         self.save_sub_position()
@@ -2285,6 +2289,7 @@ class TVWindow(xbmcgui.WindowXML):
             pass
 
     def stop_player(self):
+        self.bg = None                         # the guide's / weather's music: no refill after this
         self.tone_off()
         self.unqueue()
         self.cc.leave()
@@ -2929,7 +2934,47 @@ class TVWindow(xbmcgui.WindowXML):
             guide_promos = [_("Thanks for watching CableBox 42"), _("Press OK to pick a channel")]
         self.promos = guide_promos
 
+    # The guide's and the weather channel's music: a shuffled round of at most BG_ROUND files
+    # from the folder, then a fresh round for as long as the viewer stays on the channel.  The
+    # folder is listed once per visit (a network share is slow on a Pi); the next round is added
+    # to the end of the running playlist while the last tracks of this one play, so Kodi moves on
+    # as it does between any two songs.  No repeat mode: that is player state the viewer's own
+    # music playback would inherit.
+    BG_ROUND = 50
+    BG_TOP_UP = 1                # add a round when this many tracks or fewer are left
+    bg = None                    # {"ch", "kind", "folder", "files", "deck", "playing", "at", "fails"}
+
+    def bg_next_round(self):
+        """The next BG_ROUND files: each file once before any comes round again, and a new
+        shuffle of the whole folder once all have been taken (a folder of more than 50 files
+        gets heard in full)."""
+        bg = self.bg
+        want = min(self.BG_ROUND, len(bg["files"]))
+        take = bg["deck"][:want]
+        bg["deck"] = bg["deck"][want:]
+        if len(take) < want:
+            fresh = [f for f in bg["files"] if f not in take]
+            random.shuffle(fresh)
+            need = want - len(take)
+            take += fresh[:need]
+            bg["deck"] = fresh[need:]
+        if len(take) > 1 and take[0] == bg.get("last") and bg["files"]:
+            take.append(take.pop(0))         # not the song that just played, again
+        bg["last"] = take[-1]
+        return take
+
+    def bg_new_deck(self):
+        deck = list(self.bg["files"])
+        random.shuffle(deck)
+        self.bg["deck"] = deck
+
     def background_audio(self, folder):
+        ch = self.ch["id"] if self.ch else ""
+        kind = (self.cur_entry or {}).get("k", "")
+        bg = self.bg
+        if bg and bg["ch"] == ch and bg["kind"] == kind and bg["folder"] == folder and self.playing_ours():
+            return                           # the same visit (the next half hour): the music goes on
+        self.bg = None
         self.tone_off()
         if not folder:
             self.stop_player()
@@ -2938,15 +2983,82 @@ class TVWindow(xbmcgui.WindowXML):
         if not files:
             self.stop_player()
             return
+        self.bg = {"ch": ch, "kind": kind, "folder": folder, "files": files, "deck": [], "last": "",
+                   "playing": False, "at": 0, "fails": 0, "stopped": 0}
+        self.bg_new_deck()
         pl = xbmc.PlayList(getattr(xbmc, "PLAYLIST_MUSIC", 0))
         pl.clear()
-        random.shuffle(files)
-        for f in files[:50]:
+        round1 = self.bg_next_round()
+        for f in round1:
             pl.add(f)
             self.our_files.add(f)
+        self.bg["len"] = len(round1)
         self.play_token += 1
         self.play_started_at = time.time()
+        self.bg["at"] = self.play_started_at
         self.player.play(pl, windowed=True)
+
+    def bg_tick(self, now):
+        """On the guide or weather channel: keep the music going (called every tick there)."""
+        bg = self.bg
+        if not bg:
+            return
+        e = self.cur_entry or {}
+        if self.closing or not self.ch or bg["ch"] != self.ch["id"] or e.get("k") != bg["kind"]:
+            self.bg = None
+            return
+        try:
+            audio = self.player.isPlayingAudio() and not self.player.isPlayingVideo()
+        except Exception:
+            audio = False
+        pl = xbmc.PlayList(getattr(xbmc, "PLAYLIST_MUSIC", 0))
+        if audio and self.playing_ours():
+            bg["playing"] = True
+            bg["stopped"] = 0
+            try:
+                left = pl.size() - pl.getposition() - 1
+            except Exception:
+                return
+            if left <= self.BG_TOP_UP:
+                self.bg_add_round(pl, "added to the running list")
+            return
+        if now - bg["at"] < 8:
+            return                           # still opening (the clip before it may still be playing)
+        if self.player.isPlaying():
+            self.bg = None                   # something else is playing (not ours): leave it alone
+            return
+        if not bg["stopped"]:
+            bg["stopped"] = now
+            return
+        if now - bg["stopped"] < 1.0:
+            return
+        # the list ran out (or Kodi dropped it): a fresh round, played from the top
+        if not bg["playing"]:
+            bg["fails"] += 1
+            if bg["fails"] >= 3:
+                K.log("Guide/weather music: nothing from %s would play - giving up for this visit"
+                      % bg["folder"], xbmc.LOGINFO)
+                self.bg = None
+                return
+        bg["playing"] = False
+        bg["stopped"] = 0
+        pl.clear()
+        bg["len"] = 0
+        self.bg_add_round(pl, "list had stopped")
+        self.play_token += 1
+        self.play_started_at = now
+        bg["at"] = now
+        self.player.play(pl, windowed=True)
+
+    def bg_add_round(self, pl, why):
+        bg = self.bg
+        more = self.bg_next_round()
+        for f in more:
+            pl.add(f)
+            self.our_files.add(f)
+        bg["len"] = pl.size()
+        K.log("Guide/weather music: another round of %d from %s (%s)" % (len(more), bg["folder"], why),
+              xbmc.LOGINFO)
 
     # ----------------------------------------------------------- dialogs
     def channel_list(self):
