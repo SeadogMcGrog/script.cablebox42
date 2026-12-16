@@ -7,6 +7,9 @@ Next release (the version heading and date go here at release time)
 - A show put on a channel by hand (Move shows between channels, Shows without a good channel, a
   pinned slot in the weekly planner) that has already aired asks once where it goes on from:
   Continue from S02E05 (the default), Start from episode 1 or Pick an episode...
+- A show that kept airing the same episode: a library file that holds two episodes (S01E02 and
+  S01E03 in one file) is now stepped past once it has aired. When a slot has to air the same
+  file as last time, the log says why (in kodi.log, at info level)
 
 v1.2.2 (2026-12-10)
 - Channel 0: a channel (the guide, say) can now be numbered 0 in the Channel

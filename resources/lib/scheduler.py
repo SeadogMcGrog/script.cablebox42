@@ -46,6 +46,7 @@ SKIP_SHORT_MIN = (0, 2, 5, 10)
 SKIPPED_FILE = os.path.join(PROFILE, "skipped.json")
 _SKIPPED = {}            # path -> [series, label, seconds]: skipped since the last refresh
 _SKIP_LOGGED = set()     # files the log has named since the last refresh
+_SAME_LOGGED = set()     # (channel, show, file) the log has named as aired again (_note_same)
 _SKIP_LOCK = threading.Lock()
 
 
@@ -2880,10 +2881,11 @@ class ChannelSchedule(object):
                 return ep
         idx = 0
         if last:
-            for i, e in enumerate(eps):
-                if e["path"] == last:
-                    idx = (i + 1) % len(eps)
-                    break
+            # the file's LAST row: a double-episode file is listed as two episodes with one
+            # file, and the next row after the first would be the same file again, for ever
+            hit = [i for i, e in enumerate(eps) if e["path"] == last]
+            if hit:
+                idx = (hit[-1] + 1) % len(eps)
             else:
                 # the bookmarked file has left the library (deleted, renamed, a new
                 # copy): go on after the same season/episode, not from the start
@@ -2901,14 +2903,32 @@ class ChannelSchedule(object):
                 continue
             if when is not None and seasons.out_of_season(e, when, self.cfg):
                 continue
-            return e
-        return eps[idx]
+            return self._note_same(ptr_key, eps, last, e, when)
+        return self._note_same(ptr_key, eps, last, eps[idx], when)
+
+    def _note_same(self, ptr_key, eps, last, e, when):
+        """The episode picked is the file that aired last time (more than one file in the
+        series): say why in the log, once per show and file (a user's log then shows what
+        keeps a show on one episode).  Returns e."""
+        if last and e["path"] == last and len(set(x["path"] for x in eps)) > 1:
+            k = (self.ch["id"], ptr_key, last)
+            if k not in _SAME_LOGGED:
+                _SAME_LOGGED.add(k)
+                others = [x for x in eps if x["path"] != last]
+                bad = sum(1 for x in others if library.is_bad(x["path"]))
+                gone = sum(1 for x in others if not library.is_bad(x["path"]) and library.stale(x["path"]))
+                off = sum(1 for x in others if when is not None and seasons.out_of_season(x, when, self.cfg))
+                log("%s on %s airs the same file as last time (%s): of its other %d episodes %d are marked "
+                    "unplayable, %d are missing from disk, %d are out of season"
+                    % (ptr_key.split("|")[-1], self.ch.get("name"), last, len(others), bad, gone, off),
+                    level=xbmc.LOGINFO)
+        return e
 
     def _rerun_episode(self, eps, ptr_key, last, when):
         """Summer reruns (automatic programming only, never a pinned slot): the next
         episode, in order, of the season the series is in, up to the last that aired;
         round again from the season's start.  None: nothing to rerun (airs normally)."""
-        last_i = next((i for i, e in enumerate(eps) if e["path"] == last), None)
+        last_i = max((i for i, e in enumerate(eps) if e["path"] == last), default=None)
         rng = rerun_range(eps, last_i)
         if not rng:
             return None
