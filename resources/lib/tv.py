@@ -2861,8 +2861,6 @@ class TVWindow(xbmcgui.WindowXML):
             nfit, name2 = guide.call_fit(call)
             props = {"rt": "ch", "nfit": nfit, "name2": name2,
                      "rowbg": "guide_row_a.png" if len(rows) % 2 == 0 else "guide_row_b.png"}
-            for i, c in enumerate(str(ch["number"])[-3:].rjust(3)):      # the number style's digits
-                props["n%d" % (i + 1)] = "" if c == " " else "%s%s.png" % (number_folder(), c)
             if sched.block_at(now) is None:
                 self.guide_pending = True
                 props["c1"] = _("Updating listings...")

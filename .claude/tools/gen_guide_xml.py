@@ -39,10 +39,8 @@ def layout():
                              "String.IsEqual(ListItem.Property(c%dk),%s)" % (n + 1, cat), col)
     out += image(0, 2, 1840, 84, "white.png", "String.IsEqual(ListItem.Property(rt),hdr)", "FF101A52")
     out += image(0, 2, 1840, 84, "white.png", "String.IsEqual(ListItem.Property(rt),ad)", "FF46226E")
-    # the channel number: pictures of the viewer's number style (tv.number_folder), up to three,
-    # right-aligned (properties n1..n3 set per row); steady and sharp, never a font
-    for k in range(3):
-        out += image(20 + 37 * k, 20, 37, 47, "$INFO[ListItem.Property(n%d)]" % (k + 1), ch)
+    # the channel number is plain text (the guide's rows are not the TV's number picture)
+    out += label(20, 4, 110, 80, "font37", "FFFFD24A", "$INFO[ListItem.Label]", ch, "<align>center</align>")
     for f in CALL_FONTS:
         vis = "String.IsEqual(ListItem.Property(nfit),%s)" % f
         if f == "font37":
@@ -83,7 +81,8 @@ def control():
 p = sys.argv[1]
 s = open(p, encoding="utf-8").read()
 a = s.index("            <!-- scrolling grid -->\n")
-b = s.index("        <!-- ============ Weather channel ============ -->")
-end = s.rindex("        </control>\n", a, b)
+# the grid is the wraplist (id 50) from the marker to the end of its focusedlayout
+tail = "                </focusedlayout>\n            </control>\n"
+end = s.index(tail, a) + len(tail)
 s = s[:a] + "            <!-- scrolling grid -->\n" + control() + s[end:]
 open(p, "w", encoding="utf-8", newline="\n").write(s)

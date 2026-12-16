@@ -1,3 +1,7 @@
+Next release (the version heading and date go here at release time)
+- Guide: the channel numbers in the guide's table are plain text again, as before 1.2.2.
+  The number styles are for the number on the TV screen only (steady, above the CRT effect)
+
 v1.2.2 (2026-12-10)
 - Channel 0: a channel (the guide, say) can now be numbered 0 in the Channel
   manager, Rearrange (also Close the gaps from 0) and Add a channel; before, 0 did

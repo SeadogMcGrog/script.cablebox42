@@ -1277,7 +1277,7 @@ Subtle.
 The **CH 03** channel number is never touched by the CRT effect and does not flicker: it
 is a sharp, steady picture whatever *CRT effect* says. Pick its look in *Settings → On screen →
 Channel number style*: *Amber pixel*, *Ice pixel*, *Mono box*, *Lime tube*, *Phosphor green*
-(the default) or *Neon magenta*. The same digits number the channels in the guide.
+(the default) or *Neon magenta*. The guide's own list keeps its plain text numbers.
 
 **The volume bar.** When you change the volume (or mute) with the remote while the TV is on, a
 retro bar appears bottom left, lettered in your *Channel number style*: *VOLUME*, a tick for each
