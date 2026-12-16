@@ -410,7 +410,7 @@ automatic list of shows whose genres were too small for a channel, or a show
 moved so a small channel has enough to air. Each comes with its reason, for
 example *Western (main genre) → Tumbleweed TV* or *No channel's programming
 includes it*. Pick a show to put it on a channel (best fits listed first),
-mark it as fine, or keep it off a channel or off the air. Your own picks are
+mark it as fine, or keep it off a channel or off every channel (that adds it to *Shows that never air*, and it is no longer listed here). Your own picks are
 never listed. (Movies are included when Settings → Channels gives every
 movie one channel.)
 
@@ -511,7 +511,12 @@ Open a channel in the **Channel manager**. The editor has four groups, plus
 
 - *Good Eats* landing on the Comedy Channel? Use *Lineup tools →* **Move shows
   between channels**, pick *Good Eats* and tick only the channels it belongs on.
-- While watching: **Menu → Don't air '…' on this channel**.
+- While watching: **Menu → Don't air '…' on this channel**, or **Never air '…' anywhere**.
+- A show you never want on any channel (channels you add later too): *Channel manager* → **Shows that never air**
+  (also *Settings → Channels → Shows that never air...*). Tick the shows. They stay off every channel's
+  automatic programming; a pinned slot in the weekly planner and a marathon or holiday you set yourself still
+  air them. A channel's own hides (*What's on this channel*) are separate and stay as they are. The list is
+  kept in the add-on's profile (`never_air.json`), so an update keeps it, and nothing of yours is touched.
 
 **Renumbering:** give a channel a number that's already taken, and CableBox
 offers to **swap** the two or **slide** the channels in between along by one.

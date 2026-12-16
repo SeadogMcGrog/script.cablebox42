@@ -1053,6 +1053,9 @@ def schedule_inputs(clips=True, lib=False):
                extras_unrecognised=K.setting_bool("extras_unrecognised", False),
                av1_mode=K.setting_int("av1_mode", 0),
                weather_location=K.setting("weather_location"))   # house breaks: a weather ad needs a place
+    never = library.never_titles()
+    if never:                                # only when used: the fingerprint of everyone else stays as it was
+        cfg.update(never_air=sorted(never))
     chans = C.load()
     out = {"settings": md5(cfg),
            "channels": md5([{k: v for k, v in c.items() if k not in COSMETIC} for c in chans])}
@@ -1373,7 +1376,8 @@ def manager():
     while True:
         chans = C.load()
         top = [_("[B]+ Add a channel[/B]"), _("[B]Rearrange channel numbers[/B]"),
-               _("[B]Lineup tools[/B]  [COLOR grey]build a lineup, move shows, sign-off, station folders[/COLOR]")]
+               _("[B]Lineup tools[/B]  [COLOR grey]build a lineup, move shows, sign-off, station folders[/COLOR]"),
+               _("[B]Shows that never air[/B]  [COLOR grey]kept off every channel's automatic programming[/COLOR]")]
         rows = list(top)
         for c in chans:
             what = TYPE_SHORT.get(c["type"], c["type"])
@@ -1393,8 +1397,51 @@ def manager():
             rearrange()
         elif i == 2:
             lineup_tools()
+        elif i == 3:
+            never_air()
         else:
             edit_channel(chans[i - len(top)]["id"])
+
+
+def never_air():
+    """Channel manager > Shows that never air (also Settings > Channels): the library's shows and
+    movies, the ones on the list ticked.  Kept off every channel's automatic programming, channels
+    added later too; pinned slots in the weekly planner and hand-set marathons and holidays still air
+    them.  A channel's own hides ('What's on this channel') are separate and stay as they are."""
+    saved = library.never_titles()
+    busy = xbmcgui.DialogProgress()
+    busy.create(TITLE, _("Reading your library..."))
+    try:
+        titles = [s["title"] for s in library.all_tvshows()]
+        try:
+            titles += [m["title"] for m in library.all_movies(["title"])]
+        except Exception:
+            pass
+    finally:
+        busy.close()
+    seen, listed = set(), []
+    for t in sorted(titles, key=library.natural_key):
+        if t.lower() not in seen:
+            seen.add(t.lower())
+            listed.append(t)
+    for t in saved:                          # still on the list although the library has lost it
+        if t.lower() not in seen:
+            seen.add(t.lower())
+            listed.append(t)
+    if not listed:
+        D.ok(TITLE, _("No TV shows in the library"))
+        return False
+    head = _("Shows that never air (pinned slots and marathons you set still air them)")
+    sel = search_pick(head, listed, multi=True, preselected=[t for t in listed if t in set(saved)])
+    if sel is None:
+        return False
+    if sorted(sel) == sorted(saved):
+        return False
+    library.save_never(sel)
+    refresh_assignments()                    # a show's home channel is worked out without these
+    refresh_if_changed()
+    D.notification(TITLE, _("%d shows never air") % len(sel), time=2500)
+    return True
 
 
 def lineup_tools():
@@ -2580,7 +2627,7 @@ def effective_titles(ch, assignment):
     """Titles this channel actually airs: its home shows + your explicit picks
     (automatic part), everything in its time blocks, minus anything hidden."""
     ok = assign.allowed_fn(assignment, ch["id"])
-    hidden = set(x.lower() for x in ch.get("exclude", []))
+    hidden = set(x.lower() for x in library.hidden_titles(ch))
     out = []
     pool = library.share(ch.get("sources", []), ch.get("part"), ch.get("own"), ch.get("not_genres"))
     out += [s["title"] for s in pool["series"] if ok(s["title"].lower(), False)]
@@ -2612,7 +2659,7 @@ def whats_on(ch):
     others = [c for c in C.load() if c["id"] != ch["id"]] + [ch]
     a = assign.compute(others)
     titles = sorted(effective_titles(ch, a), key=library.natural_key)
-    elsewhere = len(raw_titles(ch)) - len(titles) - len(ch.get("exclude", []))
+    elsewhere = len(raw_titles(ch)) - len(titles) - len(library.hidden_titles(ch))
     busy.close()
     if not titles:
         D.ok(TITLE, _("Nothing on this channel yet - add programming first."))
@@ -3345,6 +3392,7 @@ TOOLS = {
     "refresh": lambda: refresh_tool(),
     "rebuild": lambda: refresh_tool(),      # the old Rebuild schedules (favourites, skins)
     "restart_series": lambda: start_series_over(),
+    "never_air": lambda: never_air(),
     "folders": lambda: make_station_folders(),
     "reset": lambda: factory_reset(),
     "cckeys": lambda: cc_button(),
@@ -3934,7 +3982,8 @@ def note_unplaced():
         for group in ("explicit", "shared"):
             for titles in (a.get(group) or {}).values():
                 placed |= set(titles)
-        hidden = set(x.lower() for c in C.load() for x in c.get("exclude", []))
+        hidden = set(x.lower() for c in C.load() for x in c.get("exclude", [])) | \
+            set(x.lower() for x in library.never_titles())
         unplaced = sorted(s["title"] for s in library.all_tvshows()
                           if s["title"].lower() not in placed and s["title"].lower() not in hidden)
         def note(st):

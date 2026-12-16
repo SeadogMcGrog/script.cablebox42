@@ -1210,7 +1210,7 @@ class ChannelSchedule(object):
             return self._mv_block(t, hard)
 
         part, fallback, own, not_genres = self._daypart_extra(key)
-        full = library.without(library.share(sources, part, own, not_genres), ch.get("exclude"))
+        full = library.without(library.share(sources, part, own, not_genres), library.hidden_titles(ch))
         mine = full
         self._fallback = (fallback, part)
         if key == "base":    # time blocks are the user's own choice - never filtered
@@ -1289,7 +1289,7 @@ class ChannelSchedule(object):
                 if i == 2:
                     continue
                 cand = library.resolve([{"type": "alltv"}])
-            cand = self._skip_short(cand)
+            cand = self._skip_short(library.without_never(cand))
             if i < 4:
                 cand = self._clash_free(cand, t)
             self._cont = None

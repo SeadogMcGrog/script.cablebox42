@@ -128,7 +128,8 @@ def analyse():
     for c in chans:
         for x in c.get("exclude", []):
             hidden.setdefault(x.lower(), []).append(c["name"])
-    items = [(s["title"], False) for s in library.all_tvshows()]
+    never = set(x.lower() for x in library.never_titles())
+    items = [(s["title"], False) for s in library.all_tvshows() if s["title"].lower() not in never]
     if a["mode"] == assign.MODE_ALL:
         items += [("%s (%s)" % (m["title"], m["year"]) if m.get("year") else m["title"], True)
                   for m in library.all_movies(["title", "year"])]
@@ -244,16 +245,13 @@ def _act(e, a, chans, progs, meta, studios):
         D.notification(TITLE, _("%s hidden on %s") % (e["title"], home["name"]), time=2500)
         return True
     if key == "never":
-        targets = [c for c in chans if c["id"] in a["why"].get(tl, {}) or c.get("broadcast")]
-        if not D.yesno(TITLE, _("Keep %s off every channel's automatic programming?[CR][CR]It's hidden on %d "
-                                "channels. Pinned slots in the weekly planner still air it. 'What's on this "
-                                "channel' brings it back.") % (e["title"], len(targets)),
+        if not D.yesno(TITLE, _("Keep %s off every channel's automatic programming?[CR][CR]This goes on the list "
+                                "of shows that never air (Channel manager > Shows that never air), channels you "
+                                "add later too. Pinned slots in the weekly planner and marathons you set still "
+                                "air it.") % e["title"],
                        nolabel=_("Cancel"), yeslabel=_("Keep it off")):
             return False
-        for c in targets:
-            if tl not in set(x.lower() for x in c.get("exclude", [])):
-                c["exclude"] = c.get("exclude", []) + [e["title"]]
-        C.save(chans)
+        library.save_never(library.never_titles() + [e["title"]])
         return True
     return False
 

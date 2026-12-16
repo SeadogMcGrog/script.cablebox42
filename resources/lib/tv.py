@@ -2032,7 +2032,7 @@ class TVWindow(xbmcgui.WindowXML):
             films = library.extras_programme(K.setting_bool("extras_unrecognised", False))
             return [{"series": [], "singles": [dict(s, title=ch["name"], sub=s["title"])
                                                for f in films for s in f["segs"]]}]
-        full = library.without(library.resolve(ch.get("sources") or []), ch.get("exclude"))
+        full = library.without(library.resolve(ch.get("sources") or []), library.hidden_titles(ch))
         try:
             mine = library.keep_titles(full, scheduler.assign.allowed_fn(self.lineup.assignment, ch["id"]))
         except Exception:
@@ -2053,7 +2053,7 @@ class TVWindow(xbmcgui.WindowXML):
                 genres = []
         if genres:
             pools.append(library.without(library.resolve([{"type": "tvgenre", "value": g} for g in genres]),
-                                         ch.get("exclude")))
+                                         library.hidden_titles(ch)))
         return pools
 
     def _substitute_pick(self, avoid, room, e=None):
@@ -3136,6 +3136,7 @@ class TVWindow(xbmcgui.WindowXML):
         hide = b["t"] if b and b.get("k") == "show" and self.ch.get("type") not in ("extras", "musicvideos", "music")             else None
         if hide:
             opts.append(("hide", _("Don't air '%s' on %s") % (hide, self.ch["name"])))
+            opts.append(("never", _("Never air '%s' anywhere") % hide))
         i = xbmcgui.Dialog().contextmenu([o[1] for o in opts])
         if i < 0:
             return
@@ -3144,6 +3145,8 @@ class TVWindow(xbmcgui.WindowXML):
             self.look_for_extras()          # chosen from the menu: an explicit choice, no second question
         elif key == "hide":
             self.hide_show(hide)
+        elif key == "never":
+            self.never_show(hide)
         elif key == "now":
             self.channel_list()
         elif key == "last" and self.prev_ch:
@@ -3165,6 +3168,20 @@ class TVWindow(xbmcgui.WindowXML):
             self.shutdown(power_off=True, how="manager")    # TV off first, then the Channel manager opens
         elif key == "off":
             self.shutdown(power_off=True)
+
+    def never_show(self, title):
+        """Keep a show off every channel's automatic programming, right from the couch.  Pinned slots
+        and marathons you set still air it; the one line says so."""
+        if not xbmcgui.Dialog().yesno(K.ADDON_NAME, _("Never air '%s' on any channel?[CR][CR]"
+                                                      "Pinned slots and marathons you set still air it.") % title,
+                                      nolabel=_("Cancel"), yeslabel=_("Never air it")):
+            return
+        library.save_never(library.never_titles() + [title])
+        self.lineup.reload_channels()
+        threading.Thread(target=self.lineup.refresh_assignment, name="cablebox42-assign").start()
+        ch = self.lineup.by_number(self.ch["number"])
+        self.toast(_("'%s' will not air again (Channel manager > Shows that never air)") % title, 4)
+        self.tune(ch)
 
     def hide_show(self, title):
         """Remove a show from this channel right from the couch."""

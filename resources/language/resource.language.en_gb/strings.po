@@ -8312,3 +8312,43 @@ msgstr ""
 msgctxt "#34638"
 msgid "Open the CableBox menu"
 msgstr ""
+
+msgctxt "#34639"
+msgid "Shows that never air..."
+msgstr ""
+
+msgctxt "#34640"
+msgid "[B]Shows that never air[/B]  [COLOR grey]kept off every channel's automatic programming[/COLOR]"
+msgstr ""
+
+msgctxt "#34641"
+msgid "Reading your library..."
+msgstr ""
+
+msgctxt "#34642"
+msgid "Shows that never air (pinned slots and marathons you set still air them)"
+msgstr ""
+
+msgctxt "#34643"
+msgid "%d shows never air"
+msgstr ""
+
+msgctxt "#34644"
+msgid "Never air '%s' anywhere"
+msgstr ""
+
+msgctxt "#34645"
+msgid "Never air it"
+msgstr ""
+
+msgctxt "#34646"
+msgid "'%s' will not air again (Channel manager > Shows that never air)"
+msgstr ""
+
+msgctxt "#34647"
+msgid "Never air '%s' on any channel?[CR][CR]Pinned slots and marathons you set still air it."
+msgstr ""
+
+msgctxt "#34648"
+msgid "Keep %s off every channel's automatic programming?[CR][CR]This goes on the list of shows that never air (Channel manager > Shows that never air), channels you add later too. Pinned slots in the weekly planner and marathons you set still air it."
+msgstr ""

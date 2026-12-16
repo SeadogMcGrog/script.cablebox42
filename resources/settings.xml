@@ -26,6 +26,7 @@
         <setting id="share_mode" type="enum" label="32039" lvalues="32040|32041|32042" default="0"/>
         <setting id="shorts_mode" type="enum" label="32044" lvalues="32045|32046|32047" default="0"/>
         <setting id="skip_short" type="enum" label="33996" lvalues="33454|33997|33998|33999" default="2"/>
+        <setting id="tool_never_air" type="action" label="34639" action="RunScript(script.cablebox42,tool,never_air)" option="close"/>
         <setting label="34438" type="lsep"/>
         <setting id="stations_folder" type="folder" label="34439" source="files" default=""/>
         <setting id="logo_folder" type="folder" label="34440" source="pictures" default=""/>

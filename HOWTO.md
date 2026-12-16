@@ -305,6 +305,9 @@ out you're left in Kodi, not in a menu.
 **"I don't want this show on this channel":** while it's on, Menu → *Don't air
 '…' on <channel>*. It's gone from that channel's automatic programming
 straight away (bring it back in the channel's *What's on this channel* list).
+*Never air '…' anywhere* in the same menu keeps it off every channel's automatic programming.
+The list is in *Channel manager → Shows that never air* (also *Settings → Channels*); untick a show there to
+bring it back. A pinned planner slot or a marathon you set yourself still airs it.
 
 ---
 
@@ -684,7 +687,7 @@ Your own picks are never listed — the Finder only shows CableBox's guesses.
 | **Put it on a channel…** | Channels listed best fit first, each with its reason. It becomes your pick: airs there from now on |
 | **It's fine on <channel>** | Moves it to *Marked as fine* so it stops showing up |
 | **Don't air it on <channel>** | Hidden on that channel; it finds another home |
-| **Don't air it on any channel automatically** | Hidden everywhere. Pinned planner slots still air it; *What's on this channel* brings it back |
+| **Don't air it on any channel automatically** | Adds it to *Shows that never air* (Channel manager): off every channel, also ones you add later. Pinned planner slots and marathons you set still air it; untick it in that list to bring it back |
 
 The top row switches the view: *Needs a look*, *Not on any channel*, *Weak
 matches*, *Marked as fine*.

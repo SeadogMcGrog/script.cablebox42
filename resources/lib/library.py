@@ -708,6 +708,40 @@ RESOLVERS = {
 }
 
 
+# Shows that never air: one list for the whole lineup (Channel manager > Shows that never air, the
+# TV's Menu, the finder's Keep it off).  Kept in the profile, like the chapter choices: an upgrade
+# leaves it alone and none of the viewer's own files are touched.  Automatic programming only:
+# pinned slots, time blocks and hand-set marathons and holidays still air these shows.
+NEVER_FILE = os.path.join(PROFILE, "never_air.json")
+_NEVER = [None, ()]          # [file's mtime, titles]
+
+
+def never_titles():
+    """The titles that never air (as saved)."""
+    try:
+        stamp = os.path.getmtime(NEVER_FILE)
+    except OSError:
+        stamp = 0
+    if _NEVER[0] != stamp:
+        data = load_json(NEVER_FILE, {}) if stamp else {}
+        _NEVER[0], _NEVER[1] = stamp, tuple(t for t in (data.get("titles") or []) if isinstance(t, str))
+    return list(_NEVER[1])
+
+
+def save_never(titles):
+    save_json(NEVER_FILE, {"titles": sorted(set(titles), key=natural_key)})
+    _NEVER[0] = None
+
+
+def without_never(pool):
+    return without(pool, never_titles())
+
+
+def hidden_titles(ch):
+    """What this channel's automatic programming leaves out: its own hides and the never list."""
+    return list(ch.get("exclude") or []) + never_titles()
+
+
 def without(pool, exclude):
     """Copy of a pool minus excluded show/movie titles (case-insensitive)."""
     if not exclude:
