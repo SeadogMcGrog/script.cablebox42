@@ -3710,6 +3710,9 @@ NO_REFRESH = ("refresh", "rebuild", "restart_series", "reset", "skipped", "speci
 
 
 def run_tool(name):
+    if name == "menu":                       # Settings > Tools > Open the CableBox menu (Settings has closed)
+        main_menu()
+        return
     fn = TOOLS.get(name)
     if fn is None:
         return
@@ -3886,7 +3889,7 @@ MENU_OPEN = "cablebox42.main_menu"     # home-window property while the main men
 def tv_wants_menu():
     """The last TV session ended with Menu > CableBox menu."""
     from . import tv
-    return tv.last_exit == "menu"
+    return tv.last_exit in ("menu", "manager")
 
 
 def watch_from_menu(channel=None):
@@ -3894,7 +3897,17 @@ def watch_from_menu(channel=None):
     menu (Back, Stop, Turn off TV or CableBox menu); False: go to Kodi (sleep
     timer, the viewer left the TV, Kodi closing)."""
     from . import tv
-    return tv.run(channel) in ("back", "menu")
+    r = tv.run(channel)
+    if r == "manager":                       # Menu > Channel manager: open it from the menu, which stays behind it
+        open_manager_from_menu()
+    return r in ("back", "menu", "manager")
+
+
+def open_manager_from_menu():
+    from . import tv
+    tv.last_exit = None
+    if manager():                            # only after a saved change: channels, branding, station clips
+        refresh_if_changed()
 
 
 def main_menu():
@@ -4039,6 +4052,9 @@ def _main_menu():
     if not os.path.exists(K.CHANNELS_FILE) and welcome() and not tv_wants_menu():
         return
     menu_notes()
+    from . import tv as _tv
+    if _tv.last_exit == "manager":           # the TV's Menu > Channel manager: straight into it
+        open_manager_from_menu()
     mon = xbmc.Monitor()
     while not mon.abortRequested():
         chans = C.load()
@@ -4089,8 +4105,7 @@ def _main_menu():
             K.update_state({"cc_on": on})
             D.notification(TITLE, _("Closed captions on") if on else _("Closed captions off"), time=2000)
         elif k == "manager":
-            if manager():                    # only after a saved change: channels, branding, station clips
-                refresh_if_changed()
+            open_manager_from_menu()
         elif k == "planner":
             if pick_planner_channel():       # left with no change: nothing to check
                 refresh_if_changed()

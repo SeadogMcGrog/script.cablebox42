@@ -105,6 +105,8 @@
     </category>
     <!-- Tools: maintenance (lineup tools are in the Channel manager) -->
     <category label="32048">
+        <setting label="33379" type="lsep"/>
+        <setting id="tool_menu" type="action" label="34638" action="RunScript(script.cablebox42,tool,menu)" option="close"/>
         <setting label="34471" type="lsep"/>
         <setting id="tool_refresh" type="action" label="33431" action="RunScript(script.cablebox42,tool,refresh)" option="close"/>
         <setting id="tool_restart_series" type="action" label="33432" action="RunScript(script.cablebox42,tool,restart_series)" option="close"/>

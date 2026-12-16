@@ -3130,7 +3130,8 @@ class TVWindow(xbmcgui.WindowXML):
             self.log_no_cc()
         if self.extras_waiting():
             opts.append(("measure", _("Look for movie extras")))
-        opts += [("sleep", _("Sleep timer")), ("cablebox", _("CableBox menu")), ("off", _("Turn off TV"))]
+        opts += [("sleep", _("Sleep timer")), ("cablebox", _("CableBox menu")),
+              ("manager", _("Channel manager")), ("off", _("Turn off TV"))]
         b = self.lineup.schedule(self.ch, ensure=False).block_at(time.time()) if self.ch else None
         hide = b["t"] if b and b.get("k") == "show" and self.ch.get("type") not in ("extras", "musicvideos", "music")             else None
         if hide:
@@ -3160,6 +3161,8 @@ class TVWindow(xbmcgui.WindowXML):
                 self.toast(_("Sleep: %s") % labels[j], 3)
         elif key == "cablebox":
             self.shutdown(power_off=True, how="menu")   # a full turn-off; the menu never opens over the TV
+        elif key == "manager":
+            self.shutdown(power_off=True, how="manager")    # TV off first, then the Channel manager opens
         elif key == "off":
             self.shutdown(power_off=True)
 
@@ -3291,7 +3294,8 @@ last_exit = None     # how the last TV session ended (see run())
 def run(channel=None):
     """Turn the TV on until the viewer turns it off.  Returns how it ended:
     "back" (Back / Stop / Turn off TV: return to where it was started from),
-    "menu" (Menu > CableBox menu: open the main menu), "sleep" (the sleep
+    "menu" (Menu > CableBox menu: open the main menu), "manager" (Menu > Channel manager),
+    "sleep" (the sleep
     timer) or "away" (the viewer left the window, or Kodi is closing)."""
     global last_exit
     K.ensure_dirs()

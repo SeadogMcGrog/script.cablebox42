@@ -8308,3 +8308,7 @@ msgstr ""
 msgctxt "#34637"
 msgid "This works for a slot with one TV show in it."
 msgstr ""
+
+msgctxt "#34638"
+msgid "Open the CableBox menu"
+msgstr ""

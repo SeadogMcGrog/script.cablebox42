@@ -269,7 +269,7 @@ Main menu → **Watch TV** (picks up on the channel you last watched).
 | **Left** | Last channel — flip back and forth |
 | **Right** | What's on now: every channel and its current show; pick one to tune there |
 | **OK / Info** | Show or hide the channel banner |
-| **Menu / Context** | **Closed captions**, caption options, what's on now, last channel, **sleep timer**, *Don't air this show here*, **CableBox menu**, turn off |
+| **Menu / Context** | **Closed captions**, caption options, what's on now, last channel, **sleep timer**, *Don't air this show here*, **CableBox menu**, **Channel manager**, turn off |
 | **Subtitle / CC button** | Captions on or off (after a one-time setup — [section 13](#13-closed-captions)) |
 | **Back / Stop** | Turn the TV off and go back where you came from (the CableBox menu, or Kodi) |
 | **Volume / Mute** | Work as normal |

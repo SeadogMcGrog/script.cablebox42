@@ -199,7 +199,7 @@ without a good channel** and **Move shows between channels**) and the
 | **Left** | Last channel (jump back and forth) |
 | **Right** | "What's on now": every channel and its current show |
 | **OK / Info** | Show or hide the channel banner (now, next, progress) |
-| **Menu / Context** | **Closed captions** and caption options, what's on now, last channel, **sleep timer**, *Don't air this show here*, **CableBox menu** (channels and settings), turn off |
+| **Menu / Context** | **Closed captions** and caption options, what's on now, last channel, **sleep timer**, *Don't air this show here*, **CableBox menu** (channels and settings), **Channel manager** (the TV turns off first), turn off |
 | **Subtitle / CC button** | Captions on or off (once *Settings → On screen → Remote CC button* is set up) |
 | **Back / Stop** | Turn off the TV and go back to where you started it: the CableBox menu if you chose *Watch TV* there, otherwise Kodi |
 | **Volume / Mute** | Work as normal |
@@ -1299,6 +1299,7 @@ drawn by CableBox but the volume is always Kodi's own: CableBox never sets it. T
 | Action | Opens |
 |---|---|
 | `RunScript(script.cablebox42)` | The CableBox menu |
+| `RunScript(script.cablebox42,menu)` | The CableBox menu, also with *Go straight to TV when opened* on |
 | `RunScript(script.cablebox42,watch)` | The TV, on the last channel |
 | `RunScript(script.cablebox42,watch,5)` | The TV, on channel 5 |
 | `RunScript(script.cablebox42,wizard)` | The lineup builder |
@@ -1406,7 +1407,7 @@ Each category is in the order Settings shows it, under the same headings.
 |---|---|---|
 | *Start-up* | | |
 | Start on channel | 0 | 0 means the last channel watched (so does a number no channel has) |
-| Go straight to TV when opened | Off | Skip the CableBox menu |
+| Go straight to TV when opened | Off | Skip the CableBox menu. To get to it anyway: *Settings → Tools → Open the CableBox menu*, `RunScript(script.cablebox42,menu)`, or Menu → *CableBox menu* / *Channel manager* while watching |
 | Turn the TV on when Kodi starts | Off | Only right after Kodi starts, and never if you've already started watching something else |
 | *Sleep* | | |
 | Sleep timer also puts the TV in standby (CEC) | Off | |

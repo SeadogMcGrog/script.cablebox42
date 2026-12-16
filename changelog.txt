@@ -14,6 +14,8 @@ Next release (the version heading and date go here at release time)
   episodes (the first one selected), and a pinned slot in the weekly planner has "Start the series from a
   chosen episode..." next to starting over. Only that show (or that slot) moves. A file that holds two
   episodes is one line there (S01E01-E02 Title), also in "Continue from", and picking it airs that file next
+- With Go straight to TV on, the channel manager is still one step away: Settings > Tools > Open the
+  CableBox menu, RunScript(script.cablebox42,menu), or Menu > Channel manager on the TV (it turns off first)
 
 v1.2.2 (2026-12-10)
 - Channel 0: a channel (the guide, say) can now be numbered 0 in the Channel
