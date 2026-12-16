@@ -8296,3 +8296,15 @@ msgstr ""
 msgctxt "#34634"
 msgid "%s has already aired. Where should it start?"
 msgstr ""
+
+msgctxt "#34635"
+msgid "%s starts from %s"
+msgstr ""
+
+msgctxt "#34636"
+msgid "Start the series from a chosen episode..."
+msgstr ""
+
+msgctxt "#34637"
+msgid "This works for a slot with one TV show in it."
+msgstr ""

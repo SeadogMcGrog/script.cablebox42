@@ -394,7 +394,7 @@ under *Schedules*, *Check* and *Reset*. *Holidays & events* is in the main menu 
 | Tool | What it's for |
 |---|---|
 | **Refresh schedules (keep my place)** | The same refresh CableBox does by itself when something changes: from each channel's next programme, what's on air keeps playing, every show keeps its next episode. No question asked |
-| **Start series over…** | The only thing that sends shows back to their first episode: *All shows*, *One channel* (the shows it's home to, its own runs and pinned slots) or *One show*, then *Cancel* / *Start over* (Cancel has the focus) |
+| **Start series over…** | The only thing that sends shows back to their first episode: *All shows*, *One channel* (the shows it's home to, its own runs and pinned slots) or *One show* (a list of its episodes, the first one selected: pick any episode and the show goes on from there, the other shows keep their places), then *Cancel* / *Start over* (Cancel has the focus) for the other two |
 | **Check my videos** | Lists commercials, bumps and videos that can't be used, and why |
 | **Check extras** | Every movie's `Extras` folder (next to the movie's file, or in `VIDEO_TS` / `BDMV`): each video's cleaned-up title, length and *Air* or *Skipped* with the reason, plus totals at the top. Making-of pieces, documentaries, featurettes, interviews and other readably named videos air; deleted/extended/alternate scenes, bloopers, trailers and promos, galleries, music videos, short films, commentaries, anything under a minute and names like `title_t03` are skipped. Everything in an `Extras` subfolder named *Behind the scenes*, *Making of*, *Interviews*, *Featurettes* or *Documentaries* airs. CableBox lists and measures these folders in the background while the TV is off and never changes them. The summary shows *Lengths measured: X of Y*; while some are still to do, **Look now** (*Look for movie extras*) does the rest straight away (progress bar, *Cancel* keeps what's found so far) and says how much there is to air when it finishes. After the list it offers to look for the rest, or to add a Behind the scenes channel when there's enough and you have none. Videos whose length can't be read don't air |
 | **Check chapters** | *Chapters read: X of Y*, with *Read now* (Cancel keeps what's read). Every TV show with how many episodes have act breaks, scene chapters, automatic chapters or none, and how many aren't read yet. Pick a show for *Automatic* (default), *Always use chapters* or *Never use chapters*, or its episodes with where their breaks (and end credits) are |
@@ -569,7 +569,7 @@ automatically.
 | **Right** past Sunday, **Left** past Monday | The next week, the week before |
 | Page Up / Down, CH+ / CH− | Jump 7 hours |
 | **OK** on an empty slot | *Pin a show here* or *Make off-air from here* |
-| **OK** on a pinned show | Change the show, start time, length, days or order; rename; **start the series over from episode 1**; remove it from one day or every day |
+| **OK** on a pinned show | Change the show, start time, length, days or order; rename; **start the series over from episode 1**, or **from a chosen episode**; remove it from one day or every day |
 | **OK** on a special's block | *Edit this special* (opens it, then comes back to the planner) |
 | **Menu** | Copy a day's pins to other days, clear a day, off-air screen and clips, preview what airs next |
 | Back | Done (changes are saved as you go) |

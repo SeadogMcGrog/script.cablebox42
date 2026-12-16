@@ -218,6 +218,52 @@ def episode_before(eps, start):
     return eps[i - 1]["path"] if i > 0 else None
 
 
+def episode_span(a, b):
+    """'S01E01-E02' for the labels of a file's first and last episode ('S01E13-S02E01' across
+    seasons); one label when there is only one."""
+    if not b or a == b:
+        return a
+    if not a:
+        return b
+    ma, mb = re.match(r"(S\d+)E\d+$", a, re.I), re.match(r"(S\d+)(E\d+)$", b, re.I)
+    if ma and mb and ma.group(1).upper() == mb.group(1).upper():
+        return "%s-%s" % (a, mb.group(2))
+    return "%s-%s" % (a, b)
+
+
+def episode_rows(eps):
+    """A show's episodes as the viewer picks them: one row per file, in air order.  A file that
+    holds two episodes (two library rows next to each other with one path) is one row:
+    label 'S01E01-E02', sub the first episode's title (a line that fits; no second title).
+    Each row: {"path", "label", "sub", "first", "last"} (first/last: indexes into eps)."""
+    rows = []
+    for i, e in enumerate(eps):
+        if rows and rows[-1]["path"] == e["path"]:
+            rows[-1]["last"] = i
+            rows[-1]["parts"].append(e)
+            continue
+        rows.append({"path": e["path"], "first": i, "last": i, "parts": [e]})
+    for r in rows:
+        parts = r.pop("parts")
+        r["label"] = episode_span(parts[0].get("label") or "", parts[-1].get("label") or "")
+        r["sub"] = next((p["sub"] for p in parts if p.get("sub")), "")
+    return rows
+
+
+def row_of(rows, index=None, path=None):
+    """Position in episode_rows() of the episode at eps[index], or of the file path; 0 if none."""
+    for n, r in enumerate(rows):
+        if (index is not None and r["first"] <= index <= r["last"]) or (path is not None and r["path"] == path):
+            return n
+    return 0
+
+
+def show_episodes(title):
+    """A TV show's episodes in air order (empty when the library has no such show)."""
+    ser = next((s for s in library.resolve([{"type": "alltv"}])["series"] if s["title"] == title), None)
+    return list(ser["episodes"]) if ser else []
+
+
 def show_place(title):
     """Where a TV show is in its series, for the question when the viewer puts it on a channel
     by hand: None when it has no place yet (it starts at its first episode), else

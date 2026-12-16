@@ -1320,10 +1320,19 @@ def start_series_over():
         k = D.select(_("Start which show over?"), [s["title"] for s in shows])
         if k < 0:
             return
-        first = (shows[k]["episodes"] or [{}])[0].get("label") or _("its first episode")
+        eps = shows[k]["episodes"]
+        if len(scheduler.episode_rows(eps)) > 1:   # the list is the question: the first file is preselected
+            path = pick_episode(shows[k]["title"], eps, preselect=0)
+            if not path:
+                return
+            if path != eps[0]["path"]:
+                set_positions({shows[k]["title"]: path})
+                D.notification(TITLE, _("%s starts from %s") % (shows[k]["title"], file_text(eps, path=path)),
+                               time=3000)
+                return
         scope = ("show", shows[k]["title"])
-        q = _("%s will start again from %s.[CR]Continue?") % (shows[k]["title"], first)
-    if not confirm(q, _("Start over")):      # Cancel / Start over, focus on Cancel
+        q = None
+    if q and not confirm(q, _("Start over")):      # Cancel / Start over, focus on Cancel
         return
     home = xbmcgui.Window(10000)
     mine = not home.getProperty(TOOL_BUSY)
@@ -2653,12 +2662,21 @@ def episode_text(e):
     return ("%s %s" % (label, sub)).strip() or os.path.basename(e.get("path", ""))
 
 
+def file_text(eps, index=None, path=None):
+    """episode_text of the file at eps[index] (or with this path), a double-episode file as one
+    'S01E01-E02 Title'."""
+    rows = scheduler.episode_rows(eps)
+    return episode_text(rows[scheduler.row_of(rows, index, path)]) if rows else ""
+
+
 def pick_episode(title, eps, preselect=0):
-    """A list of a show's episodes in air order ('S01E01 Pilot'); the path of the chosen one,
-    None when backed out of."""
-    i = D.select(_("Start %s from which episode?") % title, [episode_text(e) for e in eps],
-                 preselect=preselect)
-    return eps[i]["path"] if i >= 0 else None
+    """A list of a show's episodes in air order ('S01E01 Pilot'), one line per file (a file that
+    holds two episodes is one line, 'S01E01-E02 Pilot'); preselect: an index into eps.  The path of
+    the chosen file, None when backed out of."""
+    rows = scheduler.episode_rows(eps)
+    i = D.select(_("Start %s from which episode?") % title, [episode_text(r) for r in rows],
+                 preselect=scheduler.row_of(rows, preselect))
+    return rows[i]["path"] if i >= 0 else None
 
 
 def ask_start_position(title, pinned=False):
@@ -2671,7 +2689,7 @@ def ask_start_position(title, pinned=False):
     if place is None:
         return None
     eps, nxt = place["episodes"], place["next"]
-    rows = [_("Continue from %s") % episode_text(eps[nxt]), _("Start from episode 1"), _("Pick an episode...")]
+    rows = [_("Continue from %s") % file_text(eps, nxt), _("Start from episode 1"), _("Pick an episode...")]
     while True:
         j = D.select(_("%s has already aired. Where should it start?") % title, rows, preselect=0)
         if j < 0:

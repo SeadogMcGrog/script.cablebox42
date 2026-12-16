@@ -738,7 +738,7 @@ light blue, off-air hours grey; everything else is filled automatically.
 | Arrows | Move around |
 | **Right** past Sunday, **Left** past Monday | Next week, the week before |
 | Page Up / Down, CH+ / CH− | Jump 7 hours |
-| **OK** on a pin | Change show, time, length, days or order; rename; start the series over; remove |
+| **OK** on a pin | Change show, time, length, days or order; rename; start the series over, or from an episode you pick; remove |
 | **Menu** | Copy a day to other days, clear a day, off-air screen and clips, preview |
 | Back | Done (saved as you go). Back in the middle of pinning a show pins nothing |
 
@@ -1317,7 +1317,7 @@ Changes apply from each channel's next programme. *Preview today's schedule*, or
 *Settings → Tools → Refresh schedules*.
 
 **I want a show to start again from episode one.**
-*Settings → Tools → Start series over…* → *One show* → pick it → *Start over*.
+*Settings → Tools → Start series over…* → *One show* → pick it → pick the episode it should start from (the first one is selected for you). The other shows keep their places. In the weekly planner, OK on a pinned show → *Start the series from a chosen episode...* does the same for that slot.
 *One channel* does every show on a channel, *All shows* the whole lineup. Nothing
 else ever moves a show back: changing settings or channels, moving a show to
 another channel, or taking it off and adding it back later all keep its place.

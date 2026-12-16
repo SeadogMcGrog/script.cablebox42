@@ -10,6 +10,10 @@ Next release (the version heading and date go here at release time)
 - A show that kept airing the same episode: a library file that holds two episodes (S01E02 and
   S01E03 in one file) is now stepped past once it has aired. When a slot has to air the same
   file as last time, the log says why (in kodi.log, at info level)
+- Start a show from any episode: Settings > Tools > Start series over > One show now lists the show's
+  episodes (the first one selected), and a pinned slot in the weekly planner has "Start the series from a
+  chosen episode..." next to starting over. Only that show (or that slot) moves. A file that holds two
+  episodes is one line there (S01E01-E02 Title), also in "Continue from", and picking it airs that file next
 
 v1.2.2 (2026-12-10)
 - Channel 0: a channel (the guide, say) can now be numbered 0 in the Channel
