@@ -34,7 +34,7 @@
     <!-- On screen -->
     <category label="34441">
         <setting label="34442" type="lsep"/>
-        <setting id="banner_secs" type="labelenum" label="32012" values="3|6|10" default="6"/>
+        <setting id="banner_secs" type="labelenum" label="32012" values="Off|3|6|10" default="6"/>
         <setting id="logo_banner" type="bool" label="32089" default="true"/>
         <setting id="logo_bug" type="bool" label="32077" default="true"/>
         <setting id="logo_corner" type="enum" label="32078" lvalues="32079|32080|32081|32082" default="3" enable="eq(-1,true)"/>

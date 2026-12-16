@@ -1366,7 +1366,7 @@ Each category is in the order Settings shows it, under the same headings.
 | Setting | Default | |
 |---|---|---|
 | *Banner, logo and rating* | | |
-| Show channel banner for | 6 s | 3, 6 or 10 seconds |
+| Show channel banner for | 6 s | Off, 3, 6 or 10 seconds. *Off*: changing channel shows only the channel number; the Info / OK key still shows the banner |
 | Show the logo in the channel banner | On | Replaces the call letters |
 | Station logo in the corner during programmes | On | Only shows when a channel has a logo |
 | Corner / Logo opacity | Bottom right / 50% | Greyed when the corner logo is off |

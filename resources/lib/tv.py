@@ -183,7 +183,8 @@ class TVWindow(xbmcgui.WindowXML):
         self.started = False
         self.power_on = False        # the turn-on clip is playing
         self.lock = threading.RLock()
-        self.banner_secs = K.setting_int("banner_secs", 6)
+        self.banner_off = K.setting("banner_secs").strip().lower() == "off"    # Off: flipping shows the number only
+        self.banner_secs = 6 if self.banner_off else K.setting_int("banner_secs", 6)
         self.static_on = K.setting_bool("static_effect", True)
         self.static_sound = K.setting_bool("static_sound", True)
         self.guide_music = K.setting("guide_music_path")
@@ -433,7 +434,7 @@ class TVWindow(xbmcgui.WindowXML):
             self.lineup.schedule(ch)
             self.tick()
             self.update_banner()
-            if not self.power_on:            # after the turn-on clip instead
+            if not self.power_on and not self.banner_off:    # after the turn-on clip instead
                 self.banner_until = time.time() + self.banner_secs
                 self.setProperty("banner", "1")
 
@@ -2165,8 +2166,9 @@ class TVWindow(xbmcgui.WindowXML):
         if self.ch:
             self.show_digits(str(self.ch["number"]))
             self.update_banner()
-            self.banner_until = time.time() + self.banner_secs
-            self.setProperty("banner", "1")
+            if not self.banner_off:
+                self.banner_until = time.time() + self.banner_secs
+                self.setProperty("banner", "1")
         self.first_tip()
 
     def first_tip(self):

@@ -21,6 +21,8 @@ Next release (the version heading and date go here at release time)
   A listed show airs on no channel's automatic programming, channels added later included. Pinned slots
   and marathons or holidays you set yourself still air it. Per-channel hides stay as they are. The list
   is saved in the add-on's profile
+- Channel banner: Settings > On screen > Show channel banner for has Off. Flipping channels then shows only
+  the channel number; the Info key still brings the banner up. The default stays 6 seconds
 
 v1.2.2 (2026-12-10)
 - Channel 0: a channel (the guide, say) can now be numbered 0 in the Channel

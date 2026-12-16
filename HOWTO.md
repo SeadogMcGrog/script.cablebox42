@@ -1186,7 +1186,7 @@ never changed.
 | Static between channels | On/off, with or without sound |
 | Static plays as | **Automatic**; **Quick** (an interface sound over the picture); **Video clip** (most reliable sound — use it on Windows if the static is silent) |
 | CRT effect | Off, Subtle (scanlines, dark corners), Full (curved glass, phosphor mask, rolling hum bar) |
-| Show channel banner for | 3, 6 or 10 seconds |
+| Show channel banner for | Off, 3, 6 or 10 seconds (*Off*: only the number when you flip; the Info key still shows the banner) |
 | Show rating at start of programmes | The *TV-PG* box (and *CC*) top left for a show's first 15 seconds. It needs ratings in your library: Kodi's scrapers fill them in (*Information → MPAA*) |
 
 > If your TV switches refresh rate for each video (*Kodi Settings → Player →
