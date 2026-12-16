@@ -23,6 +23,9 @@ Next release (the version heading and date go here at release time)
   is saved in the add-on's profile
 - Channel banner: Settings > On screen > Show channel banner for has Off. Flipping channels then shows only
   the channel number; the Info key still brings the banner up. The default stays 6 seconds
+- Guide: flipping to the guide while a channel's listings were still being worked out (the first minutes
+  after an update, say) could stop it with an error. That channel's row now says Updating listings...
+  until they are ready
 
 v1.2.2 (2026-12-10)
 - Channel 0: a channel (the guide, say) can now be numbered 0 in the Channel

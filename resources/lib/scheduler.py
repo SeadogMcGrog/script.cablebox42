@@ -703,26 +703,34 @@ class ChannelSchedule(object):
             self.save()
         return changed
 
+    # The readers below run on the TV's threads while its background builder may be planning
+    # the same schedule: ensure() replaces or extends data["entries"] / data["blocks"] and
+    # rebuilds the index (_starts, _bstarts) only at the end.  So each reader takes the list
+    # once and checks the index against it: a stale index gives None ("Updating listings...")
+    # or a shorter answer, never an IndexError.
     def entry_at(self, ts):
+        ents = self.data["entries"]
         i = bisect.bisect_right(self._starts, ts) - 1
-        if i >= 0:
-            e = self.data["entries"][i]
+        if 0 <= i < len(ents):
+            e = ents[i]
             if e["s"] <= ts < e["e"]:
                 return e
         return None
 
     def block_at(self, ts):
+        blocks = self.data["blocks"]
         i = bisect.bisect_right(self._bstarts, ts) - 1
-        if i >= 0:
-            b = self.data["blocks"][i]
+        if 0 <= i < len(blocks):
+            b = blocks[i]
             if b["s"] <= ts < b["e"]:
                 return b
         return None
 
     def blocks_between(self, t0, t1):
+        blocks = self.data["blocks"]
         i = max(0, bisect.bisect_right(self._bstarts, t0) - 1)
         out = []
-        for b in self.data["blocks"][i:]:
+        for b in blocks[i:]:
             if b["s"] >= t1:
                 break
             if b["e"] > t0:
@@ -730,9 +738,10 @@ class ChannelSchedule(object):
         return out
 
     def next_block(self, ts):
+        blocks = self.data["blocks"]
         i = bisect.bisect_right(self._bstarts, ts)
-        if i < len(self.data["blocks"]):
-            return self.data["blocks"][i]
+        if i < len(blocks):
+            return blocks[i]
         return None
 
     # -- generation
@@ -2358,7 +2367,7 @@ class ChannelSchedule(object):
         if avoid is None:                # at air time: the promo before it
             avoid = set()
             ents = self.data["entries"]
-            j = bisect.bisect_left(self._starts, e["s"] - 0.001) - 1
+            j = min(bisect.bisect_left(self._starts, e["s"] - 0.001), len(ents)) - 1   # stale index: see entry_at
             while j >= 0 and ents[j]["s"] > e["s"] - 2 * 3600:
                 if ents[j].get("k") == "promo" and ents[j].get("t"):
                     avoid.add(ents[j]["t"])
@@ -2431,7 +2440,7 @@ class ChannelSchedule(object):
         if cur is None:
             return None
         ents = self.data["entries"]
-        j = bisect.bisect_left(self._starts, e["s"] - 0.001) - 1
+        j = min(bisect.bisect_left(self._starts, e["s"] - 0.001), len(ents)) - 1   # stale index: see entry_at
         while j >= 0 and ents[j]["s"] >= cur["s"] - 0.05:
             p = ents[j]
             if p.get("k") == "promo":
