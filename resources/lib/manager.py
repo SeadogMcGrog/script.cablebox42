@@ -1233,7 +1233,8 @@ def refresh_now(quiet=False, busy=None):
     """Refresh schedules, keep my place.  Holds TOOL_BUSY (open_settings waits for
     it, so the menu never opens over this).  Unless quiet (the background service),
     the centred box says what is happening from the start (Busy): working out home
-    channels, then each channel's schedule.  busy: the caller's box to carry on."""
+    channels, then each channel's schedule.  busy: the caller's box to carry on.
+    While Kodi scans its library it waits for the scan first (the box says so)."""
     home = xbmcgui.Window(10000)
     mine = not home.getProperty(TOOL_BUSY)
     if mine:
@@ -1248,6 +1249,9 @@ def refresh_now(quiet=False, busy=None):
     def progress(i, n, _c):
         busy.update(10 + 90.0 * i / max(1, n), _("Updating schedules..."))
     try:
+        # never alongside Kodi's own library scan (both read the media drive)
+        if not library.wait_for_scan(lambda: busy.update(0, _("Waiting for Kodi's library scan to finish..."))):
+            return
         scheduler.Lineup(K.schedule_cfg()).refresh(progress=progress, stage=stage)
         busy.update(100, _("Updating schedules..."))
         library.durations().save()

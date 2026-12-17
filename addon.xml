@@ -21,6 +21,7 @@
 - New: Shows that never air, one list for every channel
 - New: Channel manager in the TV menu, and RunScript(...,menu)
 - New: channel banner Off
+- Fixed: schedule updates wait for Kodi's library scan (a USB drive could jam)
 1.2.2
 - New: six channel number styles (Settings > On screen); steady, never CRT-filtered, also in the guide
 - New: retro volume bar when Kodi's volume or mute changes (can be turned off)

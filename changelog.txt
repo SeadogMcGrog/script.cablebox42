@@ -29,6 +29,10 @@ v1.2.3 (2026-12-16)
 - Kodi's log no longer repeats "JSON-RPC Settings.GetSettingValue failed" every minute on a box whose audio
   device can't pass audio through (Kodi hides the passthrough settings there). A Kodi setting that isn't on the box
   is noted once (debug log); any other failure names the setting
+- Schedule updates wait for Kodi's own library scan. Both read the media drive, and on the ODROID N2 (USB drive,
+  NTFS) the two at once jammed the drive until a reboot. After Kodi starts, CableBox's update waits for Kodi's
+  start-up scan; after a settings or lineup change the box says "Waiting for Kodi's library scan to finish...".
+  Top-ups, measuring clips and reading chapters wait too. The TV goes on with the schedules it has meanwhile
 
 v1.2.2 (2026-12-10)
 - Channel 0: a channel (the guide, say) can now be numbered 0 in the Channel

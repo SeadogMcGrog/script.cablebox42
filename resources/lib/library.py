@@ -23,7 +23,7 @@ import xbmcvfs
 
 import os
 
-from .kodiutil import rpc, load_json, save_json, DURATIONS_FILE, PROFILE, log, setting_int, closing
+from .kodiutil import rpc, load_json, save_json, DURATIONS_FILE, PROFILE, log, setting_int, closing, kodi_setting
 from . import probe
 from . import titles as tnames
 
@@ -119,6 +119,51 @@ def av1_blocked():
         except (IOError, OSError):
             _AV1_OK = True
     return not _AV1_OK
+
+
+# ---------------------------------------------------------------- Kodi's own library scans
+# Kodi's scan reads the whole media drive.  A CableBox refresh at the same time reads
+# it too, and on the N2 (USB drive, NTFS) the pair jammed the drive's driver three
+# times (20 Nov, 16 Dec twice).  So CableBox's refreshes wait for Kodi's scan; the TV
+# goes on with the schedules it has.
+SCAN_WAIT_MAX = 900          # s a refresh waits for Kodi's scan at most, then goes ahead
+
+
+def kodi_scanning():
+    """True while Kodi scans its video or music library."""
+    try:
+        return bool(xbmc.getCondVisibility("Library.IsScanningVideo") or
+                    xbmc.getCondVisibility("Library.IsScanningMusic"))
+    except Exception:
+        return False
+
+
+def startup_scan_expected():
+    """Kodi's own Update library on startup is on (video or music): Kodi starts a
+    scan shortly after it starts."""
+    return bool(kodi_setting("videolibrary.updateonstartup", False) or
+                kodi_setting("musiclibrary.updateonstartup", False))
+
+
+def wait_for_scan(note=None, most=SCAN_WAIT_MAX):
+    """Wait while Kodi scans its library, at most `most` seconds.  note() is called
+    once when the wait starts (the menu's box says so).  False if Kodi is closing."""
+    if not kodi_scanning():
+        return True
+    t0 = time.time()
+    log("Schedules: waiting for Kodi's library scan to finish", level=xbmc.LOGINFO)
+    if note:
+        note()
+    while kodi_scanning():
+        if time.time() - t0 >= most:
+            log("Schedules: Kodi is still scanning after %.0f s - refreshing anyway" % (time.time() - t0),
+                level=xbmc.LOGINFO)
+            return True
+        if closing(1.0):
+            return False
+    log("Schedules: Kodi's library scan finished after %.0f s - refreshing" % (time.time() - t0),
+        level=xbmc.LOGINFO)
+    return True
 
 
 def item_codec(it):

@@ -288,6 +288,12 @@ sound and other device settings don't touch the schedules. While it works, a box
 in the middle of the screen says *Updating your channels* and what it's doing;
 the menu comes back when it's done. If nothing moves for a minute, *Cancel* gives
 the screen back and a small bar in the corner shows the update until it ends.
+While Kodi is scanning its library, the update waits for the scan to finish
+first (the box says *Waiting for Kodi's library scan to finish...*): both read
+the same drive, and on small boxes with a USB drive the two together could jam
+it. The TV goes on with the schedules it has meanwhile. After Kodi starts,
+CableBox's own update also waits for Kodi's start-up scan (*Update library on
+startup*).
 
 **Your library too:** about 30 seconds after Kodi finishes scanning or cleaning
 the video library, new episodes, movies and shows (on channels whose sources

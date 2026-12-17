@@ -8361,3 +8361,7 @@ msgstr ""
 msgctxt "#34651"
 msgid "So do the marathons and holidays you set yourself"
 msgstr ""
+
+msgctxt "#34652"
+msgid "Waiting for Kodi's library scan to finish..."
+msgstr ""
