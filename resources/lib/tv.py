@@ -1288,8 +1288,8 @@ class TVWindow(xbmcgui.WindowXML):
         if now - self.pt_read_at > 60:
             self.pt_read_at = now
             try:
-                on = K.rpc("Settings.GetSettingValue", {"setting": "audiooutput.passthrough"}).get("value")
-                dts = K.rpc("Settings.GetSettingValue", {"setting": "audiooutput.dtspassthrough"}).get("value")
+                on = K.kodi_setting("audiooutput.passthrough", False)       # not on this box: no passthrough
+                dts = K.kodi_setting("audiooutput.dtspassthrough", False)
                 type(self).pt_dts = bool(on) and bool(dts)
             except Exception:
                 type(self).pt_dts = True     # unknown: the safe way costs only a seek
@@ -3209,8 +3209,7 @@ STATIC_AUTO, STATIC_QUICK, STATIC_CLIP = 0, 1, 2
 def refresh_rate_switching():
     """Kodi's 'Adjust display refresh rate' (0 off, 1 on start/stop, 2 always)."""
     try:
-        return int(K.rpc("Settings.GetSettingValue", {"setting": "videoplayer.adjustrefreshrate"})
-                   .get("value") or 0) != 0
+        return int(K.kodi_setting("videoplayer.adjustrefreshrate", 0) or 0) != 0
     except Exception:
         return False
 
@@ -3256,7 +3255,7 @@ class GuiSounds(object):
         if not self.read:
             self.read = True
             try:
-                v = K.rpc("Settings.GetSettingValue", {"setting": self.SETTING}).get("value")
+                v = K.kodi_setting(self.SETTING)
                 self.mode = None if v is None else int(v)
             except Exception:
                 self.mode = None

@@ -4035,10 +4035,7 @@ GUI_SOUNDS_FILE = os.path.join(K.PROFILE, "gui_sounds.json")    # 1.2.0's backup
 
 def _kodi_setting(sid):
     """A Kodi setting's value (read only: CableBox never changes Kodi's settings)."""
-    try:
-        return K.rpc("Settings.GetSettingValue", {"setting": sid}).get("value")
-    except Exception:
-        return None
+    return K.kodi_setting(sid)
 
 
 def _gui_sounds_name(v):
