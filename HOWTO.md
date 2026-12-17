@@ -434,6 +434,7 @@ as you go.
 | Break into shows for commercials | Mid-show breaks (off for movie channels by default) |
 | Ad flavour | Which retro ads its house breaks run: *Auto*, *General*, *Kids*, *Sports*, *Movies*, *Late night* |
 | Channel commercials / bumps folder | Folders for this channel only (station folders are usually easier) |
+| Intros before movies | A folder of short intro clips: one plays right before every movie on the channel ([section 14](#intros-before-movies)) |
 
 **Schedule**
 
@@ -867,6 +868,27 @@ next* card. Station IDs play between programmes, right before the next show.
 **Clips that won't read** can usually be fixed by remuxing to `.mp4` or `.mkv`
 (no re-encode needed).
 
+### Intros before movies
+
+Make a movie channel open each film like a premium channel's "feature
+presentation":
+
+1. Put a few short intro clips (a minute or less works best) in a folder of
+   their own.
+2. *Channel manager → the movie channel → Breaks & clips → **Intros before
+   movies*** → *Choose folder...*. CableBox says how many intros it found.
+3. From the next refresh, every movie on that channel starts with one of them,
+   a different one each time, and the movie follows straight on.
+
+The guide and the banner still show the movie at its slot time. The intro
+counts as part of the movie's slot, so the break after the movie is a little
+shorter; a movie that no longer fits runs over into the next slot. Episodes
+and shorts get no intro.
+
+**For a marathon or holiday:** on the special's page, pick the channel's line
+→ *Intros before its movies* → *Choose folder...* (a Christmas intro, say).
+Its movies use that folder; *Use the channel's intros* goes back.
+
 ### Promos for what's coming up
 
 No commercials, or want more variety? Promos are made from your own library, and
@@ -1150,6 +1172,8 @@ In the days before, breaks promote it (*Thursday, all day*).
 - **Part of a day:** **Which hours?** → *Choose hours…*. An end earlier than
   the start means the next morning: New Year's Eve from 6:00 PM to 6:00 AM
   runs through midnight, and through the channel's sign-off hours.
+- **Its own intros:** for a movie marathon, the channel's line on the
+  special's page → *Intros before its movies* ([section 14](#intros-before-movies)).
 - **Change or remove it:** pick it in the list. Changes are saved as you go.
 
 **Dates for other countries.** Nothing is tied to the US calendar. Pick the

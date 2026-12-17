@@ -318,11 +318,13 @@ def _episode_item(ep):
 
 
 def _movie_item(m):
+    """mv: a movie, not an episode (an intro plays before it on a channel with an
+    intro folder, scheduler._intro)."""
     title = m.get("title", "")
     if m.get("year"):
         title = "%s (%s)" % (title, m["year"])
     return {"path": m["file"], "title": title, "sub": "", "label": "", "dur": _lib_duration(m),
-            "codec": _stream_codec(m)}
+            "codec": _stream_codec(m), "mv": 1}
 
 
 # ------------------------------------------------------------- library helpers
@@ -736,6 +738,7 @@ def _resolve_folder(src, pool):
             if f.lower().endswith(VIDEO_EXT):
                 it = _file_item(path + f)
                 if it["dur"] > 0:
+                    it["mv"] = 1             # a film on its own, not a folder show's episode
                     pool["singles"].append(it)
     else:
         items = [it for it in (_file_item(p) for p in _walk(path, VIDEO_EXT)) if it["dur"] > 0]
@@ -744,6 +747,8 @@ def _resolve_folder(src, pool):
                 pool["series"].append({"key": "seq:" + path, "title": tnames.folder_title(path, log),
                                        "episodes": items})
         else:
+            for it in items:
+                it["mv"] = 1                 # files picked one at a time: each a film of its own
             pool["singles"].extend(items)
 
 

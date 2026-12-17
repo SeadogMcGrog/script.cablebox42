@@ -921,8 +921,8 @@ class TVWindow(xbmcgui.WindowXML):
                     self.signoff(e, now)
                 else:
                     self.card_for(e, now)
-        if kind == "show":
-            self.update_banner()
+        if kind == "show" or e.get("in"):
+            self.update_banner()             # a movie's intro opens the movie's block
         self.prefetch_promo(e)
 
     # ----------------------------------------------------------- TV rating box
@@ -1647,6 +1647,12 @@ class TVWindow(xbmcgui.WindowXML):
         """Detect files that never started or ended early."""
         if self.closing:
             return
+        if self.awaiting and self.awaiting[0] == key:
+            # Kodi is about to move on to the queued item by itself: the item before ran
+            # into this slot (it started late).  Not playing for a moment is that move, not
+            # an early stop: reopening here cut across it (1.5 s of black before a movie
+            # after its intro, rig).  check_awaiting plays it if Kodi doesn't move on.
+            return
         since = time.time() - self.play_started_at
         playing = self.player.isPlaying()
         if playing:
@@ -1837,7 +1843,8 @@ class TVWindow(xbmcgui.WindowXML):
     def fill_rest(self, e, now):
         """The rest of a spot's time: another commercial, or the station ID card."""
         last = self.fill_last if self.fill_last and self.fill_last[0] == e["s"] else (e["s"], e.get("p"))
-        spots = [a for a in self.channel_ads() if not self.file_missing(a["path"])]
+        # (never a commercial in place of a movie's intro: the ID card until the movie)
+        spots = [] if e.get("in") else [a for a in self.channel_ads() if not self.file_missing(a["path"])]
         spots = [a for a in spots if a["path"] != last[1]] or spots     # never the same spot twice in a row
         if spots:
             fit = [a for a in spots if a["dur"] <= e["e"] - now] or spots
@@ -2531,7 +2538,7 @@ class TVWindow(xbmcgui.WindowXML):
         channel and a live countdown (upnext_tick).  False if it couldn't be made."""
         try:
             sched = self.lineup.schedule(self.ch, ensure=False)
-            first = sched.entry_at(nb["s"] + 0.5) or {}
+            first = sched.first_entry(nb) or {}
             br = stations.brand(self.ch, nb["s"])
             chlogo = br["logo"]
             if not ads.logo_usable(chlogo):
@@ -2595,7 +2602,7 @@ class TVWindow(xbmcgui.WindowXML):
             if not nb or nb.get("k") == "offair":
                 self.squeeze_checked = now + 60     # nothing to announce: the station signs off
                 return
-            first = sched.entry_at(nb["s"] + 0.5) or {}
+            first = sched.first_entry(nb) or {}
             br = stations.brand(self.ch, nb["s"])
             c = ads.squeeze_card(self.ch, self.ch["number"], br["name"], nb, nb["s"], fmt_time(nb["s"]),
                                  first.get("p") if first.get("k") == "show" else "")

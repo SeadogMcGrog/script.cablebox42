@@ -717,6 +717,13 @@ class ChannelSchedule(object):
                 return e
         return None
 
+    def first_entry(self, b):
+        """The entry block b opens with, past a movie's intro (None if there's none)."""
+        e = self.entry_at(b["s"] + 0.5)
+        if e is not None and e.get("in"):
+            e = self.entry_at(e["e"] + 0.01)
+        return e
+
     def block_at(self, ts):
         blocks = self.data["blocks"]
         i = bisect.bisect_right(self._bstarts, ts) - 1
@@ -952,7 +959,11 @@ class ChannelSchedule(object):
         if prog is None and self._sp_spent:
             return None, False           # every holiday episode has aired today: normal programming
         if prog:
-            end = self._program(t, prog, hard)
+            self._intro_blk = blk            # its own intro folder, if it has one
+            try:
+                end = self._program(t, prog, hard)
+            finally:
+                self._intro_blk = None
             if self._holiday_source(blk) is not None:
                 # shorts packed into the slot with it have aired today too
                 st, hkey = self.data["state"], "hd:%s" % sp["id"]
@@ -1380,15 +1391,21 @@ class ChannelSchedule(object):
             if more:
                 return self._shorts_block(t, [prog] + more, hard, ads, bumps, ids, rng, cont)
 
+        # a movie on a channel with an intro folder: the intro opens the slot and the
+        # movie follows it; its length is part of the programme (the break after is shorter)
+        intro = self._intro(t, prog)
+        lead = intro["dur"] if intro else 0.0
         if slot:
-            end = ceil_slot(t + dur + 2, slot)
+            end = ceil_slot(t + lead + dur + 2, slot)
             nslots = max(1, int(round((end - t) / slot)))
         else:
-            end, nslots = t + dur, 1
+            end, nslots = t + lead + dur, 1
         if hard is not None and end > hard:
             end = hard
-        dur = min(dur, end - t)      # runs into a pinned slot: the network cuts away
-        gap = end - t - dur
+        if intro and end - t - lead < 60:
+            intro, lead = None, 0.0  # (a pin a minute after the intro: no room for the movie at all)
+        dur = min(dur, end - t - lead)      # runs into a pinned slot: the network cuts away
+        gap = end - t - lead - dur
 
         house = self._house_on(ads)
         fill = self._breaks(ads)
@@ -1409,7 +1426,11 @@ class ChannelSchedule(object):
             brk = min(brk, HOUSE_MAX)    # short house breaks inside; the rest at the end
         points = [0.0] + marks + [dur] if marks else [dur * i / (k + 1) for i in range(k + 2)]
         credits = self._credits_at(prog, dur, cut=dur < float(prog["dur"]) - 1)
-        pos = t
+        pos = t0 = t + lead
+        if intro:
+            # never a separate programme: the guide, "What's on now" and the banner show the movie
+            # from the slot's start (the block); "in" marks the entry for the TV
+            self._add(t, t0, "clip", p=intro["path"], o=0, t=prog["title"], **{"in": 1})
         for i in range(k + 1):
             seg = points[i + 1] - points[i]
             # the last part knows where its end credits start (file time): the squeeze
@@ -1418,7 +1439,7 @@ class ChannelSchedule(object):
                       t=prog["title"], sub=prog.get("sub"), lb=prog.get("label"), cr=cr)
             pos += seg
             # to the break's planned end: a part that started early (absorbed seconds) gives them back here
-            blen = (t + points[i + 1] + brk * (i + 1) - pos) if i < k else end - pos
+            blen = (t0 + points[i + 1] + brk * (i + 1) - pos) if i < k else end - pos
             pos = fill(pos, blen, ads, bumps, rng, final=(i == k), ids=ids if i == k else None,
                        absorb=i < k)
         self._add_block(t, end, prog["title"], "show", prog.get("sub", ""), prog.get("label", ""))
@@ -1426,6 +1447,23 @@ class ChannelSchedule(object):
             self.data["blocks"][-1]["rr"] = 1     # a summer rerun: "(R)" in the guide and banner
         self._rr_path = None
         return end
+
+    _intro_blk = None            # the special's block being planned (its own intro folder)
+
+    def _intro(self, t, prog):
+        """The intro clip ({path, dur}) that opens a movie's slot, or None: a movie (not an
+        episode, not a short) on a channel with an intro folder, or in a marathon or holiday
+        lineup with its own (used instead of the channel's).  One at random from the folder
+        (its usable clips: library.filler_pool), the same one for the same slot on a re-plan."""
+        if not prog.get("mv") or prog.get("label") or float(prog.get("dur") or 0) <= self.short_limit():
+            return None
+        folder = (self._intro_blk or {}).get("intro_path") or self.ch.get("intro_path")
+        if not folder:
+            return None
+        clips = library.filler_pool(folder)
+        if not clips:
+            return None
+        return random.Random("%s|%.0f|intro" % (self.ch["id"], t)).choice(clips)
 
     def _chapter_points(self, prog, dur, gap, timed_k, midroll):
         """Break points from the episode's chapters (chapters.points), or None for

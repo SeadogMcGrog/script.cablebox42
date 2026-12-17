@@ -38,9 +38,9 @@ TYPE_SHORT = {"network": _("Network"), "movies": _("Movies"), "loop": _("Loop"),
               "weather": _("Weather"), "extras": _("Behind the scenes"), "musicvideos": _("Music videos"),
               "music": _("Music channel")}
 # channel editor rows that mean nothing on a Behind the scenes channel
-EXTRAS_HIDDEN = ("sources", "planner", "dayparts", "shows", "lineup", "slot")
+EXTRAS_HIDDEN = ("sources", "planner", "dayparts", "shows", "lineup", "slot", "intro")
 # ... or on a music video channel (Boombox)
-MV_HIDDEN = ("planner", "dayparts", "shows", "lineup")
+MV_HIDDEN = ("planner", "dayparts", "shows", "lineup", "intro")
 # a music channel's editor shows only these rows (no breaks, clips, time blocks or off-air hours;
 # no built-in station either: using one adds its TV shows)
 MUSIC_ROWS = ("name", "number", "callsign", "logo", "musrc", "mucheck")
@@ -1810,6 +1810,8 @@ def _editor_rows(ch, chans):
         _("This channel's own commercials, instead of the shared folder in Settings."))
     add("breaks", "bpath", _("Channel bumps folder: %s") % (ch.get("bumps_path") or _("global")),
         _("This channel's own bumps, instead of the shared folder in Settings."))
+    add("breaks", "intro", _("Intros before movies: %s") % (_folder_label(ch.get("intro_path")) or _("none")),
+        _("A short clip from this folder plays right before every movie on this channel, a different one each time."))
 
     # -- schedule: when things air
     add("schedule", "planner", _("[B]Weekly planner[/B] (%d pinned shows)") % len(ch.get("slots", [])))
@@ -2002,6 +2004,12 @@ def _edit_row(key, ch, chans, cid):
             p = D.browse(0, _("Folder"), "video")
             if p:
                 ch[field] = p
+    elif key == "intro":
+        p = pick_intro_folder(_("Intros before movies"), ch.get("intro_path"), _("None"))
+        if p == "":
+            ch.pop("intro_path", None)
+        elif p:
+            ch["intro_path"] = p
     elif key == "clip:ids":
         j = D.select(_("Station ID clips"), [_("None"), _("Choose folder...")])
         if j == 0:
@@ -2535,6 +2543,29 @@ def pick_days(heading, current="all"):
     pre = current if isinstance(current, list) else []
     sel = D.multiselect(heading, names, preselect=pre)
     return sorted(sel) if sel else None
+
+
+def _folder_label(path):
+    return (os.path.basename(path.rstrip("/\\")) or path) if path else ""
+
+
+def pick_intro_folder(heading, current, none_label):
+    """A folder of intro clips (scheduler._intro): its path, "" for none_label, None
+    for Back.  Says how many clips will play from it, or why none will."""
+    j = D.select(heading, [none_label, _("Choose folder...")])
+    if j == 0:
+        return ""
+    if j != 1:
+        return None
+    p = D.browse(0, heading, "video", defaultt=current or "")
+    if not p:
+        return None
+    ok, bad, long_, av1 = library.filler_report(p)
+    if ok:
+        D.notification(TITLE, _("%d intros in %s") % (len(ok), _folder_label(p)), time=2500)
+    else:
+        D.ok(heading, _("No clip in %s can play as an intro yet (clips of 10 minutes or less). Movies start with one once the folder has some.") % _folder_label(p))
+    return p
 
 
 def _signoff_label(ch):

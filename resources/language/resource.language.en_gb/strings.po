@@ -8365,3 +8365,39 @@ msgstr ""
 msgctxt "#34652"
 msgid "Waiting for Kodi's library scan to finish..."
 msgstr ""
+
+msgctxt "#34653"
+msgid "Intros before movies: %s"
+msgstr ""
+
+msgctxt "#34654"
+msgid "A short clip from this folder plays right before every movie on this channel, a different one each time."
+msgstr ""
+
+msgctxt "#34655"
+msgid "Intros before movies"
+msgstr ""
+
+msgctxt "#34656"
+msgid "%d intros in %s"
+msgstr ""
+
+msgctxt "#34657"
+msgid "No clip in %s can play as an intro yet (clips of 10 minutes or less). Movies start with one once the folder has some."
+msgstr ""
+
+msgctxt "#34658"
+msgid "Intros before its movies (%s)"
+msgstr ""
+
+msgctxt "#34659"
+msgid "the channel's"
+msgstr ""
+
+msgctxt "#34660"
+msgid "Intros before its movies"
+msgstr ""
+
+msgctxt "#34661"
+msgid "Use the channel's intros"
+msgstr ""

@@ -363,6 +363,25 @@ A task often starts as "implement `briefs\<name>.md`".
   play time on such a box (planned earlier, the programme on air at an update). Checks:
   `.claude/tools/av1_check.py` (the N2's real list in `fixtures/`), `av1_gate_check.py` (offline, real AV1 files
   from `G:/CableBox42/rig/av1`: commercials, Extras promos, Behind the scenes in every mode).
+- **A block's first entry can be a movie's intro** (`briefs\preshow-intros.md`, 1.2.3): `scheduler._intro` puts a
+  `"clip"` entry with `"in": 1` (the movie's title in `t`) at a movie block's start, the movie right after it, the
+  break after the movie shorter by its length; the block (guide, banner, What's on now) is the movie's. Code that
+  wants a block's programme uses `sched.first_entry(b)` / `tv.block_entry` / `_block_path`, never
+  `entry_at(b["s"])`. A channel with no `intro_path` (and no special block with one) must plan exactly as before:
+  `ab.sh` with `lineup-gaps.json` (0 differ) and `intro_check.py` (rig, `lineup-intros.json`). The banner's text is
+  refreshed at an intro's start too (`kind == "show" or e.get("in")`). N2, 17 Dec (`n2\intros-session-2026-12-17.md`):
+  a queued intro -> movie still logs `CVideoPlayer::OnExit` and ~0.5 s to the movie's OpenFile - Kodi reopens its
+  player when the format changes (a plain Kodi playlist of the same two files: 0.50-0.64 s), no refresh-rate switch
+  in the TV window, DTS-HD MA after a stereo intro fine. **Open:** `queue_next` checks the next file
+  (`file_missing`) in the tick thread; when the movies' USB drive sleeps (intros on another drive, the TV turned on
+  mid-intro) that check blocks for the spin-up (9-19 s on the N2's Elements drive) and the movie starts that late.
+- **The watchdog leaves a queued move alone** (`tv.watchdog`, rig 17 Dec): when the item before runs into the next
+  slot (it started late), `take_queued` waits for Kodi's own move (`awaiting`, deadline 2.5 s, `check_awaiting`).
+  The player is not playing for a moment during that move; the watchdog used to read it as an early stop and
+  reopen the file, cutting across Kodi's move ("PlayFile: Ignored 1 playback thread messages" at debug level,
+  ~1.5 s of black before a movie after its intro). The N2's four "opening it again" lines in the hour on ch 5 of
+  16 Dec are other cases, not this: an AV1 file refused at play time, a DTS-HD episode opened (not queued) just as
+  the item before ended, a stop read as -29.3 s, a video right after a promo with a theme.
 - `kodi-addon-checker` rejects `<news>` over 1500 characters. Keep the newest release
   notes there and the full history in `changelog.txt`.
 

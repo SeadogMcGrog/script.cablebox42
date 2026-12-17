@@ -510,7 +510,7 @@ Open a channel in the **Channel manager**. The editor has four groups, plus
 |---|---|
 | **Identity** | Name, number (numbers can be **swapped** or **slid**, see below), call letters, logo (the row says where the logo comes from), **names by time of day**, its station folder, and *Use a built-in station...* / *Make this channel my own* |
 | **Programming** | Type, the channel's sources, and **What's on this channel**: a checklist of every show and movie it airs. Untick what doesn't belong |
-| **Breaks & clips** | The commercials, bumps and station IDs the channel really uses and where they come from (select *Commercials* or *Bumps* to switch them on or off; *Station IDs* to choose its own folder of "You're watching…" clips), *Break into shows for commercials*, **Ad flavour** (which retro ads its house breaks run: *Auto*, *General*, *Kids*, *Sports*, *Movies*, *Late night*), and the channel's own commercials and bumps folders |
+| **Breaks & clips** | The commercials, bumps and station IDs the channel really uses and where they come from (select *Commercials* or *Bumps* to switch them on or off; *Station IDs* to choose its own folder of "You're watching…" clips), *Break into shows for commercials*, **Ad flavour** (which retro ads its house breaks run: *Auto*, *General*, *Kids*, *Sports*, *Movies*, *Late night*), the channel's own commercials and bumps folders, and **Intros before movies** (a folder of clips, one before every movie: [Intros before movies](#intros-before-movies)) |
 | **Schedule** | **Weekly planner** (pinned shows, painted off-air hours), **Holidays and specials** (this channel's specials), time blocks (different programming at certain times, e.g. *Prime Time 8–11 PM: movies*), off-air hours (sign-off times, the off-air screen, sign-off and sign-on clips), lineup style (same show same time every day, or shuffle) and *Programs start on* (:00 and :30, the hour, every 15 minutes, or no clock) |
 
 **Fine-tuning tips:**
@@ -638,6 +638,7 @@ USB disks or network shares.
 | **Station IDs** | Per channel | Right before each new program ("You're watching…") |
 | **Sign-off clips** | Per channel → Schedule → Off-air hours | When the channel signs off (anthem, farewell), instead of the built-in sign-off card |
 | **Sign-on clips** | Per channel → Schedule → Off-air hours | When the channel comes back on the air |
+| **Intros before movies** | Per channel → Breaks & clips (a marathon or holiday can have its own) | Right before every movie, at the start of its slot |
 | **Guide / weather music** | Settings | Behind the guide and weather channels |
 | **Promos** | Station folder `promos/` (optional) | In breaks, with *Promos* on (see below) |
 
@@ -823,6 +824,28 @@ off-air screen, not the card. A **sign-on clip** plays just before programming
 resumes. A show that's still running at sign-off time finishes first, as on
 real TV.
 
+### Intros before movies
+
+A premium movie channel opened every film with a short "feature presentation"
+clip. Give a channel a folder of them (*Channel manager → a channel → Breaks &
+clips → Intros before movies*) and every movie on that channel starts with one,
+picked at random each time; the movie follows with no gap. Episodes and shorts
+(12 minutes or less) get none, and a channel with no folder is unchanged.
+
+- **The intro is part of the movie's slot.** The slot starts on the clock with
+  the intro, so the break *after* the movie is shorter by the intro's length.
+  A movie that no longer fits its slot runs over into the next one, as long
+  movies always do; the intro is never left out to make it fit. Before a pinned
+  show or the end of a special, the movie is cut off as usual so the next
+  programme starts on time.
+- **The guide, *What's on now* and the banner show the movie** from the slot's
+  start; the intro is never listed. Tuning in during the intro joins it partway.
+- **Marathons and holidays** (Holidays and specials) can have intros of their
+  own: on the special's page, pick the channel's programming → *Intros before
+  its movies*. Its movies use those instead of the channel's.
+- Clips of 10 minutes or less are used, as for commercials; AV1 clips are left
+  out on boxes that can't decode them.
+
 ---
 
 ## Holidays
@@ -971,7 +994,7 @@ The last screen sums it up: *Cancel* / *Add special*. The special's page opens
 at once; the channels are planned again in the background.
 
 A special's page has its name, date and repeat, each channel's programming
-(OK: change the hours, what airs or the order, or remove the channel), *Add
+(OK: change the hours, what airs or the order, its movies' intros, or remove the channel), *Add
 another channel*, **Preview the day** (what will air, channel by channel) and
 *Remove this special*.
 

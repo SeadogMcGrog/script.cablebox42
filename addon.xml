@@ -18,6 +18,7 @@
 - Fixed: Guide and Weather music no longer stops after one pass
 - Fixed: a file holding two episodes no longer airs again and again
 - Fixed: the guide could stop with an error while listings were planned
+- New: intros before movies, a folder per channel
 - New: start a show from any episode (Tools > Start series over)
 - New: a show placed by hand asks: continue, episode 1 or pick
 - New: Shows that never air, one list for every channel
