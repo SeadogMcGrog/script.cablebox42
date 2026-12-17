@@ -346,6 +346,23 @@ A task often starts as "implement `briefs\<name>.md`".
 - **Waits in loops use `K.closing(secs)`** (`xbmc.Monitor().waitForAbort` per thread, a plain sleep
   outside Kodi), never `xbmc.sleep` / `time.sleep`, and stop when it returns True: the kodi-review bot
   flags `py.sleep-loop`, and a long loop must not hold up Kodi's exit.
+- **CableBox never reads the drive alongside Kodi's library scan** (N2, 20 Nov and 16 Dec twice): Kodi's
+  scan (start-up *Update library on startup*, or any other) plus a CableBox refresh jammed the N2's USB drive:
+  the NTFS driver (ntfs-3g, one thread) deadlocked on itself (`fuse_dev_write -> kern_path -> fuse_permission ->
+  request_wait_answer`, after a FUSE canonical-path request from an `open()`), every reader waited for good, only
+  a reboot cleared it (`G:\CableBox42\briefs\refresh-during-library-scan.md`). `manager.refresh_now` waits for
+  `library.kodi_scanning()` first (the box says *Waiting for Kodi's library scan to finish...*, at most
+  `SCAN_WAIT_MAX`); the service's `ScanHold` holds its refreshes, top-ups, clip measuring and specials re-plans
+  while Kodi scans and for `STARTUP_SCAN_GRACE` after Kodi starts when Kodi's start-up scan is due; the chapter
+  reader pauses. The TV goes on with what's planned. Never start or stop Kodi's scans from CableBox.
+- **AV1: read the Amlogic driver's codec list by entry** (`probe.av1_hardware`). The N2's
+  `/sys/class/amstream/vcodec_profile` lists `av1_unsupport:;` and an empty `mav1:;`; the old test
+  `"av1" in text` read that as support (1.0.0-1.2.3 beta), so AV1 commercials were planned and Kodi's software
+  decoder (dav1d) froze the N2 and segfaulted in `CRendererAML::Reset()` (28 Oct, 16 Dec). The decision is logged
+  once a Kodi session (`AV1 videos: ...`, Home property `cablebox42.av1`); `tv.av1_skip` refuses an AV1 file at
+  play time on such a box (planned earlier, the programme on air at an update). Checks:
+  `.claude/tools/av1_check.py` (the N2's real list in `fixtures/`), `av1_gate_check.py` (offline, real AV1 files
+  from `G:/CableBox42/rig/av1`: commercials, Extras promos, Behind the scenes in every mode).
 - `kodi-addon-checker` rejects `<news>` over 1500 characters. Keep the newest release
   notes there and the full history in `changelog.txt`.
 

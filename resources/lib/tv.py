@@ -68,6 +68,7 @@ DIGITS = dict((58 + i, i) for i in range(10))
 DIGITS.update(dict((140 + i, i) for i in range(2, 10)))  # JUMP_SMS2..9 numeric keypads
 
 VIDEO_KINDS = ("show", "ad", "bump", "clip")
+_AV1_SKIPPED = set()                     # AV1 files the TV refused, logged once each
 QUEUE_AHEAD = 10.0      # hand Kodi the next item this many seconds before the current one ends
 QUEUE_MAX = 24          # playlist length at which the next item starts a fresh playlist instead
 QUEUE_EARLY = 1.0       # seconds a queued item may run ahead of its slot before we log it
@@ -858,7 +859,11 @@ class TVWindow(xbmcgui.WindowXML):
             if key == self.failed_key:
                 self.trouble()
                 return
-            if kind == "show" and (library.is_bad(e["p"]) or (self.sub and self.sub["for"] == e["p"])):
+            if kind != "show" and self.av1_skip(e.get("p")):
+                self.fill_rest(e, now)           # a clip: the next commercial instead
+                return
+            if kind == "show" and (library.is_bad(e["p"]) or (self.sub and self.sub["for"] == e["p"])
+                                   or self.av1_skip(e["p"])):
                 # a programme already known not to open: go straight to the stand-in
                 self.failed_key = key
                 self.sub_at = 0
@@ -1325,6 +1330,21 @@ class TVWindow(xbmcgui.WindowXML):
             K.log_err("DTS start: seek failed: %s" % exc)
 
     def play(self, e, now):
+        if self.av1_skip(e.get("p")):
+            # every way into Kodi's player comes through here (the watchdog's retry of the
+            # planned entry too): an AV1 file on a box that can't decode it never opens
+            if not getattr(self, "av1_busy", False):
+                self.av1_busy = True
+                try:
+                    if e.get("k") == "show":
+                        self.failed_key = self.cur_key
+                        self.sub_at = 0
+                        self.play_substitute(e, now)     # the stand-in, as for a file Kodi can't open
+                    elif e.get("k"):
+                        self.fill_rest(e, now)           # a clip: the next commercial instead
+                finally:
+                    self.av1_busy = False
+            return
         self.clear_music()
         self.uncover()
         o, late = float(e.get("o", 0)), now - e["s"]
@@ -1512,7 +1532,7 @@ class TVWindow(xbmcgui.WindowXML):
         if nxt is None or abs(nxt["s"] - e["e"]) > 0.05 or not self.queueable(nxt):
             return
         p = nxt["p"]
-        if (nxt["k"] == "show" and library.is_bad(p)) or self.file_missing(p):
+        if (nxt["k"] == "show" and library.is_bad(p)) or self.file_missing(p) or self.av1_skip(p):
             return
         offset = float(nxt.get("o", 0))
         if offset > 1.0 and self.fs_state != "off":
@@ -1835,6 +1855,24 @@ class TVWindow(xbmcgui.WindowXML):
     fill_last = None             # (slot start, path) of the watchdog's last filler spot
     av_started_q = None
     awaiting = None              # (key, queued, deadline): Kodi is about to move on to the queued item
+
+    @staticmethod
+    def av1_skip(path):
+        """An AV1 file on a box that can't decode AV1 in hardware (library.av1_blocked):
+        never handed to Kodi, whose software decoding froze and crashed the N2.  The
+        planner leaves them out; this catches what was planned before (an older build,
+        the programme on air when the update came)."""
+        if not path or not library.av1_blocked(cached=True):
+            return False
+        try:
+            if library.durations().codec(path) != "av1":
+                return False
+        except Exception:
+            return False
+        if path not in _AV1_SKIPPED:
+            _AV1_SKIPPED.add(path)
+            K.log("AV1 file not played (this box can't decode AV1 in hardware): %s" % path, xbmc.LOGINFO)
+        return True
 
     @staticmethod
     def file_missing(path):

@@ -33,6 +33,11 @@ v1.2.3 (2026-12-16)
   NTFS) the two at once jammed the drive until a reboot. After Kodi starts, CableBox's update waits for Kodi's
   start-up scan; after a settings or lineup change the box says "Waiting for Kodi's library scan to finish...".
   Top-ups, measuring clips and reading chapters wait too. The TV goes on with the schedules it has meanwhile
+- AV1 videos: Automatic now really skips them on the ODROID N2 and other Amlogic boxes without an AV1 decoder.
+  The check misread the video driver's list ("av1_unsupport") as support, so AV1 commercials and episodes were
+  scheduled, and Kodi's software AV1 decoding froze and crashed the N2. The decision is in Kodi's log once
+  ("AV1 videos: skipped ..."). Extras promos and the Behind the scenes channel follow the setting too, and the
+  TV never hands Kodi an AV1 file on such a box, also one planned before the update
 
 v1.2.2 (2026-12-10)
 - Channel 0: a channel (the guide, say) can now be numbered 0 in the Channel

@@ -100,25 +100,60 @@ def natural_key(s):
 CODECS_FILE = os.path.join(PROFILE, "codecs.json")
 CHAPTERS_FILE = os.path.join(PROFILE, "chapters.json")
 CHAPTER_MODES_FILE = os.path.join(PROFILE, "chapter_shows.json")
-_AV1_OK = None
+VCODEC_PROFILE = "/sys/class/amstream/vcodec_profile"     # the Amlogic video driver's codec list
+_AV1_AUTO = None    # (blocked, why) for Automatic, worked out once per Kodi process
+_AV1_NOTED = [None]
+_AV1_CHECKED = [0.0, False]          # (when, blocked): for av1_blocked(cached=True)
+AV1_RECHECK = 30.0                   # s: how old a cached answer may be
+AV1_NOTE_PROP = "cablebox42.av1"     # Home property: the AV1 decision as last logged (once a Kodi session)
 SKIPPED = {}        # resolve key -> titles skipped because the box can't decode them
 
 
-def av1_blocked():
+def av1_blocked(cached=False):
     """Should AV1 videos be skipped?  Setting: 0 automatic, 1 always skip, 2 always play.
-    Automatic asks the Amlogic driver which codecs it decodes in hardware; other
-    devices are assumed to cope (PCs, Shield, newer boxes)."""
+    Automatic reads the Amlogic driver's codec list (probe.av1_hardware); other
+    devices (no such list: PCs, Shield, the rig) are assumed to cope.  Without
+    hardware AV1, Kodi decodes in software, which froze and crashed the N2.
+    cached: the TV, which asks for every item it opens or queues, may get an answer
+    up to AV1_RECHECK s old; planning always reads the setting afresh."""
+    now = time.time()
+    if cached and now - _AV1_CHECKED[0] < AV1_RECHECK:
+        return _AV1_CHECKED[1]
     mode = setting_int("av1_mode", 0)
     if mode in (1, 2):
-        return mode == 1
-    global _AV1_OK
-    if _AV1_OK is None:
-        try:
-            with open("/sys/class/amstream/vcodec_profile") as f:
-                _AV1_OK = "av1" in f.read().lower()
-        except (IOError, OSError):
-            _AV1_OK = True
-    return not _AV1_OK
+        blocked, why = mode == 1, "setting " + ("Always skip" if mode == 1 else "Always play")
+    else:
+        global _AV1_AUTO
+        if _AV1_AUTO is None:
+            try:
+                with open(VCODEC_PROFILE) as f:
+                    ok, why = probe.av1_hardware(f.read())
+                why = "the video driver lists " + why
+            except (IOError, OSError):
+                ok, why = True, "no Amlogic video driver: assumed to cope"
+            _AV1_AUTO = (not ok, why)
+        blocked, why = _AV1_AUTO
+    _note_av1(blocked, why)
+    _AV1_CHECKED[:] = [now, blocked]
+    return blocked
+
+
+def _note_av1(blocked, why):
+    """Log the AV1 decision once a Kodi session (and again if it changes)."""
+    text = ("AV1 videos: skipped, this box can't decode AV1 in hardware (%s)" if blocked
+            else "AV1 videos: played (%s)") % why
+    if _AV1_NOTED[0] == text:
+        return
+    _AV1_NOTED[0] = text
+    try:
+        import xbmcgui
+        home = xbmcgui.Window(10000)
+        if home.getProperty(AV1_NOTE_PROP) == text:
+            return                       # another CableBox process said it already
+        home.setProperty(AV1_NOTE_PROP, text)
+    except Exception:
+        pass
+    log(text, level=xbmc.LOGINFO)
 
 
 # ---------------------------------------------------------------- Kodi's own library scans
@@ -1240,13 +1275,14 @@ def _extras_refresh(abort, progress, retry, dates=False):
     t1 = time.time()
     durs = durations()
     todo = []
+    skip_av1 = av1_blocked()             # the codec is read with the length (cached in codecs.json)
     for folder, entry in folders.items():
         top = entry.get("extras")
         if not top or len(movies.get(folder) or []) != 1:
             continue
         for rel in entry.get("files") or []:
             p = top + rel.replace("/", _psep(top))
-            if durs.data.get(p):
+            if durs.data.get(p) and not (skip_av1 and durs.codecs.get(p) is None):
                 continue
             if not retry and t1 - unreadable.get(p, 0) < EXTRAS_UNREADABLE_RETRY:
                 continue
@@ -1261,6 +1297,8 @@ def _extras_refresh(abort, progress, retry, dates=False):
             unreadable.pop(p, None)
         else:
             unreadable[p] = time.time()
+        if skip_av1:
+            durs.codec(p)
         probed += 1
         if probed % 20 == 0:
             durs.save()
@@ -1346,11 +1384,18 @@ def extras_programme(loose=False):
         return hit[1]
     from . import extras
     out = []
+    skip_av1 = av1_blocked()
+    codecs = {}
+    if skip_av1:                         # what the service's extras pass has read so far, and this process
+        codecs = load_json(CODECS_FILE, {})
+        codecs.update(durations().codecs)
     for f in extras_films():
         if f["shared"]:
             continue
         segs = []
         for rel, path, dur in f["files"]:
+            if skip_av1 and codecs.get(path) == "av1":
+                continue
             info = extras.classify(rel, f["title"], f["year"], dur, loose)
             if info["air"] and dur > 0:
                 # the clip's own NFO title first (read-only, cached), else extras' cleaned name

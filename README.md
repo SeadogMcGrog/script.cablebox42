@@ -1454,8 +1454,12 @@ hardware. Kodi then falls back to the CPU, which can stutter, freeze or crash.
 Videos downloaded from YouTube are very often AV1.
 
 - With *AV1 videos: Automatic*, CableBox asks the Amlogic video driver (on
-  CoreELEC) whether it can decode AV1, and **skips AV1 files** if it can't.
-  Other devices are assumed to cope; choose **Always skip** if yours doesn't.
+  CoreELEC) whether it can decode AV1, and **skips AV1 files** if it can't
+  (the ODROID N2's driver says so in its list; Kodi's log says what was
+  decided, once: *AV1 videos: skipped ...*). That covers channels, commercials,
+  bumps, Extras promos and the Behind the scenes channel, and the TV never
+  plays an AV1 file planned before. Other devices are assumed to cope; choose
+  **Always skip** if yours doesn't.
 - The codec comes from Kodi's library information or, for folders and clips,
   from the file's headers.
 - **Check my videos** lists every AV1 file being skipped, per channel and per

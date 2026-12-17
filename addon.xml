@@ -12,6 +12,8 @@
         <description lang="en_GB">CableBox 42 turns your Kodi library into a live cable TV lineup. Shows air on a real-time schedule with commercial breaks and bumps from your own clip folders, a scrolling program guide channel, a retro weather channel, static between channels and a channel banner. Lineups build themselves from your library (genres, decades, studios, tags, smart playlists or folders) and can be fine-tuned show by show - there is no schedule to compile. Playback uses Kodi's own player, so hardware decoding works exactly as it does for the rest of your library.[CR][CR]Inspired by the FieldStation42 project; not affiliated with it.</description>
         <disclaimer lang="en_GB">Plays only media from your own Kodi library and folders. The optional weather channel uses Kodi's weather service or, if you enter a location, fetches forecasts (and nearby cities' temperatures) from open-meteo.com. Map data: Natural Earth (public domain).</disclaimer>
         <news>1.2.3
+- Fixed: AV1 clips crashing Kodi on Amlogic boxes
+- Fixed: schedule updates wait for Kodi's library scan (a USB drive could jam)
 - Fixed: guide channel numbers are plain text again
 - Fixed: Guide and Weather music no longer stops after one pass
 - Fixed: a file holding two episodes no longer airs again and again
@@ -21,7 +23,6 @@
 - New: Shows that never air, one list for every channel
 - New: Channel manager in the TV menu, and RunScript(...,menu)
 - New: channel banner Off
-- Fixed: schedule updates wait for Kodi's library scan (a USB drive could jam)
 1.2.2
 - New: six channel number styles (Settings > On screen); steady, never CRT-filtered, also in the guide
 - New: retro volume bar when Kodi's volume or mute changes (can be turned off)
