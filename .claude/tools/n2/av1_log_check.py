@@ -48,6 +48,8 @@ for path in logs:
         print("   " + re.sub(r"^\S+ (\S+) .*?<general>: ", r"\1 ", l)[:200])
     first = lines[0] if lines else ""
     whole_session = "Starting Kodi" in txt[:2000] or "Starting Kodi" in first
-    if opened or dec or tb or (whole_session and len(said) != 1):
+    # the decision line is only expected in logs written by a build that has it: the last log given
+    # (kodi.log); an earlier one (kodi.old.log) may be from before the install
+    if opened or dec or tb or (whole_session and len(said) != 1 and path == logs[-1]):
         ok = False
 print("PASS" if ok else "FAIL")
