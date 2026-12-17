@@ -1,4 +1,4 @@
-Next release (the version heading and date go here at release time)
+v1.2.3 (2026-12-16)
 - Guide: the channel numbers in the guide's table are plain text again, as before 1.2.2.
   The number styles are for the number on the TV screen only (steady, above the CRT effect)
 - Guide and Weather channel music no longer stops after one pass of the folder: when the
