@@ -1810,7 +1810,9 @@ def _editor_rows(ch, chans):
         _("This channel's own commercials, instead of the shared folder in Settings."))
     add("breaks", "bpath", _("Channel bumps folder: %s") % (ch.get("bumps_path") or _("global")),
         _("This channel's own bumps, instead of the shared folder in Settings."))
-    add("breaks", "intro", _("Intros before movies: %s") % (_folder_label(ch.get("intro_path")) or _("none")),
+    sintro = "" if ch.get("intro_path") else stations.kind_folder(folder, "intros")
+    add("breaks", "intro", _("Intros before movies: station folder (%d clips)") % stations.count_clips(sintro) if sintro else
+        _("Intros before movies: %s") % (_folder_label(ch.get("intro_path")) or _("none")),
         _("A short clip from this folder plays right before every movie on this channel, a different one each time."))
 
     # -- schedule: when things air
@@ -2005,7 +2007,10 @@ def _edit_row(key, ch, chans, cid):
             if p:
                 ch[field] = p
     elif key == "intro":
-        p = pick_intro_folder(_("Intros before movies"), ch.get("intro_path"), _("None"))
+        from . import stations
+        p = pick_intro_folder(_("Intros before movies"), ch.get("intro_path"),
+                              _("The station folder's intros") if stations.kind_folder(stations.channel_folder(ch), "intros")
+                              else _("None"))
         if p == "":
             ch.pop("intro_path", None)
         elif p:

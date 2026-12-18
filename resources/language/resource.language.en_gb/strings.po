@@ -8401,3 +8401,11 @@ msgstr ""
 msgctxt "#34661"
 msgid "Use the channel's intros"
 msgstr ""
+
+msgctxt "#34662"
+msgid "Intros before movies: station folder (%d clips)"
+msgstr ""
+
+msgctxt "#34663"
+msgid "The station folder's intros"
+msgstr ""

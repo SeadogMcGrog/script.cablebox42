@@ -23,9 +23,15 @@ folder of two films that only just fit a half hour, so an intro pushes one into 
   /root/library/films/Long_Way_Round.mp4 1760 s, Night_Train.mp4 1620 s
 A special with its own folder: calendar.json with a block {"channel": "film0006", ..., "intro_path":
 "/root/library/intros_special/"} for some hours today.
+The channel's folder: intro_path (the channel manager's) if set, else its station folder's intros/ (also
+"intro", "feature intros"; a branding block's own folder first), as stations.clip_folder finds it: the
+stations root from settings.xml (stations_folder), channel folders matched exactly (name, call letters,
+number, "Channel N", "CH N"), block and kind folders also by "ends with".  A station intros/ with no video
+file gives no intros.
 """
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -44,6 +50,60 @@ def dur(p):
         except Exception:
             _DUR[p] = 0.0
     return _DUR[p]
+
+
+VIDEO_EXT = (".mp4", ".mkv", ".avi", ".mov", ".m4v", ".mpg", ".mpeg", ".ts", ".wmv", ".webm", ".flv", ".divx")
+
+
+def _key(t):
+    return re.sub(r"[^a-z0-9]", "", (t or "").lower())
+
+
+def _sub(folder, names, loose):
+    if not folder or not os.path.isdir(folder):
+        return ""
+    dirs = sorted((_key(d), d) for d in os.listdir(folder) if os.path.isdir(os.path.join(folder, d)))
+    for n in names:
+        w = _key(n)
+        if not w:
+            continue
+        for k, d in dirs:
+            if k == w:
+                return os.path.join(folder, d) + "/"
+        if loose and len(w) >= 3:
+            for k, d in dirs:
+                if k.endswith(w):
+                    return os.path.join(folder, d) + "/"
+    return ""
+
+
+def _block_at(ch, ts):
+    lt = time.localtime(ts)
+    now = lt.tm_hour * 60 + lt.tm_min
+    for b in ch.get("brand_blocks") or []:
+        try:
+            s = int(b["start"][:2]) * 60 + int(b["start"][3:5])
+            e = int(b["end"][:2]) * 60 + int(b["end"][3:5])
+        except (KeyError, ValueError):
+            continue
+        if s != e and ((s < e and s <= now < e) or (s > e and (now >= s or now < e))):
+            return b
+    return None
+
+
+def station_intros(root, ch, ts):
+    """The station folder's intros/ for the channel at ts (the block's first), with videos in it, or ''."""
+    num = "" if ch.get("number") is None else str(ch["number"])
+    cf = _sub(root, [n for n in (ch.get("name"), ch.get("callsign"), num and "Channel " + num, num and "CH " + num, num) if n],
+              False)
+    if not cf:
+        return ""
+    b = _block_at(ch, ts)
+    for f in ((_sub(cf, [b.get("name"), b.get("call")], True) if b else ""), cf):
+        sub = _sub(f, ["intros", "intro", "feature intros"], True)
+        if sub:
+            return sub if any(x.lower().endswith(VIDEO_EXT) for x in os.listdir(sub)) else ""
+    return ""
 
 
 def ceil_slot(ts, slot):
@@ -69,8 +129,15 @@ def main():
     cal = {}
     if os.path.exists(os.path.join(data, "calendar.json")):
         cal = json.load(open(os.path.join(data, "calendar.json")))
+    root = ""
+    try:
+        m = re.search(r'<setting id="stations_folder"[^>]*>([^<]*)<', open(os.path.join(data, "settings.xml")).read())
+        root = m.group(1) if m else ""
+    except OSError:
+        pass
     now = time.time()
     fails, used, movies, ran_over, shorter = [], Counter(), 0, 0, 0
+    from_station = Counter()
     for ch in chans:
         f = os.path.join(data, "schedules", ch["id"] + ".json")
         if not os.path.exists(f) or ch["type"] in ("guide", "weather", "music"):
@@ -87,7 +154,7 @@ def main():
             inb = [e for e in ents if b["s"] <= e["s"] < b["e"]]
             shows = [e for e in inb if e.get("k") == "show"]
             intros = [e for e in inb if e.get("in")]
-            folder = own
+            folder = own or station_intros(root, ch, b["s"])
             if b.get("sp"):
                 for sp in cal.get("specials", []):
                     if sp.get("name") == b["sp"]:
@@ -111,6 +178,8 @@ def main():
             mlen = dur(first["p"])
             ilen = dur(i["p"])
             used[os.path.basename(i["p"])] += 1
+            if not own and folder.startswith(root or "\0"):
+                from_station[name] += 1
             problems = []
             if len(intros) != 1:
                 problems.append("%d intros" % len(intros))
@@ -150,6 +219,8 @@ def main():
     print("movies with an intro: %d (break after shorter by the intro: %d, ran over into another slot: %d)" % (
         movies, shorter, ran_over))
     print("intros used: %s" % ", ".join("%s x%d" % kv for kv in sorted(used.items())))
+    if from_station:
+        print("from station folders: %s" % ", ".join("%s x%d" % kv for kv in sorted(from_station.items())))
     for f in fails:
         print("FAIL " + f)
     print("PASS" if not fails and movies else "FAIL")

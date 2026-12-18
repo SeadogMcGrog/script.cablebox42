@@ -845,6 +845,10 @@ picked at random each time; the movie follows with no gap. Episodes and shorts
   its movies*. Its movies use those instead of the channel's.
 - Clips of 10 minutes or less are used, as for commercials; AV1 clips are left
   out on boxes that can't decode them.
+- **From the station folder:** with no folder set in the channel manager, the
+  channel's station folder `intros/` is used (a time block's own `intros/`
+  first), like its bumps and commercials. A folder set in the channel manager
+  wins, and a marathon's or holiday's own folder wins for its movies.
 - **Tip:** keep the intro folder on the same drive as your movies, so a
   sleeping drive doesn't delay the movie.
 
@@ -1156,8 +1160,9 @@ Stations/
   Chameleon/
     logo.png
     bumps/   ids/   commercials/        used all day
+    intros/                             intros before its movies
     CAM Jr./                            a time block's own folder
-      logo.png   bumps/   ids/   commercials/
+      logo.png   bumps/   ids/   commercials/   intros/
 ```
 
 **Channel manager → Lineup tools → Station folders** makes this for every channel in one go,

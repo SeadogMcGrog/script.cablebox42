@@ -504,11 +504,12 @@ Stations/
     ids/                station IDs, played between programmes
     commercials/        this channel's own commercials
     promos/             your own promos for its shows (optional)
+    intros/             intros before its movies (optional, section 14)
   Chameleon/
     logo.png
-    bumps/  ids/  commercials/
+    bumps/  ids/  commercials/  intros/
     CAM Jr./            a time block's own folder (section 8)
-      logo.png  bumps/  ids/  commercials/
+      logo.png  bumps/  ids/  commercials/  intros/
 ```
 
 **When do new files show up?** A new or changed **logo** appears within a couple
@@ -531,7 +532,8 @@ So `Disney Showcase 13` will **never** be mistaken for channel 3's folder.
 Time-block folders are more forgiving: `Morning - CAM Jr` counts as *CAM Jr.*
 
 Inside a channel folder, `bumps` may also be called `bumpers`, `ids` may be
-`station ids` or `idents`, and `commercials` may be `ads`.
+`station ids` or `idents`, `commercials` may be `ads`, and `intros` may be
+`intro` or `feature intros`.
 
 ### What wins when there's more than one source
 
@@ -540,6 +542,7 @@ Inside a channel folder, `bumps` may also be called `bumpers`, `ids` may be
 | **Logo** | Time block's own (its folder, its picked image, an image named after it in the logo folder, its built-in logo) | Image you picked in the channel editor | Station folder's `logo.png` | The logo folder, then the built-in station logo |
 | **Bumps / commercials** | Time block's folder | Channel's station folder | Channel's own folder (editor) | Shared folder in Settings |
 | **Station IDs** | Time block's folder | Channel's station folder | Channel's *Station ID clips* folder | — |
+| **Intros before movies** | A marathon's or holiday's own folder (its movies) | The folder set in the channel manager | Time block's folder `intros/` | Channel's station folder `intros/` |
 
 An **empty** folder is skipped, so you can make the folders now and fill them
 later.
@@ -879,6 +882,10 @@ presentation":
    movies*** → *Choose folder...*. CableBox says how many intros it found.
 3. From the next refresh, every movie on that channel starts with one of them,
    a different one each time, and the movie follows straight on.
+
+Or skip step 2: put the clips in an `intros` folder inside the channel's
+station folder ([section 7](#7-give-each-channel-its-own-logo-bumps-ids-and-commercials)). A folder set in the
+channel manager wins over it.
 
 The guide and the banner still show the movie at its slot time. The intro
 counts as part of the movie's slot, so the break after the movie is a little

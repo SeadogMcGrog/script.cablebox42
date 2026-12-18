@@ -1453,11 +1453,19 @@ class ChannelSchedule(object):
     def _intro(self, t, prog):
         """The intro clip ({path, dur}) that opens a movie's slot, or None: a movie (not an
         episode, not a short) on a channel with an intro folder, or in a marathon or holiday
-        lineup with its own (used instead of the channel's).  One at random from the folder
-        (its usable clips: library.filler_pool), the same one for the same slot on a re-plan."""
+        lineup with its own (used instead of the channel's).  The channel's folder is the one
+        the channel manager names, else its station folder's intros/ (the time block's first,
+        stations.clip_folder).  One at random from the folder (its usable clips:
+        library.filler_pool), the same one for the same slot on a re-plan."""
         if not prog.get("mv") or prog.get("label") or float(prog.get("dur") or 0) <= self.short_limit():
             return None
         folder = (self._intro_blk or {}).get("intro_path") or self.ch.get("intro_path")
+        if not folder:
+            try:
+                folder = stations.clip_folder(self.ch, t, "intros")
+            except Exception as exc:
+                log("station folders %s: %s" % (self.ch.get("name"), exc))
+                folder = ""
         if not folder:
             return None
         clips = library.filler_pool(folder)

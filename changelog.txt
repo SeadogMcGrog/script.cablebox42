@@ -43,8 +43,9 @@ v1.2.3 (2026-12-16)
   at random, and the movie follows with no gap. The intro is part of the movie's slot: the break after the movie
   is shorter by its length, and a movie that no longer fits runs over into the next slot. The guide, What's on
   now and the banner show the movie at the slot time. A marathon or holiday can have its own intro folder
-  (Holidays and specials > the channel's line > Intros before its movies). Episodes and shorts get none; a
-  channel without the folder is planned exactly as before
+  (Holidays and specials > the channel's line > Intros before its movies). With no folder set there, a
+  channel's station folder intros/ is used (a time block's own first), like bumps and commercials. Episodes
+  and shorts get none; a channel with neither folder is planned exactly as before
 - Fewer short black gaps between clips: when a clip ran a moment into the next one's time, Kodi was about to
   move on to the next by itself, but CableBox could take that moment for a failed start and open the next clip
   again (about a second of black). It now lets Kodi move on, and still plays it if Kodi doesn't

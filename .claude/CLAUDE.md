@@ -365,7 +365,9 @@ A task often starts as "implement `briefs\<name>.md`".
   from `G:/CableBox42/rig/av1`: commercials, Extras promos, Behind the scenes in every mode).
 - **A block's first entry can be a movie's intro** (`briefs\preshow-intros.md`, 1.2.3): `scheduler._intro` puts a
   `"clip"` entry with `"in": 1` (the movie's title in `t`) at a movie block's start, the movie right after it, the
-  break after the movie shorter by its length; the block (guide, banner, What's on now) is the movie's. Code that
+  break after the movie shorter by its length; the block (guide, banner, What's on now) is the movie's. Its folder: a special block's own `intro_path` (its movies)
+  > the channel's `intro_path` (channel manager) > the station folder's `intros/` (`stations.KIND_NAMES["intros"]`,
+  `clip_folder`: a branding block's folder first); the manager's row says "station folder (N clips)" then. Code that
   wants a block's programme uses `sched.first_entry(b)` / `tv.block_entry` / `_block_path`, never
   `entry_at(b["s"])`. A channel with no `intro_path` (and no special block with one) must plan exactly as before:
   `ab.sh` with `lineup-gaps.json` (0 differ) and `intro_check.py` (rig, `lineup-intros.json`). The banner's text is
