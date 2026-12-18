@@ -885,6 +885,9 @@ counts as part of the movie's slot, so the break after the movie is a little
 shorter; a movie that no longer fits runs over into the next slot. Episodes
 and shorts get no intro.
 
+**Tip:** keep the intro folder on the same drive as your movies, so a sleeping
+drive doesn't delay the movie.
+
 **For a marathon or holiday:** on the special's page, pick the channel's line
 → *Intros before its movies* → *Choose folder...* (a Christmas intro, say).
 Its movies use that folder; *Use the channel's intros* goes back.

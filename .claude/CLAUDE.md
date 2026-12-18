@@ -375,6 +375,8 @@ A task often starts as "implement `briefs\<name>.md`".
   in the TV window, DTS-HD MA after a stereo intro fine. **Open:** `queue_next` checks the next file
   (`file_missing`) in the tick thread; when the movies' USB drive sleeps (intros on another drive, the TV turned on
   mid-intro) that check blocks for the spin-up (9-19 s on the N2's Elements drive) and the movie starts that late.
+  Not fixed in 1.2.3 (README/HOWTO tip: intros on the movies' drive); parked in `briefs\parked\stalled-drive.md`
+  (second case) with the fix: wake the drive at the intro's start, check files off the tick thread.
 - **The watchdog leaves a queued move alone** (`tv.watchdog`, rig 17 Dec): when the item before runs into the next
   slot (it started late), `take_queued` waits for Kodi's own move (`awaiting`, deadline 2.5 s, `check_awaiting`).
   The player is not playing for a moment during that move; the watchdog used to read it as an early stop and

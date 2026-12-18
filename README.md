@@ -845,6 +845,8 @@ picked at random each time; the movie follows with no gap. Episodes and shorts
   its movies*. Its movies use those instead of the channel's.
 - Clips of 10 minutes or less are used, as for commercials; AV1 clips are left
   out on boxes that can't decode them.
+- **Tip:** keep the intro folder on the same drive as your movies, so a
+  sleeping drive doesn't delay the movie.
 
 ---
 
