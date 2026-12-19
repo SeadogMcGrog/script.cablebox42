@@ -493,8 +493,14 @@ class Planner(xbmcgui.WindowXMLDialog):
                 "days": days, "order": order, "sources": [src]}
         if not self.resolve_conflicts(rule):
             return
+        shows = src.get("value") if src.get("type") == "tvshow" else None
+        title = shows[0] if isinstance(shows, list) and len(shows) == 1 else (shows if isinstance(shows, str) else "")
+        pos = M.ask_start_position(title, pinned=True) if title else None     # already part-way through?
         self.ch.setdefault("slots", []).append(rule)
         self.save()
+        if pos:
+            from . import scheduler
+            scheduler.Lineup(K.schedule_cfg()).seed_slot(self.ch["id"], rule["id"], title, pos[1])
         M.D.notification(_("Pinned: %s") % rule["label"], _("%s at %s") % (days_text(days), clock(m)),
                          time=3000)
 
@@ -504,7 +510,8 @@ class Planner(xbmcgui.WindowXMLDialog):
         opts = [_("Change the show"), _("Change start time"), _("Change length (%s)") % length_text(int(r.get("minutes", 30))),
                 _("Change days (%s)") % days_text(r.get("days")),
                 _("Order: %s") % (_("in order") if order == "inorder" else _("random")),
-                _("Start the series over from the first episode"), _("Rename"), _("Remove")]
+                _("Start the series over from the first episode"),
+                _("Start the series from a chosen episode..."), _("Rename"), _("Remove")]
         j = M.D.select(r.get("label", ""), opts)
         new = json.loads(json.dumps(r))
         if j == 0:
@@ -535,11 +542,14 @@ class Planner(xbmcgui.WindowXMLDialog):
             M.D.notification(K.ADDON_NAME, _("%s starts from episode 1 next time") % r.get("label", ""), time=3000)
             return
         elif j == 6:
+            self.start_from_episode(r)
+            return
+        elif j == 7:
             v = M.D.input(_("Name"), r.get("label", ""))
             if not v:
                 return
             new["label"] = v
-        elif j == 7:
+        elif j == 8:
             days = norm_days(r.get("days"))
             start_day = self.start_day(r)
             if len(days) > 1:
@@ -566,6 +576,25 @@ class Planner(xbmcgui.WindowXMLDialog):
         r.clear()
         r.update(new)
         self.save()
+
+    def start_from_episode(self, rule):
+        """A pinned single-show slot goes on from an episode the viewer picks (its own run only)."""
+        from . import scheduler
+        src = (rule.get("sources") or [{}])[0]
+        shows = src.get("value") if src.get("type") == "tvshow" else None
+        title = shows[0] if isinstance(shows, list) and len(shows) == 1 else (shows if isinstance(shows, str) else "")
+        eps = scheduler.show_episodes(title) if title else []
+        if not eps:
+            M.D.ok(K.ADDON_NAME, _("This works for a slot with one TV show in it."))
+            return
+        path = M.pick_episode(title, eps, preselect=0)
+        if not path:
+            return
+        self.restart_series(rule)
+        scheduler.Lineup(K.schedule_cfg()).seed_slot(self.ch["id"], rule.get("id", ""), title,
+                                                     None if path == eps[0]["path"] else path)
+        M.D.notification(K.ADDON_NAME, _("%s starts from %s") % (rule.get("label", ""), M.file_text(eps, path=path)),
+                         time=3000)
 
     def start_day(self, rule):
         """Day the airing under the cursor started (it may have begun the night before)."""

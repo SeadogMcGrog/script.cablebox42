@@ -78,20 +78,48 @@ def lang(string_id):
     return ADDON.getLocalizedString(string_id)
 
 
-def rpc(method, params=None):
+def _rpc_reply(method, params=None):
+    """(result, error) of one JSON-RPC call; nothing is logged here."""
     req = {"jsonrpc": "2.0", "id": 1, "method": method}
     if params is not None:
         req["params"] = params
-    raw = xbmc.executeJSONRPC(json.dumps(req))
     try:
-        resp = json.loads(raw)
+        resp = json.loads(xbmc.executeJSONRPC(json.dumps(req)))
     except ValueError:
-        log_err("Bad JSON-RPC reply for %s" % method)
-        return {}
+        return {}, "bad reply"
     if "error" in resp:
-        log_err("JSON-RPC %s failed: %s" % (method, resp["error"]))
-        return {}
-    return resp.get("result", {}) or {}
+        return {}, resp["error"]
+    return resp.get("result", {}) or {}, None
+
+
+def rpc(method, params=None):
+    result, err = _rpc_reply(method, params)
+    if err:
+        log_err("JSON-RPC %s failed: %s" % (method, err))
+    return result
+
+
+_NO_KODI_SETTING = set()      # Kodi settings this box doesn't have (logged once each)
+
+
+def kodi_setting(sid, default=None):
+    """A Kodi setting's value, read only (CableBox never changes Kodi's settings).
+    A setting this box doesn't have (Kodi answers 'Invalid params': it is missing or
+    hidden here, like the passthrough settings on an audio device that can't pass
+    through) gives the default, logged once at debug level; other failures name the setting."""
+    try:
+        result, err = _rpc_reply("Settings.GetSettingValue", {"setting": sid})
+    except Exception as exc:                 # outside Kodi, say
+        result, err = {}, exc
+    if not err:
+        return result.get("value", default)
+    if isinstance(err, dict) and err.get("code") == -32602:
+        if sid not in _NO_KODI_SETTING:
+            _NO_KODI_SETTING.add(sid)
+            log("Kodi setting %s is not on this box (missing or hidden here): using %r" % (sid, default))
+        return default
+    log_err("JSON-RPC Settings.GetSettingValue failed for %s: %s" % (sid, err))
+    return default
 
 
 def load_json(path, default):

@@ -133,19 +133,10 @@
                         <texture colordiffuse="FF46226E">white.png</texture>
                         <visible>String.IsEqual(ListItem.Property(rt),ad)</visible>
                     </control>
-                    <control type="image">
-                        <left>20</left><top>20</top><width>37</width><height>47</height>
-                        <texture>$INFO[ListItem.Property(n1)]</texture>
-                        <visible>String.IsEqual(ListItem.Property(rt),ch)</visible>
-                    </control>
-                    <control type="image">
-                        <left>57</left><top>20</top><width>37</width><height>47</height>
-                        <texture>$INFO[ListItem.Property(n2)]</texture>
-                        <visible>String.IsEqual(ListItem.Property(rt),ch)</visible>
-                    </control>
-                    <control type="image">
-                        <left>94</left><top>20</top><width>37</width><height>47</height>
-                        <texture>$INFO[ListItem.Property(n3)]</texture>
+                    <control type="label">
+                        <left>20</left><top>4</top><width>110</width><height>80</height>
+                        <font>font37</font><textcolor>FFFFD24A</textcolor><align>center</align>
+                        <label>$INFO[ListItem.Label]</label>
                         <visible>String.IsEqual(ListItem.Property(rt),ch)</visible>
                     </control>
                     <control type="label">
@@ -324,19 +315,10 @@
                         <texture colordiffuse="FF46226E">white.png</texture>
                         <visible>String.IsEqual(ListItem.Property(rt),ad)</visible>
                     </control>
-                    <control type="image">
-                        <left>20</left><top>20</top><width>37</width><height>47</height>
-                        <texture>$INFO[ListItem.Property(n1)]</texture>
-                        <visible>String.IsEqual(ListItem.Property(rt),ch)</visible>
-                    </control>
-                    <control type="image">
-                        <left>57</left><top>20</top><width>37</width><height>47</height>
-                        <texture>$INFO[ListItem.Property(n2)]</texture>
-                        <visible>String.IsEqual(ListItem.Property(rt),ch)</visible>
-                    </control>
-                    <control type="image">
-                        <left>94</left><top>20</top><width>37</width><height>47</height>
-                        <texture>$INFO[ListItem.Property(n3)]</texture>
+                    <control type="label">
+                        <left>20</left><top>4</top><width>110</width><height>80</height>
+                        <font>font37</font><textcolor>FFFFD24A</textcolor><align>center</align>
+                        <label>$INFO[ListItem.Label]</label>
                         <visible>String.IsEqual(ListItem.Property(rt),ch)</visible>
                     </control>
                     <control type="label">

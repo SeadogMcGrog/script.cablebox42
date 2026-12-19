@@ -1989,7 +1989,7 @@ msgid "Choose an image..."
 msgstr ""
 
 msgctxt "#32566"
-msgid "Use the logo folder (matched by name, call letters or number)"
+msgid "Find it automatically (station folder, then logo folder)"
 msgstr ""
 
 msgctxt "#32567"
@@ -7557,15 +7557,15 @@ msgid "What airs where"
 msgstr ""
 
 msgctxt "#34438"
-msgid "Folders"
+msgid "Your own logos and clips (use either or both)"
 msgstr ""
 
 msgctxt "#34439"
-msgid "Stations folder (one folder per channel)"
+msgid "Stations folder (holds a folder for each channel)"
 msgstr ""
 
 msgctxt "#34440"
-msgid "Logo folder (images named like the channel)"
+msgid "Logo folder (one folder of logos for all channels)"
 msgstr ""
 
 msgctxt "#34441"
@@ -8277,4 +8277,151 @@ msgctxt "#34629"
 msgid "Show a volume bar when the volume changes"
 msgstr ""
 
+msgctxt "#34630"
+msgid "Start %s from which episode?"
+msgstr ""
 
+msgctxt "#34631"
+msgid "Continue from %s"
+msgstr ""
+
+msgctxt "#34632"
+msgid "Start from episode 1"
+msgstr ""
+
+msgctxt "#34633"
+msgid "Pick an episode..."
+msgstr ""
+
+msgctxt "#34634"
+msgid "%s has already aired. Where should it start?"
+msgstr ""
+
+msgctxt "#34635"
+msgid "%s starts from %s"
+msgstr ""
+
+msgctxt "#34636"
+msgid "Start the series from a chosen episode..."
+msgstr ""
+
+msgctxt "#34637"
+msgid "This works for a slot with one TV show in it."
+msgstr ""
+
+msgctxt "#34638"
+msgid "Open the CableBox menu"
+msgstr ""
+
+msgctxt "#34639"
+msgid "Shows that never air..."
+msgstr ""
+
+msgctxt "#34640"
+msgid "[B]Shows that never air[/B]  [COLOR grey]kept off every channel's automatic programming[/COLOR]"
+msgstr ""
+
+msgctxt "#34641"
+msgid "Reading your library..."
+msgstr ""
+
+
+msgctxt "#34643"
+msgid "%d shows never air"
+msgstr ""
+
+msgctxt "#34644"
+msgid "Never air '%s' anywhere"
+msgstr ""
+
+msgctxt "#34645"
+msgid "Never air it"
+msgstr ""
+
+msgctxt "#34646"
+msgid "'%s' will not air again (Channel manager > Shows that never air)"
+msgstr ""
+
+msgctxt "#34647"
+msgid "Never air '%s' on any channel?[CR][CR]Pinned slots and marathons you set still air it."
+msgstr ""
+
+msgctxt "#34648"
+msgid "Keep %s off every channel's automatic programming?[CR][CR]This goes on the list of shows that never air (Channel manager > Shows that never air), channels you add later too. Pinned slots in the weekly planner and marathons you set still air it."
+msgstr ""
+
+msgctxt "#34649"
+msgid "Shows that never air"
+msgstr ""
+
+msgctxt "#34650"
+msgid "[I]Pinned slots still air these shows[/I]"
+msgstr ""
+
+msgctxt "#34651"
+msgid "So do the marathons and holidays you set yourself"
+msgstr ""
+
+msgctxt "#34652"
+msgid "Waiting for Kodi's library scan to finish..."
+msgstr ""
+
+msgctxt "#34653"
+msgid "Intros before movies: %s"
+msgstr ""
+
+msgctxt "#34654"
+msgid "A short clip from this folder plays right before every movie on this channel, a different one each time."
+msgstr ""
+
+msgctxt "#34655"
+msgid "Intros before movies"
+msgstr ""
+
+msgctxt "#34656"
+msgid "%d intros in %s"
+msgstr ""
+
+msgctxt "#34658"
+msgid "Intros before its movies (%s)"
+msgstr ""
+
+msgctxt "#34659"
+msgid "the channel's"
+msgstr ""
+
+msgctxt "#34660"
+msgid "Intros before its movies"
+msgstr ""
+
+msgctxt "#34661"
+msgid "Use the channel's intros"
+msgstr ""
+
+msgctxt "#34662"
+msgid "Intros before movies: station folder (%d clips)"
+msgstr ""
+
+msgctxt "#34663"
+msgid "The station folder's intros"
+msgstr ""
+
+msgctxt "#34664"
+msgid "No videos in %s yet. Movies start with an intro once the folder has some."
+msgstr ""
+
+msgctxt "#34665"
+msgid "No clip in %s can play as an intro: %s."
+msgstr ""
+
+msgctxt "#34666"
+msgid "%d in AV1, which this box can't play (re-encode to H.264)"
+msgstr ""
+
+msgctxt "#34667"
+msgid "%d longer than 10 minutes"
+msgstr ""
+
+msgctxt "#34668"
+msgid "%d with an unreadable length"
+msgstr ""

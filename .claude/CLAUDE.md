@@ -346,6 +346,46 @@ A task often starts as "implement `briefs\<name>.md`".
 - **Waits in loops use `K.closing(secs)`** (`xbmc.Monitor().waitForAbort` per thread, a plain sleep
   outside Kodi), never `xbmc.sleep` / `time.sleep`, and stop when it returns True: the kodi-review bot
   flags `py.sleep-loop`, and a long loop must not hold up Kodi's exit.
+- **CableBox never reads the drive alongside Kodi's library scan** (N2, 20 Nov and 16 Dec twice): Kodi's
+  scan (start-up *Update library on startup*, or any other) plus a CableBox refresh jammed the N2's USB drive:
+  the NTFS driver (ntfs-3g, one thread) deadlocked on itself (`fuse_dev_write -> kern_path -> fuse_permission ->
+  request_wait_answer`, after a FUSE canonical-path request from an `open()`), every reader waited for good, only
+  a reboot cleared it (`G:\CableBox42\briefs\refresh-during-library-scan.md`). `manager.refresh_now` waits for
+  `library.kodi_scanning()` first (the box says *Waiting for Kodi's library scan to finish...*, at most
+  `SCAN_WAIT_MAX`); the service's `ScanHold` holds its refreshes, top-ups, clip measuring and specials re-plans
+  while Kodi scans and for `STARTUP_SCAN_GRACE` after Kodi starts when Kodi's start-up scan is due; the chapter
+  reader pauses. The TV goes on with what's planned. Never start or stop Kodi's scans from CableBox.
+- **AV1: read the Amlogic driver's codec list by entry** (`probe.av1_hardware`). The N2's
+  `/sys/class/amstream/vcodec_profile` lists `av1_unsupport:;` and an empty `mav1:;`; the old test
+  `"av1" in text` read that as support (1.0.0-1.2.3 beta), so AV1 commercials were planned and Kodi's software
+  decoder (dav1d) froze the N2 and segfaulted in `CRendererAML::Reset()` (28 Oct, 16 Dec). The decision is logged
+  once a Kodi session (`AV1 videos: ...`, Home property `cablebox42.av1`); `tv.av1_skip` refuses an AV1 file at
+  play time on such a box (planned earlier, the programme on air at an update). Checks:
+  `.claude/tools/av1_check.py` (the N2's real list in `fixtures/`), `av1_gate_check.py` (offline, real AV1 files
+  from `G:/CableBox42/rig/av1`: commercials, Extras promos, Behind the scenes in every mode).
+- **A block's first entry can be a movie's intro** (`briefs\preshow-intros.md`, 1.2.3): `scheduler._intro` puts a
+  `"clip"` entry with `"in": 1` (the movie's title in `t`) at a movie block's start, the movie right after it, the
+  break after the movie shorter by its length; the block (guide, banner, What's on now) is the movie's. Its folder: a special block's own `intro_path` (its movies)
+  > the channel's `intro_path` (channel manager) > the station folder's `intros/` (`stations.KIND_NAMES["intros"]`,
+  `clip_folder`: a branding block's folder first); the manager's row says "station folder (N clips)" then. Code that
+  wants a block's programme uses `sched.first_entry(b)` / `tv.block_entry` / `_block_path`, never
+  `entry_at(b["s"])`. A channel with no `intro_path` (and no special block with one) must plan exactly as before:
+  `ab.sh` with `lineup-gaps.json` (0 differ) and `intro_check.py` (rig, `lineup-intros.json`). The banner's text is
+  refreshed at an intro's start too (`kind == "show" or e.get("in")`). N2, 17 Dec (`n2\intros-session-2026-12-17.md`):
+  a queued intro -> movie still logs `CVideoPlayer::OnExit` and ~0.5 s to the movie's OpenFile - Kodi reopens its
+  player when the format changes (a plain Kodi playlist of the same two files: 0.50-0.64 s), no refresh-rate switch
+  in the TV window, DTS-HD MA after a stereo intro fine. **Open:** `queue_next` checks the next file
+  (`file_missing`) in the tick thread; when the movies' USB drive sleeps (intros on another drive, the TV turned on
+  mid-intro) that check blocks for the spin-up (9-19 s on the N2's Elements drive) and the movie starts that late.
+  Not fixed in 1.2.3 (README/HOWTO tip: intros on the movies' drive); parked in `briefs\parked\stalled-drive.md`
+  (second case) with the fix: wake the drive at the intro's start, check files off the tick thread.
+- **The watchdog leaves a queued move alone** (`tv.watchdog`, rig 17 Dec): when the item before runs into the next
+  slot (it started late), `take_queued` waits for Kodi's own move (`awaiting`, deadline 2.5 s, `check_awaiting`).
+  The player is not playing for a moment during that move; the watchdog used to read it as an early stop and
+  reopen the file, cutting across Kodi's move ("PlayFile: Ignored 1 playback thread messages" at debug level,
+  ~1.5 s of black before a movie after its intro). The N2's four "opening it again" lines in the hour on ch 5 of
+  16 Dec are other cases, not this: an AV1 file refused at play time, a DTS-HD episode opened (not queued) just as
+  the item before ended, a stop read as -29.3 s, a video right after a promo with a theme.
 - `kodi-addon-checker` rejects `<news>` over 1500 characters. Keep the newest release
   notes there and the full history in `changelog.txt`.
 
@@ -502,9 +542,10 @@ A task often starts as "implement `briefs\<name>.md`".
   and ads* default of None (silent): ask the maintainer before choosing it. Themes play at their own level (see *Never change Kodi's volume*); if
   they are much louder than episodes on the N2, that is a content issue, not a volume
   setting to touch.
-- Kodi pull request in `xbmc/repo-scripts` still holds **1.1.0**; replace with 1.1.1
-  (force-push the fork branch — ask the maintainer first).
-- GitHub release v1.1.1 not yet published (maintainer).
+- Kodi pull request `xbmc/repo-scripts#2995` (fork branch `script.cablebox42-1.2.0`, clone in
+  `G:\CableBox42\kodi-pr\repo`) was updated to **1.2.2** on 10 Dec 2026 (force-push, with the maintainer's
+  yes); upstream omega still has 1.1.1. A later update replaces it the same way: ask first.
+- GitHub release v1.2.2: the maintainer creates it (zip: `test-builds\script.cablebox42-1.2.2.zip`).
 - Atmos (TrueHD/E-AC-3) passthrough not yet tested with channel flipping.
 - Ideas parked: Channel manager row hints; one-time README.txt in the stations root;
   matching improvements (auto-placed leftovers scored as weak, studio "contains" below

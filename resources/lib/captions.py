@@ -133,10 +133,7 @@ def _lang_name(code):
 
 # ------------------------------------------------------------------ Kodi settings (read only)
 def _get_setting(sid):
-    try:
-        return K.rpc("Settings.GetSettingValue", {"setting": sid}).get("value")
-    except Exception:
-        return None
+    return K.kodi_setting(sid)
 
 
 class Captions(object):
