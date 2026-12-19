@@ -2556,7 +2556,7 @@ def _folder_label(path):
 
 def pick_intro_folder(heading, current, none_label):
     """A folder of intro clips (scheduler._intro): its path, "" for none_label, None
-    for Back.  Says how many clips will play from it, or why none will."""
+    for Back.  Says how many clips will play from it, or why none will (_no_intro_text)."""
     j = D.select(heading, [none_label, _("Choose folder...")])
     if j == 0:
         return ""
@@ -2569,8 +2569,19 @@ def pick_intro_folder(heading, current, none_label):
     if ok:
         D.notification(TITLE, _("%d intros in %s") % (len(ok), _folder_label(p)), time=2500)
     else:
-        D.ok(heading, _("No clip in %s can play as an intro yet (clips of 10 minutes or less). Movies start with one once the folder has some.") % _folder_label(p))
+        D.ok(heading, _no_intro_text(_folder_label(p), len(av1), len(long_), len(bad)))
     return p
+
+
+def _no_intro_text(folder, av1, long_, bad):
+    """Why none of a folder's clips can play as an intro (library.filler_report's lists)."""
+    why = [text % n for n, text in (
+        (av1, _("%d in AV1, which this box can't play (re-encode to H.264)")),
+        (long_, _("%d longer than 10 minutes")),
+        (bad, _("%d with an unreadable length"))) if n]
+    if not why:
+        return _("No videos in %s yet. Movies start with an intro once the folder has some.") % folder
+    return _("No clip in %s can play as an intro: %s.") % (folder, "; ".join(why))
 
 
 def _signoff_label(ch):

@@ -8,7 +8,9 @@ MEDIA_DIR (default G:/CableBox42/rig/av1) holds two real AV1 commercials from th
 (fixtures/vcodec_profile-n2.txt), Automatic with no driver list, Always skip and
 Always play: library.av1_blocked() and its log line (once), library.filler_pool
 (commercials, bumps), promos.extras_promos (a show's Extras promos) and
-library.extras_programme (the Behind the scenes channel)."""
+library.extras_programme (the Behind the scenes channel).  Then a clip replaced under the
+same name (Durations.check): an "av1" from a 1.2.3 cache, a changed length, an untouched file
+that must not be read again, and another process saving its old cache over the new one."""
 import json
 import os
 import shutil
@@ -97,9 +99,20 @@ class _Window(object):
         PROPS.pop(k, None)
 
 
+class _Stat(object):
+    def __init__(self, path):
+        self.s = os.stat(path)
+
+    def st_mtime(self):
+        return int(self.s.st_mtime)
+
+    def st_size(self):
+        return self.s.st_size
+
+
 stub("xbmc", LOGINFO=1, LOGDEBUG=0, LOGERROR=4, LOGWARNING=2, log=lambda msg, *a, **k: LOG.append(msg),
      translatePath=lambda p: TMP, getCondVisibility=lambda c: False)
-stub("xbmcvfs", translatePath=lambda p: TMP, exists=lambda p: os.path.exists(p), File=_File, listdir=_listdir)
+stub("xbmcvfs", translatePath=lambda p: TMP, exists=lambda p: os.path.exists(p), File=_File, listdir=_listdir, Stat=_Stat)
 stub("xbmcaddon", Addon=_Addon)
 stub("xbmcgui", Window=_Window)
 sys.path.insert(0, os.path.join(REPO, "resources"))
@@ -181,6 +194,63 @@ check("logged once a Kodi session, also from another process",
 run("Automatic, no driver list (PC, rig)", 0, os.path.join(TMP, "no-such-file"), False)
 run("Always skip", 1, os.path.join(TMP, "no-such-file"), True)
 run("Always play", 2, n2, False)
+
+# ------------------------------------------------ a clip replaced under the same name
+intros = os.path.join(TMP, "intros")
+os.makedirs(intros)
+clip, idir = os.path.join(intros, "Intro.mp4"), intros.replace("\\", "/") + "/"
+key = idir + "Intro.mp4"
+probes = []
+for fn in ("duration", "video_codec"):
+    def counted(path, _f=getattr(library.probe, fn), _n=fn):
+        probes.append((_n, os.path.basename(path)))
+        return _f(path)
+    setattr(library.probe, fn, counted)
+
+
+def put(name, when):
+    shutil.copy(os.path.join(MEDIA, name), clip)
+    os.utime(clip, (when, when))
+
+
+def process():
+    """A CableBox process that starts now: its caches come from the files."""
+    library._POOL_CACHE.clear()
+    library.DURATIONS = None
+    del probes[:]
+
+
+def report():
+    return tuple(len(x) for x in library.filler_report(idir))        # ok, unreadable, too long, AV1
+
+
+SETTINGS["av1_mode"] = "1"
+library._AV1_CHECKED[0] = 0.0
+d_av1 = library.probe.duration(os.path.join(MEDIA, "lucky-av1.mp4"))
+d_264 = library.probe.duration(os.path.join(MEDIA, "ad-h264.mp4"))
+put("ad-h264.mp4", 1700000000)
+json.dump({key: "av1"}, open(library.CODECS_FILE, "w"))              # as 1.2.3 saved it for the AV1 file before
+json.dump({key: 21.46}, open(library.DURATIONS_FILE, "w"))
+process()
+check("1.2.3 cache says av1, the file is H.264 now: usable", report() == (1, 0, 0, 0), str(report()))
+process()
+check("untouched: not read again", report() == (1, 0, 0, 0) and not probes, str(probes))
+old = library.Durations()                                            # another process, with this cache in memory
+put("lucky-av1.mp4", 1700000100)
+process()
+check("replaced by an AV1 file: skipped", report() == (0, 0, 0, 1), str(report()))
+check("its length is read again", abs(library.durations().get(key) - d_av1) < 0.1 and abs(d_av1 - d_264) > 0.1,
+      "%.2f, was %.2f" % (library.durations().get(key), d_264))
+old.dirty = old.codecs_dirty = True
+old.save()                                                           # the old values land in the files again
+process()
+check("another process saved its old cache: noticed", report() == (0, 0, 0, 1), str(report()))
+put("ad-h264.mp4", 1700000100)                                       # same date, another size
+process()
+check("same date, other size: noticed", [os.path.basename(c["path"]) for c in library.filler_pool(idir)] == ["Intro.mp4"])
+os.utime(clip, (1700000200, 1700000200))
+process()
+check("same size, other date: read again", report() == (1, 0, 0, 0) and len(probes) == 2, str(probes))
 for m in LOG:
     if "AV1 videos:" in m:
         print("      log: %s" % m)

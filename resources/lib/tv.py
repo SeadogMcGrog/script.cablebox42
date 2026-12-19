@@ -1872,6 +1872,7 @@ class TVWindow(xbmcgui.WindowXML):
         if not path or not library.av1_blocked(cached=True):
             return False
         try:
+            library.durations().check(path, every=60)      # replaced under the same name?
             if library.durations().codec(path) != "av1":
                 return False
         except Exception:

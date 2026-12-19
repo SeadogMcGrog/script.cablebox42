@@ -8382,10 +8382,6 @@ msgctxt "#34656"
 msgid "%d intros in %s"
 msgstr ""
 
-msgctxt "#34657"
-msgid "No clip in %s can play as an intro yet (clips of 10 minutes or less). Movies start with one once the folder has some."
-msgstr ""
-
 msgctxt "#34658"
 msgid "Intros before its movies (%s)"
 msgstr ""
@@ -8408,4 +8404,24 @@ msgstr ""
 
 msgctxt "#34663"
 msgid "The station folder's intros"
+msgstr ""
+
+msgctxt "#34664"
+msgid "No videos in %s yet. Movies start with an intro once the folder has some."
+msgstr ""
+
+msgctxt "#34665"
+msgid "No clip in %s can play as an intro: %s."
+msgstr ""
+
+msgctxt "#34666"
+msgid "%d in AV1, which this box can't play (re-encode to H.264)"
+msgstr ""
+
+msgctxt "#34667"
+msgid "%d longer than 10 minutes"
+msgstr ""
+
+msgctxt "#34668"
+msgid "%d with an unreadable length"
 msgstr ""

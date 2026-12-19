@@ -43,12 +43,14 @@ hardware video decoding works exactly as it does for the rest of your library.
 
 | | |
 |---|---|
-| ![Changing channel](resources/screenshots/screenshot-01.jpg) | ![Weekly planner](resources/screenshots/screenshot-02.jpg) |
-| *Changing channel: static, "CH 05" and the channel banner* | *The weekly planner: pin shows to fixed times* |
-| ![Off the air](resources/screenshots/screenshot-03.jpg) | ![Weather channel](resources/screenshots/screenshot-04.jpg) |
-| *Off the air: the stand-by test card* | *The weather channel with the Full CRT effect* |
+| ![Changing channel](resources/screenshots/screenshot-01.jpg) | ![The guide channel](resources/screenshots/screenshot-02.jpg) |
+| *Changing channel: static, the Phosphor green number and the channel banner* | *The Guide channel: what's on now and next, crawling by* |
+| ![Weather channel](resources/screenshots/screenshot-03.jpg) | ![Weekly planner](resources/screenshots/screenshot-04.jpg) |
+| *The weather channel: the regional map* | *The weekly planner: pin shows to fixed times* |
+| ![A movie channel's intro](resources/screenshots/screenshot-05.jpg) | ![Off the air](resources/screenshots/screenshot-06.jpg) |
+| *An intro before a movie: the banner already shows the movie* | *Off the air: the stand-by test card* |
 
-*The screenshots are put together from CableBox 42's own screen artwork and layouts.*
+*Screenshots of CableBox 42 1.2.3 in Kodi 21 at 1080p. The shows and movies in them are made up.*
 
 ---
 
@@ -1493,7 +1495,8 @@ Videos downloaded from YouTube are very often AV1.
 - The codec comes from Kodi's library information or, for folders and clips,
   from the file's headers.
 - **Check my videos** lists every AV1 file being skipped, per channel and per
-  clip folder. Re-encode them to H.264 or H.265 to use them.
+  clip folder. Re-encode them to H.264 or H.265 to use them. The new file can
+  keep the old name: CableBox sees that it changed and reads it again.
 
 ---
 

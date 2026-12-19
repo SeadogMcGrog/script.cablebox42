@@ -49,6 +49,12 @@ v1.2.3 (2026-12-16)
 - Fewer short black gaps between clips: when a clip ran a moment into the next one's time, Kodi was about to
   move on to the next by itself, but CableBox could take that moment for a failed start and open the next clip
   again (about a second of black). It now lets Kodi move on, and still plays it if Kodi doesn't
+- A clip replaced by another file with the same name (an AV1 intro re-encoded to H.264, say) is read again.
+  CableBox remembered the old file's codec and length for good, so the new one stayed skipped. It now notices
+  a changed date or size: commercials, bumps, station IDs, intros, folder channels, Extras and Extras promos,
+  any file it would skip as AV1, and, on a box that skips AV1, any file it's about to play
+- Choosing an intro folder with no usable clip now says why: how many are AV1 (which this box can't play), longer
+  than 10 minutes or unreadable, or that the folder has no videos
 
 v1.2.2 (2026-12-10)
 - Channel 0: a channel (the guide, say) can now be numbered 0 in the Channel

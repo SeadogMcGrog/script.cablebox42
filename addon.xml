@@ -18,6 +18,7 @@
 - Fixed: Guide and Weather music no longer stops after one pass
 - Fixed: a file holding two episodes no longer airs again and again
 - Fixed: the guide could stop with an error while listings were planned
+- Fixed: a clip replaced under the same name is read again
 - New: intros before movies, a folder per channel
 - New: start a show from any episode (Tools > Start series over)
 - New: a show placed by hand asks: continue, episode 1 or pick
@@ -47,6 +48,8 @@ Restart Kodi after updating.</news>
             <screenshot>resources/screenshots/screenshot-02.jpg</screenshot>
             <screenshot>resources/screenshots/screenshot-03.jpg</screenshot>
             <screenshot>resources/screenshots/screenshot-04.jpg</screenshot>
+            <screenshot>resources/screenshots/screenshot-05.jpg</screenshot>
+            <screenshot>resources/screenshots/screenshot-06.jpg</screenshot>
         </assets>
     </extension>
 </addon>

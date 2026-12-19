@@ -17,6 +17,7 @@ import json
 import re
 import threading
 import time
+import zlib
 
 import xbmc
 import xbmcvfs
@@ -203,7 +204,11 @@ def wait_for_scan(note=None, most=SCAN_WAIT_MAX):
 
 def item_codec(it):
     if it.get("codec") is None:
-        it["codec"] = durations().codec(it["path"])
+        c = durations().codec(it["path"])
+        if c == "av1":                   # about to be skipped: is it still the same file?
+            durations().check(it["path"])
+            c = durations().codec(it["path"])
+        it["codec"] = c
     return it["codec"]
 
 
@@ -212,8 +217,18 @@ def _stream_codec(entry):
     return (vids[0].get("codec") or "").lower() if vids else None
 
 
+def _file_stamp(path):
+    """A number that changes with the file's date or size; 0 when it can't be told (file or share away)."""
+    try:
+        st = xbmcvfs.Stat(path)
+        mt, size = int(st.st_mtime()), int(st.st_size())
+    except Exception:
+        return 0
+    return zlib.crc32(("%d:%d" % (mt, size)).encode("ascii")) or 1 if size > 0 else 0
+
+
 class Durations(object):
-    """Persistent cache of probed media durations (path -> seconds)."""
+    """Persistent cache of probed media durations (path -> seconds) and codecs."""
 
     def __init__(self):
         self.data = load_json(DURATIONS_FILE, {})
@@ -221,6 +236,40 @@ class Durations(object):
         self.lock = threading.Lock()
         self.codecs = load_json(CODECS_FILE, {})
         self.codecs_dirty = False
+        self.checked = {}                # path -> when check() last looked at the file
+
+    # What the file was when it was measured: "st|<path>" -> _file_stamp, in both files, so
+    # each stamp is always saved with the value it belongs to (several CableBox processes
+    # write these files).  Numbers, like "fps|" below.
+    STAMP = "st|"
+
+    def check(self, path, every=0):
+        """Forget what is known about a file that was replaced under the same name (its date
+        or size changed), so it's read again.  One Stat: for files CableBox lists itself and
+        a file about to be opened or skipped, never for a whole library.  every: not again
+        within that many seconds.  A value from before stamps (1.2.3) is kept, except "av1":
+        that one keeps a clip off the air, so it's read once more."""
+        now = time.time()
+        if every and now - self.checked.get(path, 0) < every:
+            return
+        self.checked[path] = now
+        stamp = _file_stamp(path)
+        if not stamp:
+            return
+        key = self.STAMP + path
+        old = self.codecs.get(key)
+        if old != stamp:
+            if old is not None or self.codecs.get(path) == "av1":
+                self.codecs.pop(path, None)
+            self.codecs[key] = stamp
+            self.codecs_dirty = True
+        old = self.data.get(key)
+        if old != stamp:
+            if old is not None:
+                self.data.pop(path, None)
+                self.data.pop(self.FPS + path, None)
+            self.data[key] = stamp
+            self.dirty = True
 
     def codec(self, path):
         c = self.codecs.get(path)
@@ -670,6 +719,13 @@ def _walk(path, exts, depth=0):
     return out
 
 
+def _walk_checked(path):
+    """The videos in a folder; one replaced since it was measured is read again."""
+    for p in _walk(path, VIDEO_EXT):
+        durations().check(p)
+        yield p
+
+
 def _basename(p):
     """The last part of a path, whichever slashes it uses (Windows paths use backslashes)."""
     return tnames.basename(p)
@@ -730,18 +786,19 @@ def _resolve_folder(src, pool):
             dirs, files = [], []
         for d in sorted(dirs, key=natural_key):
             show = tnames.folder_title(path + d, log)      # tvshow.nfo, else the cleaned folder name
-            eps = [_file_item(p, show) for p in _walk(path + d, VIDEO_EXT)]
+            eps = [_file_item(p, show) for p in _walk_checked(path + d)]
             eps = [e for e in eps if e["dur"] > 0]
             if eps:
                 pool["series"].append({"key": "dir:" + path + d, "title": show, "episodes": eps})
         for f in sorted(files, key=natural_key):
             if f.lower().endswith(VIDEO_EXT):
+                durations().check(path + f)
                 it = _file_item(path + f)
                 if it["dur"] > 0:
                     it["mv"] = 1             # a film on its own, not a folder show's episode
                     pool["singles"].append(it)
     else:
-        items = [it for it in (_file_item(p) for p in _walk(path, VIDEO_EXT)) if it["dur"] > 0]
+        items = [it for it in (_file_item(p) for p in _walk_checked(path)) if it["dur"] > 0]
         if mode == "sequential":
             if items:
                 pool["series"].append({"key": "seq:" + path, "title": tnames.folder_title(path, log),
@@ -991,7 +1048,7 @@ def filler_pool(path):
         return hit[1]
     out = []
     skip_av1 = av1_blocked()
-    for p in _walk(path, VIDEO_EXT):
+    for p in _walk_checked(path):
         d = durations().get(p)
         if 0 < d <= 600 and not (skip_av1 and durations().codec(p) == "av1") and not is_bad(p):
             out.append({"path": p, "dur": d, "title": _file_item(p)["title"]})
@@ -1004,7 +1061,7 @@ def filler_report(path):
     """(usable durations, unreadable paths, too-long paths, AV1 paths) for a clip folder."""
     ok, bad, long_, av1 = [], [], [], []
     skip_av1 = av1_blocked()
-    for p in _walk(path, VIDEO_EXT):
+    for p in _walk_checked(path):
         d = durations().get(p)
         if skip_av1 and durations().codec(p) == "av1":
             av1.append(p)
@@ -1250,6 +1307,7 @@ def _extras_refresh(abort, progress, retry, dates=False):
     unreadable = cache.get("unreadable") or {}
     movies = _extras_movies()
     listed = changed = 0
+    durs = durations()
     for n, (folder, ms) in enumerate(movies.items()):
         if abort():
             break
@@ -1266,6 +1324,8 @@ def _extras_refresh(abort, progress, retry, dates=False):
             base[disc] = _mtime(disc)
             top = _find_extras(disc)
         files, fdates = _list_extras(top) if top else ([], {})
+        for rel in files:
+            durs.check(top + rel.replace("/", _psep(top)))
         if not entry or entry.get("files") != files or entry.get("extras") != top:
             changed += 1
         folders[folder] = {"extras": top, "files": files, "dates": fdates, "base": base,
@@ -1278,7 +1338,6 @@ def _extras_refresh(abort, progress, retry, dates=False):
     cache["folders"] = folders
     save_json(EXTRAS_FILE, cache)
     t1 = time.time()
-    durs = durations()
     todo = []
     skip_av1 = av1_blocked()             # the codec is read with the length (cached in codecs.json)
     for folder, entry in folders.items():
