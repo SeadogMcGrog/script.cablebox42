@@ -1,3 +1,12 @@
+v1.2.4 (in work)
+- Number keys (Discussion #32): typing a channel number no longer brings up Kodi's seek bar or sets a time to jump
+  to (OK right after a number could jump the programme there). Number keys enter a channel number whatever a keymap
+  (Keymap Editor) maps them to, except Play/Pause (Kodi doesn't say which key that was); your keymap and Kodi's
+  settings are not changed. If a keymap puts another Kodi action on a number key, such as a seek, Kodi still carries
+  that out too. With captions on, a remote whose keys send JumpSMS can still show the bar for a moment on 0 or 1
+- A channel number is tuned as soon as no longer number could be a channel: with channels up to 99 there is never a
+  third digit, and the next key starts a new number
+
 v1.2.3 (2026-12-16)
 - Guide: the channel numbers in the guide's table are plain text again, as before 1.2.2.
   The number styles are for the number on the TV screen only (steady, above the CRT effect)

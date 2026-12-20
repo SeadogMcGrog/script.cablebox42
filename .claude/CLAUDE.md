@@ -386,6 +386,16 @@ A task often starts as "implement `briefs\<name>.md`".
   ~1.5 s of black before a movie after its intro). The N2's four "opening it again" lines in the hour on ch 5 of
   16 Dec are other cases, not this: an AV1 file refused at play time, a DTS-HD episode opened (not queued) just as
   the item before ended, a stop read as -29.3 s, a video right after a promo with a theme.
+- **A key no control takes goes on to Kodi's player** (`briefs\keyboard-digits.md`, Kodi 21.3 source and rig, 19 Dec):
+  a Python window's `onAction` can't consume a key; `CSeekHandler` then reads `Number0-9` / `JumpSMS2-9` as a time to
+  jump to (`Player.SeekNumeric`, 2.5 s; Estuary's seek bar over the full-screen player; OK jumps). So both skins have
+  an invisible spin control (9000, the default control: takes `Number0-9`) and a list (9001: takes `JumpSMS2-9`), and
+  `tv.focus_digits` keeps the focus on the one this viewer's keys need (`sms_keys` in state.json). No control takes
+  both, and none may take everything: volume and the rest must still reach Kodi. Never an edit control: with one
+  focused Kodi bypasses the keymap for every printable key. `tv.digit_of` reads the key's button code, so a digit
+  key mapped to anything else is still channel entry (not `PlayPause`: Kodi drops the code). Checks:
+  `.claude/tools/digits_check.py` (offline) and `keyboard_digits.py` (rig, real X11 key events; `lineup-digits.json`,
+  `power_effect=false`, a music folder for Guide and Weather, else nothing plays there).
 - `kodi-addon-checker` rejects `<news>` over 1500 characters. Keep the newest release
   notes there and the full history in `changelog.txt`.
 

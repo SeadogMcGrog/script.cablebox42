@@ -265,7 +265,7 @@ Main menu → **Watch TV** (picks up on the channel you last watched).
 | Button | What it does |
 |---|---|
 | **CH+ / CH−**, **Up / Down**, **Page Up / Down** | Change channel, with a burst of static |
-| **Number keys** | Go straight to a channel ("CH 1_" while you type) |
+| **Number keys** | Go straight to a channel ("CH 1_" while you type; it tunes as soon as no longer number could be one of your channels) |
 | **Left** | Last channel — flip back and forth |
 | **Right** | What's on now: every channel and its current show; pick one to tune there |
 | **OK / Info** | Show or hide the channel banner |

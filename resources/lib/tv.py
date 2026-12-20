@@ -66,6 +66,27 @@ def number_folder():
 
 DIGITS = dict((58 + i, i) for i in range(10))
 DIGITS.update(dict((140 + i, i) for i in range(2, 10)))  # JUMP_SMS2..9 numeric keypads
+# the number keys themselves, whatever a keymap makes of them (Action.getButtonCode)
+DIGIT_KEYS = dict((0xF030 + i, i) for i in range(10))         # a keyboard's top row
+DIGIT_KEYS.update(dict((0xF070 + i, i) for i in range(10)))   # its numpad
+DIGIT_KEYS.update(dict((58 + i, i) for i in range(10)))       # a remote's number buttons (remote.xml)
+KEY_MODIFIERS = 0x003F0000                                    # Ctrl, Shift, Alt, AltGr, Super, Meta
+KEY_STATES = 0x0F000000                                       # held down, Num / Caps / Scroll Lock
+# The skins' invisible controls with the focus.  Kodi tells onAction about every key, but offers a
+# digit no control took to its own player as well: a time to jump to (its seek bar, and OK jumps).
+# A spin control takes Number0-9, a list JumpSMS2-9; no control takes both.
+TAKES_NUMBERS, TAKES_SMS = 9000, 9001
+
+
+def digit_of(action):
+    """The digit an action stands for, or None.  Number5 and JumpSMS5 are 5 from any key; any other
+    action (or none) counts as a digit when a number key sent it, so a keymap can't take channel entry away."""
+    aid = action.getId()
+    if aid in DIGITS:
+        return DIGITS[aid]
+    code = action.getButtonCode()
+    return None if code & KEY_MODIFIERS else DIGIT_KEYS.get(code & ~KEY_STATES)
+
 
 VIDEO_KINDS = ("show", "ad", "bump", "clip")
 _AV1_SKIPPED = set()                     # AV1 files the TV refused, logged once each
@@ -137,7 +158,7 @@ class Overlay(xbmcgui.WindowXMLDialog):
 
     def onAction(self, action):
         if self.owner:
-            self.owner.onAction(action)
+            self.owner.onAction(action, self)
 
 
 class TVWindow(xbmcgui.WindowXML):
@@ -160,6 +181,7 @@ class TVWindow(xbmcgui.WindowXML):
         self.sub_at = 0
         self.digits = ""
         self.digits_at = 0
+        self.sms_keys = bool(K.load_state().get("sms_keys"))    # the number keys send JumpSMS2-9 (take_digits)
         self.osd_until = 0
         self.vol_seen = None            # Kodi's volume as last read (read only: CableBox never sets it)
         self.vol_until = 0
@@ -226,6 +248,7 @@ class TVWindow(xbmcgui.WindowXML):
 
     # ----------------------------------------------------------- lifecycle
     def onInit(self):
+        self.focus_digits(self)              # each time the window opens: Kodi goes back to the default control
         if self.started:
             return
         self.started = True
@@ -332,13 +355,16 @@ class TVWindow(xbmcgui.WindowXML):
         library.durations().save()
 
     # ----------------------------------------------------------- remote
-    def onAction(self, action):
+    def onAction(self, action, window=None):
         aid = action.getId()
-        if self.power_on and aid not in EXIT:
+        d = digit_of(action)
+        if d is not None:
+            self.take_digits(window or self, aid)
+        if self.power_on and (d is not None or aid not in EXIT):
             self.end_power_on()          # any button skips the turn-on
             return
-        if aid in DIGITS:
-            self.digit(DIGITS[aid])
+        if d is not None:
+            self.digit(d)
         elif aid in CH_UP:
             self.zap(1)
         elif aid in CH_DOWN:
@@ -368,25 +394,58 @@ class TVWindow(xbmcgui.WindowXML):
                 self.toast(self.cc.toggle() if aid in CC_TOGGLE else self.cc.next_track(), 3)
         # everything else (pause, seek...) is ignored: it's live TV
 
+    def take_digits(self, window, aid):
+        """The focus on the control that takes the digits this viewer's keys send.  0 and 1 say nothing:
+        Kodi's remote.xml has Number0, Number1 and JumpSMS2-9.  Remembered for the next time."""
+        sms = aid >= 142 if aid in DIGITS and aid not in (58, 59) else self.sms_keys
+        if sms != self.sms_keys:
+            self.sms_keys = sms
+            K.update_state({"sms_keys": sms})
+        self.focus_digits(window)
+
+    def focus_digits(self, window):
+        want = TAKES_SMS if self.sms_keys else TAKES_NUMBERS
+        try:
+            if window.getFocusId() == want:
+                return
+        except Exception:
+            pass                             # nothing has the focus
+        try:
+            window.setFocusId(want)
+        except Exception as exc:
+            K.log("number keys: %s" % exc)
+
     def digit(self, d):
         with self.lock:
-            self.digits = (self.digits + str(d))[-3:]
+            self.digits += str(d)
             self.digits_at = time.time()
             if self.digits == self.DEV_CODE and self.dev_code():
                 return                       # Developer tools: a promo now (no "CH 000" on screen)
-            self.show_digits(self.digits.ljust(2, "_") if len(self.digits) < 2 else self.digits)
-            if len(self.digits) >= 3:
-                self.commit_digits()
+            if self.digits_open(self.digits):
+                self.show_digits(self.digits.ljust(2, "_"))
+            else:
+                self.commit_digits()         # no longer number to wait for: a next key starts a new one
+
+    def digits_open(self, typed):
+        """Can more digits still make this a channel of the lineup?  (05 is 5 here: leading zeros up
+        to the longest channel number, two digits at least.)"""
+        if self.dev_code_on() and self.DEV_CODE.startswith(typed) and typed != self.DEV_CODE:
+            return True
+        numbers = [str(c["number"]) for c in self.lineup.channels]
+        width = max([2] + [len(n) for n in numbers])
+        return any(n.zfill(w).startswith(typed) for n in numbers for w in range(len(typed) + 1, width + 1))
 
     def commit_digits(self):
-        n = int(self.digits) if self.digits else 0
-        self.digits = ""
-        ch = self.lineup.by_number(n)
-        if ch:
-            self.tune(ch)
-        else:
-            self.show_digits(str(self.ch["number"]) if self.ch else "")
-            self.toast(_("Channel %d not available") % n, 2.5)
+        with self.lock:
+            typed, self.digits = self.digits, ""
+            if not typed:
+                return                       # a key press got here first
+            ch = self.lineup.by_number(int(typed))
+            if ch:
+                self.tune(ch)
+            else:
+                self.show_digits(str(self.ch["number"]) if self.ch else "")
+                self.toast(_("Channel %d not available") % int(typed), 2.5)
 
     def zap(self, step):
         nxt = self.lineup.neighbour(self.ch, step)
@@ -624,7 +683,8 @@ class TVWindow(xbmcgui.WindowXML):
             return
         # Kodi's skin shows its seek bar in the full-screen player for 3 s after a
         # jump (starting partway in, the CoreELEC rewind): wait until it's past
-        if self.cc.nudge_at or xbmc.getCondVisibility("Player.Seeking | Player.HasPerformedSeek(3)"):
+        if self.cc.nudge_at or xbmc.getCondVisibility(
+                "Player.Seeking | Player.HasPerformedSeek(3) | !String.IsEmpty(Player.SeekNumeric)"):
             return
         if cur != self.win_id or xbmc.getCondVisibility("System.HasModalDialog"):
             return                           # a menu is open: Kodi would refuse (and beep)
@@ -653,6 +713,7 @@ class TVWindow(xbmcgui.WindowXML):
             self.fs_retry_at = time.time() + 60
             return
         self.fs_state = "on"
+        self.focus_digits(ov)
         K.log("Captions mode: video in Kodi's full-screen player, CableBox overlay on top", xbmc.LOGINFO)
         if self.banner_until:
             self.update_progress(time.time())
@@ -1186,10 +1247,14 @@ class TVWindow(xbmcgui.WindowXML):
     DEV_CODE = "000"
     dev_promo_until = 0
 
+    def dev_code_on(self):
+        """0 0 0 is the cheat code: Developer tools on, and no channel 0 in the lineup."""
+        return K.setting_bool("dev_tools", False) and not self.lineup.by_number(0)
+
     def dev_code(self):
-        """The 0 0 0 cheat code.  False when it isn't one (Developer tools off, or
-        the lineup really has a channel 0): then it's ordinary channel entry."""
-        if not K.setting_bool("dev_tools", False) or self.lineup.by_number(0):
+        """The 0 0 0 cheat code.  False when it isn't one (dev_code_on): then it's
+        ordinary channel entry."""
+        if not self.dev_code_on():
             return False
         self.digits = ""
         self.clear_overlays()                # nothing on screen but the promo
