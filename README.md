@@ -113,6 +113,8 @@ hardware video decoding works exactly as it does for the rest of your library.
 - **The look of a CRT.** Static and a static sound between channels, a steady
   pixel-style "CH 03" channel number (six looks to choose from), and an optional CRT effect: scanlines,
   curved-glass corners, a phosphor mask and a rolling hum bar.
+- **Wait for me.** Put a serial on a list and it moves on to its next episode
+  only after you've watched the one that aired. Off by default.
 - **Fine-tuning.** Move any show between channels, hide shows from a channel,
   and renumber channels with swap or slide.
 - **Searchable pickers** for libraries with thousands of tags, studios or titles.
@@ -201,7 +203,7 @@ without a good channel** and **Move shows between channels**) and the
 | **Left** | Last channel (jump back and forth) |
 | **Right** | "What's on now": every channel and its current show |
 | **OK / Info** | Show or hide the channel banner (now, next, progress) |
-| **Menu / Context** | **Closed captions** and caption options, what's on now, last channel, **sleep timer**, *Don't air this show here*, **CableBox menu** (channels and settings), **Channel manager** (the TV turns off first), turn off |
+| **Menu / Context** | **Closed captions** and caption options, what's on now, last channel, **sleep timer**, *Don't air this show here*, *Wait for me on this show*, **CableBox menu** (channels and settings), **Channel manager** (the TV turns off first), turn off |
 | **Subtitle / CC button** | Captions on or off (once *Settings → On screen → Remote CC button* is set up) |
 | **Back / Stop** | Turn off the TV and go back to where you started it: the CableBox menu if you chose *Watch TV* there, otherwise Kodi |
 | **Volume / Mute** | Work as normal |
@@ -262,7 +264,8 @@ What airs when:
   gets about 8 minutes of commercial breaks, spread through the show and at the
   end. Each break ends with a bump, and the last one ends with a station ID if
   the channel has them.
-- **Series play in order.** Each show continues with its next episode.
+- **Series play in order.** Each show continues with its next episode, whether
+  you saw the last one or not, unless it [waits for you](#wait-for-me).
 - **Lineup style:**
   - *Same show same time every day*: weekdays get the same lineup each day, and
     each weekend day has its own.
@@ -350,6 +353,55 @@ on the same episode twice.
 | **TV shows on one channel each** (default) | Movies can still repeat across movie channels, as on real cable (never at the same time) |
 | **Everything on one channel each** | Movies too |
 | **Allow repeats on any channel** | The old behaviour; still never at the same time |
+
+### Wait for me
+
+Live TV doesn't wait: a series moves on to its next episode whether you were
+there or not. That suits sitcoms; a serial loses its thread. A show that
+**waits for you** keeps its slots in the schedule, but every airing shows the
+episode after the last one you **watched on CableBox**. Miss it and the next
+airing shows it again, however many airings go by.
+
+*Settings → Channels → Wait for me*:
+
+| Option | Behaviour |
+|---|---|
+| **None** (default) | Every show moves on as it airs |
+| **Shows on my list** | The shows on your list wait, every other show moves on as it airs |
+| **All shows** | Every TV show waits; the list isn't used |
+
+**Your list:** *Channel manager → Shows that wait for me* (also *Settings →
+Channels*): tick the shows; *Select all* and *Clear all* are at the top (after a
+search they act on the shows it found). Or while a show is on, *Menu → Wait for
+me on '…'* and later *Stop waiting for '…'*. If the setting is None, the TV menu
+turns it on for your list. The list is kept while the setting is None or All
+shows, and an update keeps it.
+
+**How much counts as watched:** *Half* (more than half of the programme, the
+default) or *Most* (more than about 90%). CableBox counts the time the programme was on your screen:
+flipping away and back adds up, commercial breaks don't count, and tuning in for
+the last five minutes isn't enough. Turning the TV off and on again during an
+airing carries on counting. The TV off or Kodi closed: not watched.
+
+Good to know:
+
+- A show that waits has **one place in its series**, on every channel it airs on and
+  in its pinned slots: watched on one, it moves on everywhere. It starts from
+  where the show is on its home channel; put on the list from the TV menu, it
+  starts with the episode you're watching. *Settings → Tools → Start series over →
+  One show* sets another episode.
+- Airings already in the plan switch to the next episode as soon as you've
+  watched this one; the rest of the schedule stays as it was. (An episode that needs a longer
+  or shorter slot moves what follows it on that channel.)
+- On a channel with only a few shows, a waiting show can air the same episode several times
+  a day until you've watched it.
+- Marathons, holidays and specials you set up air as planned and don't count. A
+  show that waits has no [summer reruns](#summer-reruns).
+- The guide shows the episode that will air, with no extra mark.
+- Only CableBox counts: watching the episode from Kodi's library doesn't move the
+  show on, and CableBox doesn't read or change Kodi's watched marks or resume
+  points for this. Kodi's log has one line for each airing you saw some of (*Wait for me: ...*),
+  with how much of it was on screen.
 
 ---
 
@@ -1395,6 +1447,10 @@ Each category is in the order Settings shows it, under the same headings.
 | Shows on more than one channel | TV shows on one channel each | Or everything on one channel each, or allow repeats |
 | Short programmes (under 12 min) | Pack several into one time slot | Back-to-back like a cartoon block (next episodes of the same series, or several short films), a break after each. Or *only where I pinned them* (skipped by the automatic schedule while anything longer is available), or *one per time slot* |
 | Skip episodes shorter than | 5 min | Off, 2, 5 or 10 min. A TV episode shorter than this (an intro, trailer or recap filed as an episode) is passed over and its series goes on to the next real episode. Not for series whose usual episode is that short (7-minute cartoons still air, packed), not for episodes of unknown length, never movies, short films, music videos or extras, and a pinned slot airs what you pinned. Files are never moved or hidden. *Tools → Check skipped episodes* lists them |
+| Shows that never air... | | Your list of shows kept off every channel's automatic programming ([Channel options](#channel-options)) |
+| Wait for me | None | Or *Shows on my list*, or *All shows*: a show moves on to its next episode only after you've watched the one that aired ([Wait for me](#wait-for-me)) |
+| How much counts as watched | Half | More than half of the programme on screen, or *Most (about 90%)*. Greyed when Wait for me is None |
+| Shows that wait for me... | | The list (also in the Channel manager) |
 | *Your own logos and clips (use either or both)* | | |
 | Stations folder (holds a folder for each channel) | – | Each channel's folder holds its logo, bumps, ids, commercials, and time-block subfolders (see [Stations and logos](#stations-and-logos)) |
 | Logo folder (one folder of logos for all channels) | – | Images named after each channel's name, call letters or number. Beats a built-in station logo |
@@ -1520,6 +1576,8 @@ Everything lives in the add-on's data folder,
 | `schedules/<id>.json` | Each channel's rolling schedule and episode bookmarks (rebuilt automatically) |
 | `durations.json`, `codecs.json` | Cached running times and video codecs of files |
 | `musicvideos.json` | What CableBox read from each music video: length, frame rate, audio track, tags |
+| `never_air.json`, `wait_for_me.json` | Your lists *Shows that never air* and *Shows that wait for me*: `{"titles": [...]}`. No file until you use one |
+| `series.json` | Where each show is in its series |
 | `state.json` | Last channel watched, weather location lookup |
 
 **Example channel in `channels.json`:**

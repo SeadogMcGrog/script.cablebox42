@@ -309,6 +309,15 @@ straight away (bring it back in the channel's *What's on this channel* list).
 The list is in *Channel manager → Shows that never air* (also *Settings → Channels*); untick a show there to
 bring it back. A pinned planner slot or a marathon you set yourself still airs it.
 
+**"I keep missing episodes of this one":** while it's on, Menu → *Wait for me on
+'…'*. From then on the show moves on to its next episode only after you've
+watched one: more than half of it on screen (*Settings → Channels → How much counts as
+watched* can make that *Most*). Until then every airing shows the same episode
+again, on every channel and in pinned slots. To pick several shows at once, use
+*Channel manager → Shows that wait for me*, then set *Settings → Channels → Wait for me* to *Shows on my
+list* (CableBox offers to when it's off). *Stop waiting for '…'* in the TV menu
+takes a show off again. *Wait for me: All shows* makes every TV show wait.
+
 ---
 
 # Make it your own

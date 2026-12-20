@@ -8425,3 +8425,135 @@ msgstr ""
 msgctxt "#34668"
 msgid "%d with an unreadable length"
 msgstr ""
+
+msgctxt "#34669"
+msgid "Wait for me"
+msgstr ""
+
+msgctxt "#34670"
+msgid "Shows on my list"
+msgstr ""
+
+msgctxt "#34671"
+msgid "How much counts as watched"
+msgstr ""
+
+msgctxt "#34672"
+msgid "Half"
+msgstr ""
+
+msgctxt "#34673"
+msgid "Most (about 90%)"
+msgstr ""
+
+msgctxt "#34674"
+msgid "Shows that wait for me..."
+msgstr ""
+
+msgctxt "#34675"
+msgid "[B]Select all[/B]"
+msgstr ""
+
+msgctxt "#34676"
+msgid "The %d shown"
+msgstr ""
+
+msgctxt "#34677"
+msgid "[B]Clear all[/B]"
+msgstr ""
+
+msgctxt "#34678"
+msgid "[B]Shows that wait for me[/B]  [COLOR grey]%s[/COLOR]"
+msgstr ""
+
+msgctxt "#34679"
+msgid "not used: all shows wait"
+msgstr ""
+
+msgctxt "#34680"
+msgid "off now (Settings > Channels)"
+msgstr ""
+
+msgctxt "#34681"
+msgid "%d shows move on only once you've watched them"
+msgstr ""
+
+msgctxt "#34682"
+msgid "1 show moves on only once you've watched it"
+msgstr ""
+
+msgctxt "#34683"
+msgid "[I]All shows wait: this list isn't used[/I]"
+msgstr ""
+
+msgctxt "#34684"
+msgid "It's kept for when you change it back (Settings > Channels > Wait for me)"
+msgstr ""
+
+msgctxt "#34685"
+msgid "[I]Wait for me is off: these shows don't wait yet[/I]"
+msgstr ""
+
+msgctxt "#34686"
+msgid "Settings > Channels > Wait for me"
+msgstr ""
+
+msgctxt "#34687"
+msgid "[I]These shows move on only once you've watched them[/I]"
+msgstr ""
+
+msgctxt "#34688"
+msgid "On every channel, and in pinned slots too"
+msgstr ""
+
+msgctxt "#34689"
+msgid "Shows that wait for me"
+msgstr ""
+
+msgctxt "#34690"
+msgid "Wait for me is off, so the shows on your list don't wait yet.[CR][CR]Turn it on for them?"
+msgstr ""
+
+msgctxt "#34691"
+msgid "Turn it on"
+msgstr ""
+
+msgctxt "#34692"
+msgid "Leave it off"
+msgstr ""
+
+msgctxt "#34693"
+msgid "%d shows wait for you"
+msgstr ""
+
+msgctxt "#34694"
+msgid "1 show waits for you"
+msgstr ""
+
+msgctxt "#34695"
+msgid "Wait for me: all shows wait"
+msgstr ""
+
+msgctxt "#34696"
+msgid "Stop waiting for '%s'"
+msgstr ""
+
+msgctxt "#34697"
+msgid "Wait for me on '%s'"
+msgstr ""
+
+msgctxt "#34698"
+msgid "Wait for me is off, with %d other shows on your list. Turn it on for all of them?"
+msgstr ""
+
+msgctxt "#34699"
+msgid "'%s' waits for you: it moves on once you've watched an episode"
+msgstr ""
+
+msgctxt "#34700"
+msgid "'%s' no longer waits for you"
+msgstr ""
+
+msgctxt "#34701"
+msgid "Wait for me is set to All shows, so your list isn't used"
+msgstr ""

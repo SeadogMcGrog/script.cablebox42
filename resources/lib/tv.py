@@ -28,6 +28,8 @@ from . import musicvideos
 from . import ads
 from . import guide
 from . import musictv
+from . import bookmarks
+from . import waiting
 from .kodiutil import _
 
 
@@ -229,6 +231,9 @@ class TVWindow(xbmcgui.WindowXML):
         self.fs_at = 0
         self.fs_retry_at = 0
         self.music = musictv.MusicScreen(self)   # music channels
+        kept = K.load_state().get("wait_seen")   # Wait for me: airings the TV was turned off during
+        self.wait = waiting.Airings(waiting.share(K.setting_int("wait_share", 0)), kept, time.time())
+        self.wait_kept = kept is not None
 
     _props = None
 
@@ -325,6 +330,7 @@ class TVWindow(xbmcgui.WindowXML):
         self.promo_stop(stop_music=False)    # forget the theme; the player is stopped below
         if self.ch:
             K.update_state({"last_channel": self.ch["number"], "last_channel_id": self.ch["id"]})
+        self.wait_tv_off(time.time())
         self.cc.leave()                  # the file's own caption state back before Kodi saves it
         self.fs_leave(wait=True)         # the turn-off and everything after happen in the TV window
         stopped = time.time()            # when the programme stopped playing
@@ -464,6 +470,7 @@ class TVWindow(xbmcgui.WindowXML):
             if self.ch and ch["id"] != self.ch["id"]:
                 self.prev_ch = self.ch
             self.promo_stop()                # mid-promo: the theme off
+            self.wait.off()
             self.dev_promo_until = 0
             self.cc.leave()                  # before the static clip replaces the programme
             self.music.leave()               # a music channel's screen and queue start afresh
@@ -519,6 +526,7 @@ class TVWindow(xbmcgui.WindowXML):
                     self.lineup.schedule(c)
                 except Exception as exc:
                     K.log_err("background build %s: %s" % (c.get("name"), exc))
+            self.wait_follow()
             library.durations().save()
             self.measure_music_videos()
             if self.guide_pending:
@@ -854,6 +862,7 @@ class TVWindow(xbmcgui.WindowXML):
             self.tone_tick(now)
         self.caption_tick(now)
         self.rating_tick(now)
+        self.wait_tick(sched, self.cur_entry, now)
         if e["k"] == "guide":
             self.guide_tick(now)
             self.bg_tick(now)
@@ -1050,6 +1059,95 @@ class TVWindow(xbmcgui.WindowXML):
         want = "1" if on else ""
         if self.getProperty("mvcap") != want:
             self.setProperty("mvcap", want)
+
+    # ----------------------------------------------------------- Wait for me
+    # Shows that wait for the viewer (waiting.py): how long each episode was on screen,
+    # looked at once a second.  More than the chosen share of it and the show's bookmark
+    # moves to it; airings already planned follow.  Any episode is measured, so a show put
+    # on the list halfway through counts what was seen before; only a waiting show's
+    # airing ("w" on its block) moves anything or says anything in the log.
+    wait_next = 0
+
+    def wait_tick(self, sched, e, now):
+        if now < self.wait_next:
+            return
+        self.wait_next = now + 1.0
+        for a in self.wait.ended(now):
+            self.wait_note(a)
+        b = sched.block_at(e["s"] + 0.001) if e and e.get("k") == "show" else None
+        if b is None or not (b.get("w") or e.get("lb")) or self.sub or self.cur_key == self.failed_key \
+                or self.av_started_token != self.play_token or not self.programme_on():
+            self.wait.off()                  # a break, a stand-in, the picture not up yet
+            return
+        try:
+            pos = self.player.getTime()
+        except Exception:
+            self.wait.off()
+            return
+
+        def details():
+            parts = sum(x["e"] - x["s"] for x in sched.data["entries"] if x.get("k") == "show"
+                        and x.get("p") == e["p"] and b["s"] - 0.01 <= x["s"] < b["e"])
+            return {"len": library.durations().get(e["p"], probe_if_missing=False) or parts, "end": b["e"],
+                    "t": b.get("t") or "", "lb": e.get("lb") or "", "c": self.ch.get("name") or ""}
+        a = self.wait.see((self.ch["id"], b["s"], e["p"]), pos, now, details)
+        a["w"] = b.get("w")
+        if a["w"] and not a["done"] and self.wait.watched(a) and waiting.waits(a["w"], self.lineup.cfg):
+            a["done"] = True
+            self.wait_watched(a, sched, b)
+
+    def wait_watched(self, a, sched, b):
+        """Enough of a waiting show's airing seen: the show moves on to the next episode.  Not when
+        its place has been moved since this airing was planned (watched on another channel up to a
+        later episode, Start series over)."""
+        last = bookmarks.get(a["w"])[1]
+        here = set(x.get("p") for x in sched.data["entries"] if x.get("k") == "show"
+                   and b["s"] - 0.01 <= x["s"] < b["e"])
+        if last != b.get("wa") and last not in here:
+            a["r"] = "watched, but the show's place has been moved since: it stays there"
+            return
+        bookmarks.remember(a["p"], a.get("lb"))
+        bookmarks.put(a["w"], a["p"])
+        a["r"] = "watched: the next airing is the next episode"
+        t = threading.Thread(target=self.wait_follow, name="cablebox42-wait")
+        t.start()
+        self.threads.append(t)
+
+    def wait_follow(self):
+        """Airings already planned go on to the right episode (not on the TV's own thread)."""
+        try:
+            bookmarks.flush()
+            again = self.lineup.follow_waiting()
+        except Exception as exc:
+            K.log_err("Wait for me: %s" % exc)
+            return
+        if again:
+            K.log("Wait for me: %d planned airings on their next episode: %s%s" % (len(again), ", ".join(
+                "%s %s %s" % (name, fmt_time(t), title) for name, t, title in again[:6]),
+                "..." if len(again) > 6 else ""), xbmc.LOGINFO)
+            self.guide_next = 0              # the guide, if it's on: the new episode names
+
+    def wait_note(self, a):
+        """One line in the log for an airing of a waiting show that was on screen."""
+        if not a.get("w") or a.get("said") == int(a["secs"]):
+            return
+        a["said"] = int(a["secs"])
+        K.log("Wait for me: '%s' %s on %s: %d%% on screen (%d:%02d of %d:%02d) - %s" % (
+            a.get("t"), a.get("lb"), a.get("c"), 100 * self.wait.part(a), a["secs"] // 60, a["secs"] % 60,
+            a["len"] // 60, a["len"] % 60, a.get("r") or "not watched: the next airing is this episode again"),
+            xbmc.LOGINFO)
+
+    def wait_tv_off(self, now):
+        """The TV goes off: an airing still on is kept (state.json), so back on before it ends
+        carries on counting."""
+        try:
+            for a in self.wait.items.values():
+                self.wait_note(a)
+            keep = [a for a in self.wait.items.values() if a.get("w") and a["end"] > now]
+            if keep or self.wait_kept:
+                K.update_state({"wait_seen": keep or K.DELETE})
+        except Exception as exc:
+            K.log_err("Wait for me: %s" % exc)
 
     # ----------------------------------------------------------- promos
     # "Channel 7 - Seinfeld: The Contest - Up next": a card from the
@@ -2040,6 +2138,8 @@ class TVWindow(xbmcgui.WindowXML):
                         x.pop(k, None)
                     pos += x["e"] - x["s"]
                 b["t"] = it.get("title") or b.get("t", "")
+                b.pop("w", None)             # Wait for me: the stand-in isn't the episode it waits with
+                b.pop("wa", None)
                 for k, v in (("sub", it.get("sub")), ("lb", it.get("label"))):
                     if v:
                         b[k] = v
@@ -3250,6 +3350,14 @@ class TVWindow(xbmcgui.WindowXML):
         if hide:
             opts.append(("hide", _("Don't air '%s' on %s") % (hide, self.ch["name"])))
             opts.append(("never", _("Never air '%s' anywhere") % hide))
+        wait = self.wait_title(b) if hide else None
+        if wait:
+            if waiting.mode(self.lineup.cfg) == waiting.ALL:
+                opts.append(("waitall", _("Wait for me: all shows wait")))
+            elif waiting.waits("tv:%s" % wait, self.lineup.cfg):
+                opts.append(("waitstop", _("Stop waiting for '%s'") % wait))
+            else:
+                opts.append(("wait", _("Wait for me on '%s'") % wait))
         i = xbmcgui.Dialog().contextmenu([o[1] for o in opts])
         if i < 0:
             return
@@ -3260,6 +3368,10 @@ class TVWindow(xbmcgui.WindowXML):
             self.hide_show(hide)
         elif key == "never":
             self.never_show(hide)
+        elif key in ("wait", "waitstop"):
+            self.wait_show(wait, key == "wait")
+        elif key == "waitall":
+            self.toast(_("Wait for me is set to All shows, so your list isn't used"), 5)
         elif key == "now":
             self.channel_list()
         elif key == "last" and self.prev_ch:
@@ -3295,6 +3407,58 @@ class TVWindow(xbmcgui.WindowXML):
         ch = self.lineup.by_number(self.ch["number"])
         self.toast(_("'%s' will not air again (Channel manager > Shows that never air)") % title, 4)
         self.tune(ch)
+
+    def wait_title(self, b):
+        """The library's TV show on air in block b, for the menu's Wait for me entry (None: a movie,
+        a short, a special's marathon...)."""
+        if b.get("w"):
+            return b["w"].split(":", 1)[-1]
+        key = "tv:%s" % b["t"]
+        data = self.lineup.schedule(self.ch, ensure=False).data
+        if not any(e.get("k") == "show" and e.get("lb") and e.get("t") == b["t"] for e in data["entries"]
+                   if b["s"] - 0.01 <= e["s"] < b["e"]):
+            return None
+        own = data["state"]["last"]
+        known = bookmarks.get(key)[0] or any(waiting.series(k) == key for k in own)
+        return b["t"] if known else None
+
+    def wait_show(self, title, on):
+        """Menu > Wait for me on '<show>' / Stop waiting for '<show>': the list, from the couch.  What's
+        on air stays, and what has been seen of it counts; the plans change in the background."""
+        others = [t for t in waiting.titles() if t.lower() != title.lower()]
+        off = waiting.mode(self.lineup.cfg) == waiting.NONE
+        if on and off and others:
+            ask = _("Wait for me is off, with %d other shows on your list. Turn it on for all of them?") % len(others)
+            if not xbmcgui.Dialog().yesno(K.ADDON_NAME, ask, nolabel=_("Cancel"), yeslabel=_("Turn it on")):
+                return
+        ch = self.ch
+
+        def work():
+            try:
+                with self.lineup.lock:
+                    if on and off:
+                        K.set_setting("wait_mode", waiting.LISTED)
+                        self.lineup.cfg["wait"] = waiting.LISTED
+                    waiting.save(others + ([title] if on else []))
+                    now = time.time()
+                    self.lineup.cut_changed(now)         # every plan from the end of what's on air
+                    s = self.lineup.schedule(ch, ensure=False)
+                    if on and s.wait_from_here(now):     # the run being watched is the show's place
+                        s.save()
+                    self.lineup.schedule(ch)
+                for c in list(self.lineup.channels):
+                    if self.closing:
+                        return
+                    self.lineup.schedule(c)
+                self.wait_follow()
+                self.guide_next = 0
+            except Exception as exc:
+                K.log_err("Wait for me: %s" % exc)
+        t = threading.Thread(target=work, name="cablebox42-wait")
+        t.start()
+        self.threads.append(t)
+        self.toast((_("'%s' waits for you: it moves on once you've watched an episode") if on else
+                    _("'%s' no longer waits for you")) % title, 4)
 
     def hide_show(self, title):
         """Remove a show from this channel right from the couch."""
