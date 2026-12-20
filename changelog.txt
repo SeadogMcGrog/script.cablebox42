@@ -1,4 +1,4 @@
-v1.2.4 (in work)
+v1.2.4 (2026-12-19)
 - Number keys (Discussion #32): typing a channel number no longer brings up Kodi's seek bar or sets a time to jump
   to (OK right after a number could jump the programme there). Number keys enter a channel number whatever a keymap
   (Keymap Editor) maps them to, except Play/Pause (Kodi doesn't say which key that was); your keymap and Kodi's
