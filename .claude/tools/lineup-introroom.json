@@ -1,0 +1,576 @@
+{
+ "version": 2,
+ "channels": [
+  {
+   "id": "guide002",
+   "number": 2,
+   "name": "TV Guide",
+   "type": "guide",
+   "sources": [],
+   "dayparts": [],
+   "offair": [],
+   "slots": [],
+   "commercials": false,
+   "midroll": false,
+   "bumps": false,
+   "lineup": "shuffle",
+   "slot": 30,
+   "callsign": "TG"
+  },
+  {
+   "id": "room0020",
+   "number": 20,
+   "name": "Pinned Films",
+   "type": "movies",
+   "sources": [
+    {
+     "type": "folder",
+     "path": "/root/library/films/",
+     "mode": "random"
+    }
+   ],
+   "dayparts": [],
+   "offair": [],
+   "slots": [
+    {
+     "id": "p0030",
+     "start": "00:30",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Cheers"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p0130",
+     "start": "01:30",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Cheers"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p0230",
+     "start": "02:30",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Cheers"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p0330",
+     "start": "03:30",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Cheers"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p0430",
+     "start": "04:30",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Cheers"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p0530",
+     "start": "05:30",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Cheers"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p0630",
+     "start": "06:30",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Cheers"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p0730",
+     "start": "07:30",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Cheers"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p0830",
+     "start": "08:30",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Cheers"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p0930",
+     "start": "09:30",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Cheers"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p1030",
+     "start": "10:30",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Cheers"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p1130",
+     "start": "11:30",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Cheers"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p1400",
+     "start": "14:00",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Cheers"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p1600",
+     "start": "16:00",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Cheers"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p1800",
+     "start": "18:00",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Cheers"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p2000",
+     "start": "20:00",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Cheers"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p2200",
+     "start": "22:00",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Cheers"
+      }
+     ],
+     "order": "inorder"
+    }
+   ],
+   "commercials": true,
+   "midroll": false,
+   "bumps": false,
+   "lineup": "shuffle",
+   "slot": 30,
+   "callsign": "PIN",
+   "intro_path": "/root/library/intros60/"
+  },
+  {
+   "id": "room0021",
+   "number": 21,
+   "name": "Plain Films",
+   "type": "movies",
+   "sources": [
+    {
+     "type": "folder",
+     "path": "/root/library/films/",
+     "mode": "random"
+    }
+   ],
+   "dayparts": [],
+   "offair": [],
+   "slots": [
+    {
+     "id": "p0030",
+     "start": "00:30",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Friends"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p0130",
+     "start": "01:30",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Friends"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p0230",
+     "start": "02:30",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Friends"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p0330",
+     "start": "03:30",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Friends"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p0430",
+     "start": "04:30",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Friends"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p0530",
+     "start": "05:30",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Friends"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p0630",
+     "start": "06:30",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Friends"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p0730",
+     "start": "07:30",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Friends"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p0830",
+     "start": "08:30",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Friends"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p0930",
+     "start": "09:30",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Friends"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p1030",
+     "start": "10:30",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Friends"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p1130",
+     "start": "11:30",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Friends"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p1400",
+     "start": "14:00",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Friends"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p1600",
+     "start": "16:00",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Friends"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p1800",
+     "start": "18:00",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Friends"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p2000",
+     "start": "20:00",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Friends"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p2200",
+     "start": "22:00",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Friends"
+      }
+     ],
+     "order": "inorder"
+    }
+   ],
+   "commercials": true,
+   "midroll": false,
+   "bumps": false,
+   "lineup": "shuffle",
+   "slot": 30,
+   "callsign": "PLN"
+  },
+  {
+   "id": "room0022",
+   "number": 22,
+   "name": "Special Films",
+   "type": "movies",
+   "sources": [
+    {
+     "type": "folder",
+     "path": "/root/library/films/",
+     "mode": "random"
+    }
+   ],
+   "dayparts": [],
+   "offair": [],
+   "slots": [],
+   "commercials": true,
+   "midroll": false,
+   "bumps": false,
+   "lineup": "shuffle",
+   "slot": 30,
+   "callsign": "SPF"
+  },
+  {
+   "id": "room0023",
+   "number": 23,
+   "name": "Named Film",
+   "type": "movies",
+   "sources": [
+    {
+     "type": "folder",
+     "path": "/root/library/films/",
+     "mode": "random"
+    }
+   ],
+   "dayparts": [],
+   "offair": [],
+   "slots": [],
+   "commercials": true,
+   "midroll": false,
+   "bumps": false,
+   "lineup": "shuffle",
+   "slot": 30,
+   "callsign": "NMD"
+  },
+  {
+   "id": "room0024",
+   "number": 24,
+   "name": "Ordered Films",
+   "type": "movies",
+   "sources": [
+    {
+     "type": "folder",
+     "path": "/root/library/films/",
+     "mode": "random"
+    }
+   ],
+   "dayparts": [],
+   "offair": [],
+   "slots": [],
+   "commercials": true,
+   "midroll": false,
+   "bumps": false,
+   "lineup": "shuffle",
+   "slot": 30,
+   "callsign": "ORD"
+  }
+ ]
+}

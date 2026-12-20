@@ -1199,15 +1199,15 @@ class ChannelSchedule(object):
         self._cont = None
         self._season_t = None            # never a summer rerun, never held back as out of season
         self._sp_spent = False
-        prog = self._pick_special(sp, blk, pool, t, s0, hard - t - 2)
+        self._intro_blk = blk                # its own intro folder, if it has one
+        try:
+            prog = self._pick_special(sp, blk, pool, t, s0, hard - t - 2)
+            end = self._program(t, prog, hard) if prog else None
+        finally:
+            self._intro_blk = None
         if prog is None and self._sp_spent:
             return None, False           # every holiday episode has aired today: normal programming
         if prog:
-            self._intro_blk = blk            # its own intro folder, if it has one
-            try:
-                end = self._program(t, prog, hard)
-            finally:
-                self._intro_blk = None
             if self._holiday_source(blk) is not None:
                 # shorts packed into the slot with it have aired today too
                 st, hkey = self.data["state"], "hd:%s" % sp["id"]
@@ -1230,14 +1230,16 @@ class ChannelSchedule(object):
         """A special's next programme that ends by the end of its hours (None: nothing
         does).  'continue' / 'first': each show in order from its own bookmark
         ('event:<id>|tv:<title>'), several shows in turn; 'first' starts them over on
-        each new date.  'random': any episode or movie, none again until half have aired."""
+        each new date.  'random': any episode or movie, none again until half have aired.
+        A movie's intro needs room too (_fits), except one picked by name: it airs as before."""
         rid = "event:%s" % sp["id"]
         series, singles = pool["series"], pool["singles"]
         st = self.data["state"]
         # Movies: features take the main slots (the length rule that sends shorts to
         # Short Subjects); a short only fills time no feature fits, unless it was picked
         # by name or the special has nothing but shorts.
-        features, shorts = self._special_movies(blk, singles)
+        features, shorts, named = self._special_movies(blk, singles)
+        fits = self._fits(t, room, named)
         # Holiday episodes: none twice in one special day (aired: this date's paths);
         # when they've all aired, the rest of the hours are normal programming.
         hol = self._holiday_source(blk) is not None
@@ -1262,7 +1264,7 @@ class ChannelSchedule(object):
             keep = min(len(every) // 2, 200)
             avoid = set(recent[-keep:]) if keep else set()
             for cands in (every, shorts):            # shorts only when no feature or episode fits
-                fit = [e for e in cands if 0 < float(e["dur"]) <= room and not library.is_bad(e["path"])
+                fit = [e for e in cands if 0 < float(e["dur"]) and fits(e) and not library.is_bad(e["path"])
                        and e["path"] not in aired]
                 fit = [e for e in fit if e["path"] not in avoid] or ([] if hol else fit)
                 rng = random.Random("%s|%.0f|%s" % (self.ch["id"], t, rid))
@@ -1299,7 +1301,7 @@ class ChannelSchedule(object):
             kind, ser = shows[(i0 + k) % len(shows)]
             key = rid + "|" + (ser["key"] if kind == "s" else "movies")
             ep = self._next_episode(ser if kind == "s" else {"episodes": features}, key)
-            if library.stale(ep["path"]) or float(ep["dur"]) > room or ep["path"] in aired:
+            if library.stale(ep["path"]) or not fits(ep) or ep["path"] in aired:
                 continue
             self._undo("rr", rid, i0)
             rr[rid] = i0 + k + 1
@@ -1311,7 +1313,7 @@ class ChannelSchedule(object):
         if shorts:
             key = rid + "|shorts"
             ep = self._next_episode({"episodes": shorts}, key)
-            if not library.stale(ep["path"]) and float(ep["dur"]) <= room and ep["path"] not in aired:
+            if not library.stale(ep["path"]) and fits(ep) and ep["path"] not in aired:
                 self._bm_set(key, ep["path"], ep.get("label"))
                 mark(ep["path"])
                 self._cont = ("singles", shorts, rid)
@@ -1319,14 +1321,14 @@ class ChannelSchedule(object):
         return None
 
     def _special_movies(self, blk, singles):
-        """(features, shorts) of a special's movies.  Shorts (up to short_limit) are
-        features too when picked by name (Specific movies) or when the special has
-        no longer movie at all."""
+        """(features, shorts, the paths picked by name) of a special's movies.  Shorts (up to
+        short_limit) are features too when picked by name (Specific movies) or when the
+        special has no longer movie at all."""
         thr = self.short_limit()
         long_ = [i for i in singles if float(i.get("dur") or 0) > thr]
-        if not long_:
-            return singles, []
         named = set()
+        if not long_:
+            return singles, [], named
         for src in blk.get("sources") or ():
             if isinstance(src, dict) and src.get("type") == "movie":
                 try:
@@ -1334,7 +1336,7 @@ class ChannelSchedule(object):
                 except Exception:
                     pass
         feats = [i for i in singles if float(i.get("dur") or 0) > thr or i["path"] in named]
-        return feats, [i for i in singles if not (float(i.get("dur") or 0) > thr or i["path"] in named)]
+        return feats, [i for i in singles if not (float(i.get("dur") or 0) > thr or i["path"] in named)], named
 
     def _clash_free(self, pool, t):
         """Drop titles that would be on another channel at the same time."""
@@ -1414,7 +1416,8 @@ class ChannelSchedule(object):
                 for p, when in other.data.get("state", {}).get("srecent", {}).items():
                     if when > aired.get(p, 0):
                         aired[p] = when
-        its = [i for i in its if aired.get(i["path"], 0) < t - gap and (room is None or i["dur"] <= room)]
+        fits = self._fits(t, room)
+        its = [i for i in its if aired.get(i["path"], 0) < t - gap and fits(i)]
         if its:
             its = self._clash_free({"series": [], "singles": its}, t)["singles"]
         if not its:
@@ -1697,14 +1700,32 @@ class ChannelSchedule(object):
     _intro_blk = None            # the special's block being planned (its own intro folder)
 
     def _intro(self, t, prog):
-        """The intro clip ({path, dur}) that opens a movie's slot, or None: a movie (not an
-        episode, not a short) on a channel with an intro folder, or in a marathon or holiday
-        lineup with its own (used instead of the channel's).  The channel's folder is the one
-        the channel manager names, else its station folder's intros/ (the time block's first,
-        stations.clip_folder).  One at random from the folder (its usable clips:
-        library.filler_pool), the same one for the same slot on a re-plan."""
-        if not prog.get("mv") or prog.get("label") or float(prog.get("dur") or 0) <= self.short_limit():
-            return None
+        """The intro clip ({path, dur}) that opens a movie's slot, or None (no movie, no intro folder)."""
+        return self._intro_clip(t) if self._takes_intro(prog) else None
+
+    def _takes_intro(self, prog):
+        """A movie: not an episode, not a short."""
+        return bool(prog.get("mv")) and not prog.get("label") and float(prog.get("dur") or 0) > self.short_limit()
+
+    def _fits(self, t, room, named=()):
+        """A test for what can air at t: does it end within room seconds (None: no fixed start
+        ahead)?  A movie that takes the slot's intro needs the intro's length as well, or its
+        ending would be cut off by it.  named: paths the viewer picked by name, the movie alone counts."""
+        if room is None:
+            return lambda prog: True
+        clip = self._intro_clip(t)
+        lead = float(clip["dur"]) if clip else 0.0
+        if not lead:
+            return lambda prog: prog["dur"] <= room
+        return lambda prog: prog["dur"] + (
+            lead if self._takes_intro(prog) and prog["path"] not in named else 0.0) <= room
+
+    def _intro_clip(self, t):
+        """The intro clip of the slot at t, whatever airs in it, or None: on a channel with an
+        intro folder, or in a marathon or holiday lineup with its own (used instead of the
+        channel's).  The channel's folder is the one the channel manager names, else its station
+        folder's intros/ (the time block's first, stations.clip_folder).  One at random from the
+        folder (its usable clips: library.filler_pool), the same one for the same slot on a re-plan."""
         folder = (self._intro_blk or {}).get("intro_path") or self.ch.get("intro_path")
         if not folder:
             try:
@@ -3343,10 +3364,11 @@ class ChannelSchedule(object):
     def _pick(self, pool, t, key, maxdur=None):
         series, singles = pool["series"], pool["singles"]
         if maxdur is not None:
-            # Only shows whose next episode ends before the next pinned slot.
-            series = [ser for ser in series
-                      if self._next_episode(ser, ser["key"])["dur"] <= maxdur]
-            singles = [it for it in singles if it["dur"] <= maxdur]
+            # Only shows whose next episode ends before the next pinned slot, and movies
+            # that do with their intro.
+            fits = self._fits(t, maxdur)
+            series = [ser for ser in series if fits(self._next_episode(ser, ser["key"]))]
+            singles = [it for it in singles if fits(it)]
         if not series and not singles:
             return None
         if self.cfg.get("shorts_mode", 0) == SHORTS_PINNED_ONLY:

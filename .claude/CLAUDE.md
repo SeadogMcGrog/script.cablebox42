@@ -371,7 +371,9 @@ A task often starts as "implement `briefs\<name>.md`".
   `clip_folder`: a branding block's folder first); the manager's row says "station folder (N clips)" then. Code that
   wants a block's programme uses `sched.first_entry(b)` / `tv.block_entry` / `_block_path`, never
   `entry_at(b["s"])`. A channel with no `intro_path` (and no special block with one) must plan exactly as before:
-  `ab.sh` with `lineup-gaps.json` (0 differ) and `intro_check.py` (rig, `lineup-intros.json`). The banner's text is
+  `ab.sh` with `lineup-gaps.json` (0 differ) and `intro_check.py` (rig, `lineup-intros.json`). Before a fixed start
+  every pick goes through `_fits(t, room)`: a movie needs its intro's length too (the slot's clip is known from t,
+  `_intro_clip`), except one pinned or picked by name; `intro_room_check.py` (rig, `lineup-introroom.json`). The banner's text is
   refreshed at an intro's start too (`kind == "show" or e.get("in")`). N2, 17 Dec (`n2\intros-session-2026-12-17.md`):
   a queued intro -> movie still logs `CVideoPlayer::OnExit` and ~0.5 s to the movie's OpenFile - Kodi reopens its
   player when the format changes (a plain Kodi playlist of the same two files: 0.50-0.64 s), no refresh-rate switch

@@ -890,8 +890,9 @@ picked at random each time; the movie follows with no gap. Episodes and shorts
   the intro, so the break *after* the movie is shorter by the intro's length.
   A movie that no longer fits its slot runs over into the next one, as long
   movies always do; the intro is never left out to make it fit. Before a pinned
-  show or the end of a special, the movie is cut off as usual so the next
-  programme starts on time.
+  show, or a special's start or end, only a movie that fits together with its
+  intro is picked, so it plays to its end. A movie you pinned or picked by name
+  for a special airs where you put it, and is cut off if the time runs out.
 - **The guide, *What's on now* and the banner show the movie** from the slot's
   start; the intro is never listed. Tuning in during the intro joins it partway.
 - **Marathons and holidays** (Holidays and specials) can have intros of their
