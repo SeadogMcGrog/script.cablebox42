@@ -1908,6 +1908,10 @@ def _editor_rows(ch, chans):
     add("schedule", "slot", _("Programs start on: %s") % ({0: _("no clock (back to back)"), 15: ":00 :15 :30 :45",
                                                          30: _(":00 and :30"), 60: _("the hour")}.get(ch.get("slot"),
                                                                                                str(ch.get("slot")))))
+    if ch.get("slot") == 0 and ch["type"] in PROGRAM_TYPES:
+        add("schedule", "between", _("Between shows: %s") % {"id": _("Station ID only"), "break": _("Short break (about a minute)")}
+            .get(ch.get("between"), _("Off")),
+            _("What airs after each show. Pinned shows still start on time."))
     hidden = set()
     if ch["type"] not in AIR_TYPES:
         hidden.add("adflavour")                 # retro ads run in house breaks only
@@ -2076,6 +2080,15 @@ def _edit_row(key, ch, chans, cid):
                                            _("every 15 minutes"), _("no clock - back to back")])
         if j >= 0:
             ch["slot"] = opts[j]
+    elif key == "between":
+        opts = [None, "id", "break"]
+        cur = ch.get("between")
+        j = D.select(_("Between shows"), [_("Off"), _("Station ID only"), _("Short break (about a minute)")],
+                     preselect=opts.index(cur) if cur in opts else 0)
+        if j == 0:
+            ch.pop("between", None)         # Off: no key, so the schedule stays as it was
+        elif j > 0:
+            ch["between"] = opts[j]
     elif key in ("cpath", "bpath"):
         field = "commercials_path" if key == "cpath" else "bumps_path"
         j = D.select(_("Folder"), [_("Use global setting"), _("Choose folder...")])
@@ -3446,7 +3459,8 @@ optional sign-off clip (anthem, farewell) and sign-on clip from your own folders
 
 [B]Station IDs[/B]
 Give a channel a folder of station ID clips ("You're watching...") and one plays
-between programs, right before the next show starts.
+between programs, right before the next show starts.  A channel with no clock
+has no breaks: switch on Between shows (channel > Schedule) to see them there.
 
 [B]Commercials & bumps[/B]
 Point Settings at a folder of commercials and (optionally) bumps.  Breaks are cut

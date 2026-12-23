@@ -454,6 +454,7 @@ as you go.
 | Off-air hours | When this channel signs off |
 | Lineup style | *Same show same time every day*, or *Shuffle* |
 | Programs start on | :00 and :30, the hour, every 15 minutes, or no clock |
+| Between shows | Only with *no clock*: nothing, a station ID, or a short break after each show ([section 14](#a-station-id-or-a-short-break-between-shows-no-clock)) |
 
 **Also**
 
@@ -875,10 +876,33 @@ page) works around a Kodi 21 quirk.
 
 **Getting breaks to fit:** a few dozen clips of mixed lengths (15, 30, 60
 seconds) fill breaks almost exactly. Without commercials, breaks show an *Up
-next* card. Station IDs play between programmes, right before the next show.
+next* card. Station IDs play between programmes, right before the next show. On
+a channel with no clock, switch on *Between shows* to see them (below).
 
 **Clips that won't read** can usually be fixed by remuxing to `.mp4` or `.mkv`
 (no re-encode needed).
+
+**Making your own clips:** save them as H.264, 1080p or lower. A small box such
+as a Raspberry Pi 3B+ plays those smoothly.
+
+### A station ID or a short break between shows (no clock)
+
+A channel with *Programs start on: no clock* plays its shows back to back, so
+your station IDs have no place to air. To give them one:
+
+1. *Channel manager → the channel → Schedule →* **Between shows**.
+2. Pick one:
+   - **Station ID only**: one of your ID clips after each show (the built-in
+     station ID card for 8 seconds if the channel has none).
+   - **Short break (about a minute)**: a retro ad or two, a promo, your station
+     ID and *Up next*. A channel with commercials plays those instead.
+3. Leave the Channel manager. The show that's on stays on; the breaks start
+   after it.
+
+Pinned shows still start on time: the break before one is made to fit. Cartoons
+and other shorts (12 minutes or less) still run back to back, with one break
+after the last. The row isn't there on a channel that's on a clock, which has
+breaks already.
 
 ### Intros before movies
 

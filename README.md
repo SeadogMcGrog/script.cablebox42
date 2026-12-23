@@ -260,6 +260,8 @@ What airs when:
 
 - **Programs start on a clock.** The default is :00 and :30, which you can
   change per channel to the hour, every 15 minutes, or no clock (back to back).
+  With no clock you can still have a station ID or a short break
+  [between shows](#between-shows).
 - **The leftover time becomes breaks.** A 22-minute sitcom in a 30-minute slot
   gets about 8 minutes of commercial breaks, spread through the show and at the
   end. Each break ends with a bump, and the last one ends with a station ID if
@@ -565,7 +567,7 @@ Open a channel in the **Channel manager**. The editor has four groups, plus
 | **Identity** | Name, number (numbers can be **swapped** or **slid**, see below), call letters, logo (the row says where the logo comes from), **names by time of day**, its station folder, and *Use a built-in station...* / *Make this channel my own* |
 | **Programming** | Type, the channel's sources, and **What's on this channel**: a checklist of every show and movie it airs. Untick what doesn't belong |
 | **Breaks & clips** | The commercials, bumps and station IDs the channel really uses and where they come from (select *Commercials* or *Bumps* to switch them on or off; *Station IDs* to choose its own folder of "You're watching…" clips), *Break into shows for commercials*, **Ad flavour** (which retro ads its house breaks run: *Auto*, *General*, *Kids*, *Sports*, *Movies*, *Late night*), the channel's own commercials and bumps folders, and **Intros before movies** (a folder of clips, one before every movie: [Intros before movies](#intros-before-movies)) |
-| **Schedule** | **Weekly planner** (pinned shows, painted off-air hours), **Holidays and specials** (this channel's specials), time blocks (different programming at certain times, e.g. *Prime Time 8–11 PM: movies*), off-air hours (sign-off times, the off-air screen, sign-off and sign-on clips), lineup style (same show same time every day, or shuffle) and *Programs start on* (:00 and :30, the hour, every 15 minutes, or no clock) |
+| **Schedule** | **Weekly planner** (pinned shows, painted off-air hours), **Holidays and specials** (this channel's specials), time blocks (different programming at certain times, e.g. *Prime Time 8–11 PM: movies*), off-air hours (sign-off times, the off-air screen, sign-off and sign-on clips), lineup style (same show same time every day, or shuffle) *Programs start on* (:00 and :30, the hour, every 15 minutes, or no clock) and, with no clock, [**Between shows**](#between-shows) (nothing, a station ID, or a short break) |
 
 **Fine-tuning tips:**
 
@@ -705,6 +707,30 @@ Tips:
   and FLV.
 - **Check my videos** lists clips whose length can't be read (remux them to
   .mp4 or .mkv) and AV1 clips your device can't decode.
+- **Making your own clips?** Save them as H.264, 1080p or lower. That's what a
+  small box such as a Raspberry Pi 3B+ plays smoothly.
+
+### Between shows
+
+On a channel with *Programs start on: no clock*, shows follow each other with
+nothing between them. *Channel manager → channel → Schedule →* **Between shows**
+changes that:
+
+| Choice | What airs after each show |
+|---|---|
+| **Off** (default) | Nothing: the next show starts at once |
+| **Station ID only** | One of the channel's station ID clips. A channel without any gets the built-in station ID card for 8 seconds |
+| **Short break** (about a minute) | A [house break](#house-breaks) with the station ID and *Up next* at the end. A channel with commercials runs those instead |
+
+- **Pinned shows and specials still start on time.** The break before one gets
+  shorter or longer to fit, and a show is never cut short for a break. The other
+  shows start later by the length of the breaks.
+- **Short programmes** (12 minutes or less) still run back to back, with one
+  break after the last of them. When a channel airs nothing else, a break comes
+  about every half hour.
+- Nothing ever airs inside a show or movie on these channels.
+- The row is there only with *no clock*: channels on a clock have their breaks
+  already.
 
 ### Promos
 
@@ -1616,6 +1642,8 @@ Everything lives in the add-on's data folder,
   `signoff_mode` is `"card"` (the built-in sign-off card, the default),
   `"none"` or `"folder"` (a clip from `signoff_path`; a channel with only a
   `signoff_path` counts as `"folder"`).
+- **Between shows:** `"between": "id"` (Station ID only) or `"break"` (Short
+  break), only used with `"slot": 0` (no clock). Leave it out for Off.
 - **Source types:** `tvshow`, `tvgenre`, `tvdecade`, `movies` (with `genre`,
   `years`, `set`, `tag`), `folder` (with `path` and `mode`: `shows`, `random`
   or `sequential`), `playlist`, `studio`, `tag`, `keyword`, `movie`.

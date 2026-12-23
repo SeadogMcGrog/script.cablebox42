@@ -18,6 +18,13 @@ v1.2.4 (2026-12-19)
 - Intros before movies: a movie before a pinned show or a special's start or end no longer loses its last seconds to its
   intro. Only a movie that fits together with its intro airs there, the others air another time. A movie you picked by
   name for a pinned slot or a special still airs where you put it, without the intro when there's no room for both
+- Between shows (Discussion #33): a channel with no clock can air something after each show. Channel manager > channel >
+  Schedule > Between shows: Off (the default, back to back as before), Station ID only (one of the channel's ID clips, or
+  the built-in station ID card for 8 seconds when it has none) or Short break (about a minute: house ads, a promo, the
+  station ID, Up next; or your commercials where the channel has them). Pinned shows and specials still start on time, no
+  show is cut short for a break, and shorts (12 minutes or less) still run back to back with one break after the last
+- House breaks: the station ID clip airs in every gap at the end of a show that it fits. It was left out when
+  the gap was less than about half a minute longer than the clip
 
 v1.2.3 (2026-12-16)
 - Guide: the channel numbers in the guide's table are plain text again, as before 1.2.2.

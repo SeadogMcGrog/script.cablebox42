@@ -409,6 +409,19 @@ A task often starts as "implement `briefs\<name>.md`".
   waiting. Nothing waiting = `fingerprint` '' = hashes, plans and `applied.json` exactly as before. `search_pick(bulk=True)`:
   Select all / Clear all act on the names shown. Two channels pinned to one show is the way to test a "second
   channel": unpinned, the clash rule keeps it off one of them.
+- **Between shows** (`briefs\between-shows.md`, 1.2.4): channel key `between` (`"id"` / `"break"`, no key = Off, never in
+  `channels.DEFAULTS`: the hash must not change), used only by `scheduler._between()` = slot 0 and `PROGRAM_TYPES`.
+  Everything hangs on that test, so Off and clocked channels plan as before (`between_ab.py OLD_ZIP`: 0 differ). The break belongs
+  to the programme before it: `_program` adds `_between_after` to the no-clock end and fills with `_between_fill` (no midroll).
+  After a run of shorts it can't be known which one is last, so `_between_before` adds it when the next programme (or off-air,
+  `_offair`) is planned, and moves that block's mark, undo and `_plan_t` along; `_no_programme` starts with it. A pinned slot
+  whose programmes would run into the next fixed start only because of the breaks is planned again without them
+  (`_between_undo`, `_tight`). `cut()` may replace `data["marks"]` / `["undo"]` during planning: never hold on to those lists.
+  **No-clock block starts aren't whole milliseconds, entries are:** `cut()` at a mark could keep the next programme's first entry
+  (`e["s"]` rounded down, below the mark), which then aired in the plan twice. Fixed for `between` channels only (`near`); an Off
+  channel with no clock still does it (26 of 40 cuts with 668a7a0). On air the new one wins (`entry_at`), but `next_block`
+  and `blocks_between` (banner, guide) see the leftover first.
+  `_house_fill` puts the station ID clip first whenever a programme-end gap fits it (clocked house-break channels too).
 - `kodi-addon-checker` rejects `<news>` over 1500 characters. Keep the newest release
   notes there and the full history in `changelog.txt`.
 
@@ -509,6 +522,10 @@ A task often starts as "implement `briefs\<name>.md`".
   Wait for me: `wait_check.py` (offline, any Python: days of airings on a made-up clock, the real scheduler and `wait_tick`);
   rig: `waits` makes two shows of 3-minute episodes, `lineup-wait.json` with `shorts_mode=1`, `wait_rig.py watch CH SHARE`
   watches a share of the next airing in real time and checks every later airing, `wait_rig.py db FILE` Kodi's play counts.
+  Between shows: `between_check.py [FROM-TO]` (offline, any Python: named cases, then random lineups in both modes against the
+  rules; run seed ranges side by side), `between_ab.py OLD_ZIP [FROM-TO]` (offline: the same random lineups by both builds, Off and
+  clocked, entry by entry), `G:/CableBox42/rig/between/real.py OLD_ZIP NEW_ZIP` (in the rig, its Kodi not used: the rig's library
+  from a cached copy, 11 lineups before / after and the pins at 20:00, 21:00 and 22:00 in both modes).
   `shadow_check.py` (Windows or rig) fails on a function whose local variable hides a module it
   uses (the retro14 guide bug: `promos = []` in `fill_guide`).
 - **Fresh start without rebuilding:** `reset-profile` wipes only the Kodi profile and

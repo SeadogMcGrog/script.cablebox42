@@ -107,6 +107,12 @@ GAP_PROMOS = 3
 OFFAIR_PROMOS = 2
 SIGNOFF_CARD_SECS = 25.0    # the built-in "This concludes our broadcast day" card
 BREAK_KINDS = ("retro", "promo", "house", "card", "bump", "ad")
+# Between shows on a channel with no clock (channel key "between", absent: nothing)
+BETWEEN_ID, BETWEEN_BREAK = "id", "break"
+BETWEEN_SECS = 60.0      # the short break
+BETWEEN_CARD = 8.0       # station ID only, no clips: the built-in ID card
+BETWEEN_LEFT = 60.0      # less than this left before a fixed start: the break takes it too
+BETWEEN_RUN = 1800.0     # shorts back to back: one break after the run, or after about this long
 
 
 _PLANNING_CODE = []
@@ -767,7 +773,10 @@ class ChannelSchedule(object):
             self._legacy_rollback(c)         # planned before the update: no undo log
         for p in [p for p, when in st.get("srecent", {}).items() if when >= c]:
             del st["srecent"][p]             # holiday specials that won't air after all
-        ents = [e for e in d["entries"] if e["s"] < c]
+        # entries start on a whole millisecond, a mark on a channel with no clock may not: the entry
+        # that starts at c can read a hair before it, and would stay under the new plan
+        near = c - 0.001 if self._between() else c
+        ents = [e for e in d["entries"] if e["s"] < near]
         # Promos still to air in the breaks kept (the programme on air) may name
         # what was planned after the cut: they're named again from the new plan
         # (_resolve_promos), so a promo never names a show that won't air then.
@@ -782,7 +791,7 @@ class ChannelSchedule(object):
             elif e.get("pr") == "extras":    # a show's own promo clip: back to its card
                 ents[i] = {"s": e["s"], "e": e["e"], "k": "promo"}
         d["entries"] = ents
-        d["blocks"] = [b for b in d["blocks"] if b["s"] < c]
+        d["blocks"] = [b for b in d["blocks"] if b["s"] < near]
         d["marks"] = [m for m in d.get("marks", []) if m < c]
         d["until"] = c
         self._index()
@@ -919,12 +928,13 @@ class ChannelSchedule(object):
         if d["until"] < now + low_water or changed:
             target = now + horizon
             guard = 0
-            marks = d.setdefault("marks", [])
+            self._plan_now, self._tight = now, None
+            d.setdefault("marks", [])
             kind = self.ch.get("type")
             try:
                 while d["until"] < target and guard < 5000:
                     self._plan_t = d["until"]        # bookmarks moved now are undone with this block
-                    marks.append(d["until"])
+                    d["marks"].append(d["until"])    # (a list cut() may have replaced: _between_undo)
                     if kind in ("extras", "musicvideos", "music"):   # their rotation, as it was before this block
                         name = {"extras": "x", "musicvideos": "mv", "music": "mu"}[kind]
                         self._undo("st", name, json.loads(json.dumps(d["state"].get(name))))
@@ -1461,7 +1471,7 @@ class ChannelSchedule(object):
             if end is not None:
                 return end
             pins = not mine
-        rule, _rs, _re = self._rule_at(t) if pins else (None, None, None)
+        rule, rs, _re = self._rule_at(t) if pins else (None, None, None)
         if rule:
             pool = library.resolve(rule["sources"])
             if rule.get("order") == "random":       # e.g. "Movie at 8": don't pick what's on elsewhere
@@ -1471,6 +1481,9 @@ class ChannelSchedule(object):
             self._cont = None
             prog = self._pick_rule(pool, t, rule)
             if prog:
+                again = self._between_undo(t, prog, hard, rs)
+                if again is not None:
+                    return self._block(again)
                 return self._program(t, prog, hard, rule["sources"])
 
         key, sources, offair, until = self._daypart(t)
@@ -1478,7 +1491,7 @@ class ChannelSchedule(object):
             key, sources, offair = "base", ch.get("sources", []), False
         if offair:
             end = until if hard is None else min(until, hard)
-            return self._offair(t, end, until)
+            return self._offair(self._between_before(t, None, end), end, until)
         if ch["type"] == "extras":
             return self._extras_block(t, hard)
         if ch["type"] == "musicvideos":
@@ -1579,8 +1592,18 @@ class ChannelSchedule(object):
         if room is not None and (pool["series"] or pool["singles"]):
             # Nothing short enough before the next pinned show: station break.
             ads, bumps, ids = self._fillers(t)
+            pos = t
+            if self._between():
+                ents = self.data["entries"]
+                if ents and ents[-1].get("k") == "show":     # a run of shorts ended here: its break first
+                    n = self._between_secs(t, ids)
+                    pos = self._between_fill(t, n if hard - t - n >= BETWEEN_LEFT else hard - t, ads, bumps,
+                                             random.Random("%s|%.0f|between" % (ch["id"], t)), True, ids=ids)
+                if self._id_in_gap():
+                    ids = []             # the break after the last show had it
             rng = random.Random("%s|%.0f|gap" % (ch["id"], t))
-            self._breaks(ads)(t, hard - t, ads, bumps, rng, final=True, ids=ids)
+            if pos < hard:
+                self._breaks(ads)(pos, hard - pos, ads, bumps, rng, final=True, ids=ids)
             self._add_block(t, hard, _("Station Break"), "card")
             return hard
         e = t + (slot or 1800)
@@ -1637,6 +1660,8 @@ class ChannelSchedule(object):
         pin or special it comes from; a movie picked by name there matters more than its intro."""
         ch = self.ch
         slot = self.slot
+        between = self._between()
+        t = self._between_before(t, prog, hard)
         rng = random.Random("%s|%.0f" % (ch["id"], t))
         dur = float(prog["dur"])
         ads, bumps, ids = self._fillers(t)
@@ -1661,6 +1686,8 @@ class ChannelSchedule(object):
             nslots = max(1, int(round((end - t) / slot)))
         else:
             end, nslots = t + lead + dur, 1
+            if between:
+                end = round(end + self._between_after(t, end, dur, hard, ids), 3)
         if hard is not None and end > hard:
             end = hard
         if intro and end - t - lead < 60:
@@ -1675,6 +1702,8 @@ class ChannelSchedule(object):
             per = self.cfg.get("breaks_per_slot", 2)
             k = max(0, min(per * nslots * slot // 1800 if slot else per, int(gap // 75) - 1))
         midroll = ch.get("midroll", ch["type"] != "movies")
+        if between:
+            fill, midroll = self._between_fill, False    # its break comes after the show, never inside
         if not midroll:
             k = 0
         # breaks at the episode's chapter marks (act breaks) when its chapters have
@@ -1709,6 +1738,149 @@ class ChannelSchedule(object):
         self._rr_path = None
         self._mark_waiting()
         return end
+
+    # ------------------------------------------------- between shows (no clock)
+    def _between(self):
+        """What airs between two shows on a channel with no clock: BETWEEN_ID (one station ID),
+        BETWEEN_BREAK (a short house break), or "" (back to back; every channel on a clock)."""
+        mode = self.ch.get("between")
+        on = mode in (BETWEEN_ID, BETWEEN_BREAK) and not self.slot and self.ch.get("type") in assign.PROGRAM_TYPES
+        return mode if on else ""
+
+    def _between_clip(self, ids, at, room=None):
+        """The station ID clip after the programme that ends at `at`, the same one on a re-plan;
+        room: another that fits when that one is longer.  None: no clip, or none that short."""
+        def pick(clips):
+            return random.Random("%s|%.0f|between" % (self.ch["id"], at)).choice(clips) if clips else None
+        clip = pick(ids)
+        if clip and room is not None and clip["dur"] > room + 0.001:
+            clip = pick([c for c in ids if c["dur"] <= room + 0.001])
+        return clip
+
+    def _between_secs(self, at, ids):
+        """How long the break after a programme that ends at `at` is, with room for all of it."""
+        if self._between() == BETWEEN_BREAK:
+            return BETWEEN_SECS
+        clip = self._between_clip(ids, at)
+        return float(clip["dur"]) if clip else BETWEEN_CARD
+
+    def _between_after(self, t, end, dur, hard, ids):
+        """Seconds of break after the programme from t to end (dur: its own length).  Shorts run
+        back to back: the break comes after the last one (_between_before), or here when the run
+        has lasted BETWEEN_RUN.  Before a fixed start it shrinks, never the programme, and it
+        takes a rest too short for anything else."""
+        left = None if hard is None else max(0.0, hard - end)
+        n = 0.0
+        if not self._is_tight(t) and (dur > self.short_limit() or end - self._shorts_since(t) >= BETWEEN_RUN):
+            n = self._between_secs(end, ids)
+        return n if left is None or left - n >= BETWEEN_LEFT else left
+
+    def _shorts_since(self, t):
+        """Where the run of shorts that ends at t began (t: none before it)."""
+        for e in reversed(self.data["entries"]):
+            if e.get("k") != "show" or abs(e["e"] - t) > 0.5 or e["e"] - e["s"] > self.short_limit():
+                break
+            t = e["s"]
+        return t
+
+    def _between_before(self, t, prog, hard):
+        """The break still due when prog (None: off-air hours) is next at t: after a run of
+        shorts, and after a show planned before the viewer switched this on.  It belongs to the
+        programme before it.  Not when t is a fixed start (a pin, a special's start or end) or
+        when prog would no longer fit before hard.  Returns prog's start."""
+        ents, blocks = self.data["entries"], self.data["blocks"]
+        if not self._between() or not blocks or not ents or ents[-1].get("k") != "show" or \
+                abs(ents[-1]["e"] - t) > 0.5 or self._is_tight(t):
+            return t
+        limit = self.short_limit()
+        if prog is not None and float(prog["dur"]) <= limit and ents[-1]["e"] - ents[-1]["s"] <= limit:
+            return t                     # the run goes on
+        for fixed in (self._next_fixed(t - 1), self._special_edge(t - 1)):
+            if fixed is not None and abs(fixed - t) < 0.5:
+                return t
+        ads, bumps, ids = self._fillers(t)
+        start = round(t + self._between_secs(t, ids), 3)
+        if hard is not None:
+            need = 60.0
+            if prog is not None:
+                need = float(prog["dur"]) + (self._intro(start, prog) or {"dur": 0.0})["dur"]
+            if start + need > hard - 2:
+                return t
+        rng = random.Random("%s|%.0f|between" % (self.ch["id"], t))
+        self._between_fill(t, start - t, ads, bumps, rng, True, ids=ids)
+        blocks[-1] = dict(blocks[-1], e=round(start, 3))
+        if getattr(self, "_plan_t", None) is not None:
+            # prog's block starts here now: a cut or an undo of it does too
+            self.data["marks"][-1:] = [start]
+            for u in self.data.get("undo", []):
+                if u[0] == self._plan_t:
+                    u[0] = start
+            self._plan_t = start
+        return start
+
+    _tight = None                # (start, end): no breaks between the shows here (_between_undo)
+
+    def _is_tight(self, t):
+        return self._tight is not None and self._tight[0] <= t < self._tight[1]
+
+    def _between_undo(self, t, prog, hard, rs):
+        """A pinned slot (from rs) goes on with prog at t, whatever its length.  When only the breaks
+        since rs make it run into the next fixed start, the slot's shows not on air yet are planned
+        again back to back: a show is never cut off for a break.  Returns where to plan from, else None."""
+        if not self._between() or hard is None or self._is_tight(t):
+            return None
+        first = t                            # the slot's first show (a special may have run into it)
+        for b in reversed(self.data["blocks"]):
+            if b["s"] < rs - 0.5 or b["k"] != "show" or b.get("sp"):
+                break
+            first = b["s"]
+        rs = first
+        over = t + (self._intro(t, prog) or {"dur": 0.0})["dur"] + float(prog["dur"]) - hard
+        spent = sum(e["e"] - e["s"] for e in self.data["entries"]
+                    if e["s"] > rs - 0.5 and e.get("k") != "show" and not e.get("in"))
+        first = min([m for m in self.data["marks"] if m > max(rs - 0.5, self._plan_now)] or [t])
+        if not 0 < over <= spent or first >= t:
+            return None
+        self._tight = (rs, hard)
+        self.cut(self._plan_now, at=first)       # (their bookmarks go back too)
+        self.data["marks"].append(first)
+        self._plan_t = first
+        return first
+
+    def _between_fill(self, pos, length, ads, bumps, rng, final, ids=None, absorb=False):
+        """The break after a show on a channel with no clock.  Station ID only: the clip alone
+        (the built-in ID card without clips); in a longer rest before a fixed start the 'Up next'
+        card as well.  Short break: a house break, or commercials where the channel has them."""
+        end = pos + length
+        if length < 0.5:
+            if length > 0 and self.data["entries"]:
+                self.data["entries"][-1]["e"] = round(end, 3)    # the show holds
+            return end
+        if self._between() == BETWEEN_BREAK:
+            return (self._fill if ads else self._house_fill)(pos, length, ads, bumps, rng, final, ids=ids)
+        clip = self._between_clip(ids, pos, length)
+        if clip is None and not ids:
+            n = BETWEEN_CARD if length - BETWEEN_CARD >= self.CARD_MIN else length
+            self._add(pos, pos + n, "card", sub="id")
+            pos += n
+        elif clip is not None and length - clip["dur"] < 0.5:
+            self._add(pos, end, "bump", p=clip["path"], o=0)
+            pos = end
+        return self._fill(pos, end - pos, [], [], rng, final, ids=[clip] if clip else None) if pos < end else end
+
+    def _id_in_gap(self):
+        """True when the gap being planned has had a station ID clip: in the break after the
+        programme before it (whose clips are the ones that programme's start gives)."""
+        ents, blocks = self.data["entries"], self.data["blocks"]
+        if not blocks:
+            return False
+        ids = set(c["path"] for c in self._fillers(blocks[-1]["s"])[2])
+        for e in reversed(ents):
+            if e.get("k") not in BREAK_KINDS:
+                break
+            if e.get("k") == "bump" and e.get("p") in ids:
+                return True
+        return False
 
     _intro_blk = None            # the special's block being planned (its own intro folder)
 

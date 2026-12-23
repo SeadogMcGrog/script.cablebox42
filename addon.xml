@@ -13,6 +13,7 @@
         <disclaimer lang="en_GB">Plays only media from your own Kodi library and folders. The optional weather channel uses Kodi's weather service or, if you enter a location, fetches forecasts (and nearby cities' temperatures) from open-meteo.com. Map data: Natural Earth (public domain).</disclaimer>
         <news>1.2.4
 - New: Wait for me, a show moves on only once you've watched it (Settings > Channels; off by default)
+- New: Between shows, a station ID or a short break on channels with no clock (off by default)
 - Fixed: number keys no longer bring up Kodi's seek bar, and work when a keymap maps them to something else
 - Fixed: a channel number tunes as soon as it is complete, no third digit
 1.2.3
