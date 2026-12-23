@@ -775,7 +775,7 @@ class ChannelSchedule(object):
             del st["srecent"][p]             # holiday specials that won't air after all
         # entries start on a whole millisecond, a mark on a channel with no clock may not: the entry
         # that starts at c can read a hair before it, and would stay under the new plan
-        near = c - 0.001 if self._between() else c
+        near = c - 0.001
         ents = [e for e in d["entries"] if e["s"] < near]
         # Promos still to air in the breaks kept (the programme on air) may name
         # what was planned after the cut: they're named again from the new plan

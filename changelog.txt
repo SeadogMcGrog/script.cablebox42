@@ -25,6 +25,9 @@ v1.2.4 (2026-12-19)
   show is cut short for a break, and shorts (12 minutes or less) still run back to back with one break after the last
 - House breaks: the station ID clip airs in every gap at the end of a show that it fits. It was left out when
   the gap was less than about half a minute longer than the clip
+- Channels with no clock: after a refresh or a change to the channel, the next programme's old entry could stay in the
+  schedule under the new one, so the guide showed two programmes at one time and "next" could name a show that wasn't
+  going to air
 
 v1.2.3 (2026-12-16)
 - Guide: the channel numbers in the guide's table are plain text again, as before 1.2.2.

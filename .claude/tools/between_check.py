@@ -1,5 +1,5 @@
 """Between shows (briefs/between-shows.md), offline (any Python): a made-up library, the real scheduler.
-Named cases first, then random lineups (pins, off-air hours, specials, shorts, clip lengths) in both modes,
+Named cases first, then random lineups (pins, off-air hours, specials, shorts, clip lengths) Off and in both modes,
 every plan checked against the rules.      python .claude/tools/between_check.py [FROM-TO] [-v]
 FROM-TO: only the random lineups of those seeds, so several can run side by side (100 take about half a minute).
 
@@ -220,7 +220,7 @@ def problems(s, off=None):
         if any(e["k"] == "offair" for e in mid):
             run = 0.0
             continue
-        if n > 1:
+        if n > 1 and mode:
             out.append("%d IDs in the gap at %s" % (n, hms(a["e"])))
         if mode and length < 0.01 and not fixed(s, b["s"]) and not (la <= short and full(b) <= short) and \
                 not tight(s, b["s"]):
@@ -277,9 +277,9 @@ def same_again(s, rng):
         return [(b["s"], b["e"], b["t"], b.get("lb")) for b in s.data["blocks"]] + \
                [(e["s"], e["e"], e.get("p")) for e in s.data["entries"] if e["k"] == "show" or is_id(e)]
 
-    def marks():
-        return json.dumps([s.data["state"]["last"], [(k, d["last"]) for k, d in sorted(bookmarks._load()["shows"].items())]],
-                          sort_keys=True)
+    def marks():                             # (put back to None: from its first episode, the same as no bookmark)
+        shared = dict((k, d["last"]) for k, d in bookmarks._load()["shows"].items() if d["last"])
+        return json.dumps([s.data["state"]["last"], shared], sort_keys=True)
     until, was = s.data["until"], programmes()
     m = rng.choice([m for m in s.data["marks"] if m > T0 + 60])
     before = next((b for b in s.data["blocks"] if abs(b["e"] - m) < 0.0015), None)
@@ -518,7 +518,7 @@ def main():
     fails, again, count = [], [], 0
     for seed in range(*(int(n) for n in part or (0, 100))):
         r, kw = lineup(seed)
-        for mode in ("id", "break"):
+        for mode in (None, "id", "break"):
             s = plan(mode, **kw)
             count += 1
             fails += ["seed %d %s: %s" % (seed, mode, p) for p in problems(s)[:2]]

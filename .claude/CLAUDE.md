@@ -418,9 +418,10 @@ A task often starts as "implement `briefs\<name>.md`".
   whose programmes would run into the next fixed start only because of the breaks is planned again without them
   (`_between_undo`, `_tight`). `cut()` may replace `data["marks"]` / `["undo"]` during planning: never hold on to those lists.
   **No-clock block starts aren't whole milliseconds, entries are:** `cut()` at a mark could keep the next programme's first entry
-  (`e["s"]` rounded down, below the mark), which then aired in the plan twice. Fixed for `between` channels only (`near`); an Off
-  channel with no clock still does it (26 of 40 cuts with 668a7a0). On air the new one wins (`entry_at`), but `next_block`
-  and `blocks_between` (banner, guide) see the leftover first.
+  and block (`e["s"]` rounded to a hair below the mark), under the new plan: `entry_at` found the new one, `next_block` and
+  `blocks_between` (banner, guide) the leftover first. Compare with `near` (c less a millisecond), never `e["s"] < c`. Builds up to
+  668a7a0: 1 refresh in 6 with lengths to a hundredth (files CableBox measured), none with whole seconds (Kodi's library, and so
+  the rig's: `real.py`'s `-hundredths` cases). `between_ab.py` counts them.
   `_house_fill` puts the station ID clip first whenever a programme-end gap fits it (clocked house-break channels too).
 - `kodi-addon-checker` rejects `<news>` over 1500 characters. Keep the newest release
   notes there and the full history in `changelog.txt`.
@@ -524,7 +525,7 @@ A task often starts as "implement `briefs\<name>.md`".
   watches a share of the next airing in real time and checks every later airing, `wait_rig.py db FILE` Kodi's play counts.
   Between shows: `between_check.py [FROM-TO]` (offline, any Python: named cases, then random lineups in both modes against the
   rules; run seed ranges side by side), `between_ab.py OLD_ZIP [FROM-TO]` (offline: the same random lineups by both builds, Off and
-  clocked, entry by entry), `G:/CableBox42/rig/between/real.py OLD_ZIP NEW_ZIP` (in the rig, its Kodi not used: the rig's library
+  clocked, entry by entry, fresh and after a refresh or a change), `G:/CableBox42/rig/between/real.py OLD_ZIP NEW_ZIP` (in the rig, its Kodi not used: the rig's library
   from a cached copy, 11 lineups before / after and the pins at 20:00, 21:00 and 22:00 in both modes).
   `shadow_check.py` (Windows or rig) fails on a function whose local variable hides a module it
   uses (the retro14 guide bug: `promos = []` in `fill_guide`).
