@@ -571,6 +571,86 @@
    "lineup": "shuffle",
    "slot": 30,
    "callsign": "ORD"
+  },
+  {
+   "id": "room0025",
+   "number": 25,
+   "name": "Chosen Film",
+   "type": "movies",
+   "sources": [
+    {
+     "type": "folder",
+     "path": "/root/library/films/",
+     "mode": "random"
+    }
+   ],
+   "dayparts": [],
+   "offair": [],
+   "slots": [
+    {
+     "id": "p0100",
+     "start": "01:00",
+     "minutes": 26,
+     "days": "all",
+     "sources": [
+      {
+       "type": "movie",
+       "value": [
+        "The Long Field"
+       ]
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p0126",
+     "start": "01:26",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Cheers"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p0400",
+     "start": "04:00",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "movie",
+       "value": [
+        "The Long Field"
+       ]
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "p0430",
+     "start": "04:30",
+     "minutes": 30,
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Cheers"
+      }
+     ],
+     "order": "inorder"
+    }
+   ],
+   "commercials": true,
+   "midroll": false,
+   "bumps": false,
+   "lineup": "shuffle",
+   "slot": 30,
+   "callsign": "CHS",
+   "intro_path": "/root/library/intros90/"
   }
  ]
 }

@@ -1202,7 +1202,7 @@ class ChannelSchedule(object):
         self._intro_blk = blk                # its own intro folder, if it has one
         try:
             prog = self._pick_special(sp, blk, pool, t, s0, hard - t - 2)
-            end = self._program(t, prog, hard) if prog else None
+            end = self._program(t, prog, hard, blk.get("sources")) if prog else None
         finally:
             self._intro_blk = None
         if prog is None and self._sp_spent:
@@ -1231,7 +1231,8 @@ class ChannelSchedule(object):
         does).  'continue' / 'first': each show in order from its own bookmark
         ('event:<id>|tv:<title>'), several shows in turn; 'first' starts them over on
         each new date.  'random': any episode or movie, none again until half have aired.
-        A movie's intro needs room too (_fits), except one picked by name: it airs as before."""
+        A movie's intro needs room too (_fits), except one picked by name: it airs without the
+        intro then (_program)."""
         rid = "event:%s" % sp["id"]
         series, singles = pool["series"], pool["singles"]
         st = self.data["state"]
@@ -1326,17 +1327,23 @@ class ChannelSchedule(object):
         special has no longer movie at all."""
         thr = self.short_limit()
         long_ = [i for i in singles if float(i.get("dur") or 0) > thr]
-        named = set()
         if not long_:
-            return singles, [], named
-        for src in blk.get("sources") or ():
-            if isinstance(src, dict) and src.get("type") == "movie":
-                try:
-                    named |= set(i["path"] for i in library.resolve([src])["singles"])
-                except Exception:
-                    pass
+            return singles, [], set()
+        named = self._named_movies(blk.get("sources"))
         feats = [i for i in singles if float(i.get("dur") or 0) > thr or i["path"] in named]
         return feats, [i for i in singles if not (float(i.get("dur") or 0) > thr or i["path"] in named)], named
+
+    @staticmethod
+    def _named_movies(sources):
+        """The paths of the movies picked by name (Specific movies) in a pin's or special's sources."""
+        out = set()
+        for src in sources or ():
+            if isinstance(src, dict) and src.get("type") == "movie":
+                try:
+                    out |= set(i["path"] for i in library.resolve([src])["singles"])
+                except Exception:
+                    pass
+        return out
 
     def _clash_free(self, pool, t):
         """Drop titles that would be on another channel at the same time."""
@@ -1464,7 +1471,7 @@ class ChannelSchedule(object):
             self._cont = None
             prog = self._pick_rule(pool, t, rule)
             if prog:
-                return self._program(t, prog, hard)
+                return self._program(t, prog, hard, rule["sources"])
 
         key, sources, offair, until = self._daypart(t)
         if offair and not pins:          # the rest of a special's hours: on the air
@@ -1624,9 +1631,10 @@ class ChannelSchedule(object):
         self._add_block(t, end, _("Off the Air"), "offair")
         return end
 
-    def _program(self, t, prog, hard):
+    def _program(self, t, prog, hard, chosen=None):
         """Lay one programme out with commercial breaks, ending on a slot
-        boundary and never running into the next pinned slot."""
+        boundary and never running into the next pinned slot.  chosen: the sources of the
+        pin or special it comes from; a movie picked by name there matters more than its intro."""
         ch = self.ch
         slot = self.slot
         rng = random.Random("%s|%.0f" % (ch["id"], t))
@@ -1642,6 +1650,11 @@ class ChannelSchedule(object):
         # a movie on a channel with an intro folder: the intro opens the slot and the
         # movie follows it; its length is part of the programme (the break after is shorter)
         intro = self._intro(t, prog)
+        if intro and hard is not None and dur + intro["dur"] > hard - t - 2 \
+                and prog["path"] in self._named_movies(chosen):
+            log("intro skipped for room: %s, %s, %s" % (
+                ch.get("name"), prog["title"], time.strftime("%a %H:%M", time.localtime(t))), level=xbmc.LOGINFO)
+            intro = None
         lead = intro["dur"] if intro else 0.0
         if slot:
             end = ceil_slot(t + lead + dur + 2, slot)

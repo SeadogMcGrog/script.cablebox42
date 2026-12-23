@@ -889,10 +889,13 @@ picked at random each time; the movie follows with no gap. Episodes and shorts
 - **The intro is part of the movie's slot.** The slot starts on the clock with
   the intro, so the break *after* the movie is shorter by the intro's length.
   A movie that no longer fits its slot runs over into the next one, as long
-  movies always do; the intro is never left out to make it fit. Before a pinned
-  show, or a special's start or end, only a movie that fits together with its
-  intro is picked, so it plays to its end. A movie you pinned or picked by name
-  for a special airs where you put it, and is cut off if the time runs out.
+  movies always do. Before a pinned show, or a special's start or end, only a
+  movie that fits together with its intro is picked, so it plays to its end. A
+  movie you picked by name (*Specific movies*), for a pinned slot or a special,
+  airs where you put it: without the intro when there's no room for both, and
+  cut off only if the movie alone is too long. A pinned slot that picks a movie
+  itself (a genre, a folder) keeps the intro, and the movie is cut off if the
+  time runs out.
 - **The guide, *What's on now* and the banner show the movie** from the slot's
   start; the intro is never listed. Tuning in during the intro joins it partway.
 - **Marathons and holidays** (Holidays and specials) can have intros of their

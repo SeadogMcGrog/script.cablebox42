@@ -11,15 +11,20 @@ half-hour slots.  A fits 30 minutes alone but not with a 60 s intro, B does.
   20  60 s intros; an episode pinned at every half past until noon, then at every even hour: gaps of 30 and 90 min
   21  the same without intros: A does air in 30 minutes (and ab.sh against the build before: 0 entries differ)
   22  no intros of its own; a special with 60 s intros in four separate half hours, in random order
-  23  a special of 26 minutes with one 1500 s movie picked by name and a 90 s intro: cut off, as it always was
-  24  a special with 60 s intros, 01:00-03:00, its movies in order"""
+  23  a special of 26 minutes with one 1500 s movie picked by name and a 90 s intro: whole, without the intro
+  24  a special with 60 s intros, 01:00-03:00, its movies in order
+  25  90 s intros; that 1500 s movie pinned by name at 01:00 with a pin at 01:26 (fits only without its intro),
+      and at 04:00 with a pin at 04:30 (fits with it)
+
+CB42_DATA and CB42_LOG: another profile's addon_data folder and log (a plan made aside, Kodi not touched)."""
 import json
 import os
 import subprocess
 import sys
 import time
 
-DATA = "/root/.kodi/userdata/addon_data/script.cablebox42"
+DATA = os.environ.get("CB42_DATA", "/root/.kodi/userdata/addon_data/script.cablebox42")
+LOG = os.environ.get("CB42_LOG", "/root/.kodi/temp/kodi.log")
 CAL, KEPT = DATA + "/calendar.json", "/root/test/calendar.before"
 FILMS = "/root/library/films/"
 A, B = FILMS + "Long_Way_Round.mp4", FILMS + "Night_Train.mp4"
@@ -128,7 +133,20 @@ def main():
                   n, hours, len(films), "".join("; " + x for x in short(films))))
         check(not short(plans[n]), "(d) %d: nothing else cut off" % n)
     named = [r for r in plans[23] if r["sp"]]
-    check(len(named) == 1 and len(short(named)) == 1, "23: a movie picked by name airs as before: %s" % "; ".join(short(named)))
+    check(len(named) == 1 and not named[0]["intro"] and not short(named),
+          "(e) 23: a special's movie picked by name, no room for its intro: whole, without it%s" % (
+              "".join("; " + x for x in short(named))))
+    chosen = dict((at(r["s"])[4:], r) for r in plans[25] if at(r["s"])[4:] in ("01:00", "04:00"))
+    tight, wide = chosen.get("01:00"), chosen.get("04:00")
+    check(tight and tight["movie"] and not tight["intro"] and not short([tight]),
+          "(e) 25: a pinned movie that fits only without its intro: whole, without it%s" % (
+              "".join("; " + x for x in short([tight] if tight else []))))
+    check(wide and wide["movie"] and (wide["intro"] or "").startswith("/root/library/intros90/") and not short([wide]),
+          "(e) 25: the same movie pinned with room: its intro, and whole")
+    said = [x for x in open(LOG, encoding="utf-8", errors="replace") if "intro skipped for room" in x]
+    check(all(any(n in x and "The Long Field" in x for x in said) for n in ("Named Film", "Chosen Film"))
+          and not [x for x in said if "Named Film" not in x and "Chosen Film" not in x],
+          "(e) the log names both, and no movie CableBox picked itself (%d lines)" % len(said))
     print("PASS" if not bad else "FAIL")
     return 1 if bad else 0
 

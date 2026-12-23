@@ -16,8 +16,8 @@ v1.2.4 (2026-12-19)
   neither read nor changed. Marathons, holidays and specials air as you planned them, and a show that waits has no
   summer reruns. The list is saved in the add-on's profile and kept while the setting is None or All shows
 - Intros before movies: a movie before a pinned show or a special's start or end no longer loses its last seconds to its
-  intro. Only a movie that fits together with its intro airs there, the others air another time. A movie you pinned or
-  picked by name for a special still airs where you put it
+  intro. Only a movie that fits together with its intro airs there, the others air another time. A movie you picked by
+  name for a pinned slot or a special still airs where you put it, without the intro when there's no room for both
 
 v1.2.3 (2026-12-16)
 - Guide: the channel numbers in the guide's table are plain text again, as before 1.2.2.
