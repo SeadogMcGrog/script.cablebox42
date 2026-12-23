@@ -2391,6 +2391,19 @@ class ChannelSchedule(object):
             if fit:
                 bump = rng.choice(fit)
                 break
+        fit = [x for x in ids or [] if x["dur"] <= length] if final else []
+        if fit and (bump is None or bump not in ids):
+            # the station ID first, whenever the gap fits it: the house ads get what it leaves,
+            # and a rest too short for them is the 'Up next' card's
+            bump = rng.choice(fit)
+            rest = length - bump["dur"]
+            upnext = min(UPNEXT_MAX, max(UPNEXT_MIN, rest - HOUSE_MAX))
+            if rest - upnext < HOUSE_FINAL_MIN:
+                self._add(pos, pos + bump["dur"], "bump", p=bump["path"], o=0)
+                if rest >= 0.5:
+                    self._add(pos + bump["dur"], end, "card", sub="next")
+                self.data["entries"][-1]["e"] = round(end, 3)    # under half a second: the clip holds
+                return end
         house = length - upnext - (bump["dur"] if bump else 0)
         last = None
         if final and house > GAP_SPLIT:
