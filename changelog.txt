@@ -1,3 +1,34 @@
+v1.2.4 (2026-12-19)
+- Number keys (Discussion #32): typing a channel number no longer brings up Kodi's seek bar or sets a time to jump
+  to (OK right after a number could jump the programme there). Number keys enter a channel number whatever a keymap
+  (Keymap Editor) maps them to, except Play/Pause (Kodi doesn't say which key that was); your keymap and Kodi's
+  settings are not changed. If a keymap puts another Kodi action on a number key, such as a seek, Kodi still carries
+  that out too. With captions on, a remote whose keys send JumpSMS can still show the bar for a moment on 0 or 1
+- A channel number is tuned as soon as no longer number could be a channel: with channels up to 99 there is never a
+  third digit, and the next key starts a new number
+- Wait for me (asked for by Blue01 on the Kodi forum): a show goes on to its next episode only after you've watched
+  the one that aired. Settings > Channels > Wait for me: None (the default, as before), Shows on my list, or All shows.
+  The list is Channel manager > Shows that wait for me (with Select all and Clear all), or Menu > Wait for me on '...'
+  and Stop waiting for '...' on the TV. A show that waits keeps its slots; until you've watched the episode, every
+  airing shows it again, on every channel and in pinned slots too. How much counts as watched: Half or Most (about 90%) of the
+  programme on your screen, breaks not counted. Once watched, airings already planned switch to the next episode and
+  nothing else in the plan moves. Only what you watch on CableBox counts; Kodi's watched marks and resume points are
+  neither read nor changed. Marathons, holidays and specials air as you planned them, and a show that waits has no
+  summer reruns. The list is saved in the add-on's profile and kept while the setting is None or All shows
+- Intros before movies: a movie before a pinned show or a special's start or end no longer loses its last seconds to its
+  intro. Only a movie that fits together with its intro airs there, the others air another time. A movie you picked by
+  name for a pinned slot or a special still airs where you put it, without the intro when there's no room for both
+- Between shows (Discussion #33): a channel with no clock can air something after each show. Channel manager > channel >
+  Schedule > Between shows: Off (the default, back to back as before), Station ID only (one of the channel's ID clips, or
+  the built-in station ID card for 8 seconds when it has none) or Short break (about a minute: house ads, a promo, the
+  station ID, Up next; or your commercials where the channel has them). Pinned shows and specials still start on time, no
+  show is cut short for a break, and shorts (12 minutes or less) still run back to back with one break after the last
+- House breaks: the station ID clip airs in every gap at the end of a show that it fits. It was left out when
+  the gap was less than about half a minute longer than the clip
+- Channels with no clock: after a refresh or a change to the channel, the next programme's old entry could stay in the
+  schedule under the new one, so the guide showed two programmes at one time and "next" could name a show that wasn't
+  going to air
+
 v1.2.3 (2026-12-16)
 - Guide: the channel numbers in the guide's table are plain text again, as before 1.2.2.
   The number styles are for the number on the TV screen only (steady, above the CRT effect)

@@ -1,0 +1,1441 @@
+{
+ "version": 2,
+ "channels": [
+  {
+   "id": "guide002",
+   "number": 2,
+   "name": "TV Guide",
+   "type": "guide",
+   "sources": [],
+   "dayparts": [],
+   "slots": [],
+   "commercials": false,
+   "midroll": false,
+   "bumps": false,
+   "lineup": "shuffle",
+   "slot": 30,
+   "callsign": "TG",
+   "offair": []
+  },
+  {
+   "id": "keys0003",
+   "number": 3,
+   "name": "Keystone",
+   "type": "network",
+   "sources": [
+    {
+     "type": "tvgenre",
+     "value": "Comedy"
+    },
+    {
+     "type": "tvgenre",
+     "value": "Science Fiction"
+    }
+   ],
+   "dayparts": [],
+   "slots": [
+    {
+     "id": "wr1",
+     "start": "20:00",
+     "end": "20:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Seinfeld"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr2",
+     "start": "02:00",
+     "end": "02:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Cheers"
+      }
+     ],
+     "order": "inorder"
+    }
+   ],
+   "commercials": true,
+   "callsign": "KEY",
+   "offair": []
+  },
+  {
+   "id": "beac0004",
+   "number": 4,
+   "name": "Beacon",
+   "type": "network",
+   "sources": [
+    {
+     "type": "tvgenre",
+     "value": "Comedy"
+    }
+   ],
+   "dayparts": [],
+   "slots": [
+    {
+     "id": "wr3",
+     "start": "21:00",
+     "end": "21:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Seinfeld"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr4",
+     "start": "03:00",
+     "end": "03:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Cheers"
+      }
+     ],
+     "order": "inorder"
+    }
+   ],
+   "commercials": true,
+   "callsign": "BCN",
+   "offair": []
+  },
+  {
+   "id": "film0006",
+   "number": 6,
+   "name": "Drama Movies",
+   "type": "movies",
+   "sources": [
+    {
+     "type": "movies",
+     "genre": "Drama"
+    }
+   ],
+   "dayparts": [],
+   "slots": [],
+   "commercials": true,
+   "midroll": false,
+   "bumps": false,
+   "lineup": "shuffle",
+   "slot": 30,
+   "callsign": "DRM",
+   "offair": []
+  },
+  {
+   "type": "network",
+   "dayparts": [],
+   "offair": [],
+   "slots": [
+    {
+     "id": "xwr000",
+     "start": "00:00",
+     "end": "00:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr0030",
+     "start": "00:30",
+     "end": "01:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr010",
+     "start": "01:00",
+     "end": "01:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr0130",
+     "start": "01:30",
+     "end": "02:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr020",
+     "start": "02:00",
+     "end": "02:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr0230",
+     "start": "02:30",
+     "end": "03:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr030",
+     "start": "03:00",
+     "end": "03:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr0330",
+     "start": "03:30",
+     "end": "04:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr040",
+     "start": "04:00",
+     "end": "04:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr0430",
+     "start": "04:30",
+     "end": "05:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr050",
+     "start": "05:00",
+     "end": "05:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr0530",
+     "start": "05:30",
+     "end": "06:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr060",
+     "start": "06:00",
+     "end": "06:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr0630",
+     "start": "06:30",
+     "end": "07:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr070",
+     "start": "07:00",
+     "end": "07:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr0730",
+     "start": "07:30",
+     "end": "08:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr080",
+     "start": "08:00",
+     "end": "08:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr0830",
+     "start": "08:30",
+     "end": "09:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr090",
+     "start": "09:00",
+     "end": "09:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr0930",
+     "start": "09:30",
+     "end": "10:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr100",
+     "start": "10:00",
+     "end": "10:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr1030",
+     "start": "10:30",
+     "end": "11:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr110",
+     "start": "11:00",
+     "end": "11:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr1130",
+     "start": "11:30",
+     "end": "12:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr120",
+     "start": "12:00",
+     "end": "12:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr1230",
+     "start": "12:30",
+     "end": "13:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr130",
+     "start": "13:00",
+     "end": "13:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr1330",
+     "start": "13:30",
+     "end": "14:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr140",
+     "start": "14:00",
+     "end": "14:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr1430",
+     "start": "14:30",
+     "end": "15:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr150",
+     "start": "15:00",
+     "end": "15:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr1530",
+     "start": "15:30",
+     "end": "16:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr160",
+     "start": "16:00",
+     "end": "16:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr1630",
+     "start": "16:30",
+     "end": "17:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr170",
+     "start": "17:00",
+     "end": "17:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr1730",
+     "start": "17:30",
+     "end": "18:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr180",
+     "start": "18:00",
+     "end": "18:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr1830",
+     "start": "18:30",
+     "end": "19:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr190",
+     "start": "19:00",
+     "end": "19:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr1930",
+     "start": "19:30",
+     "end": "20:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr200",
+     "start": "20:00",
+     "end": "20:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr2030",
+     "start": "20:30",
+     "end": "21:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr210",
+     "start": "21:00",
+     "end": "21:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr2130",
+     "start": "21:30",
+     "end": "22:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr220",
+     "start": "22:00",
+     "end": "22:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr2230",
+     "start": "22:30",
+     "end": "23:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr230",
+     "start": "23:00",
+     "end": "23:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "xwr2330",
+     "start": "23:30",
+     "end": "00:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    }
+   ],
+   "commercials": true,
+   "bumps": false,
+   "slot": 5,
+   "id": "wait0010",
+   "number": 10,
+   "name": "Waitline",
+   "sources": [
+    {
+     "type": "tvshow",
+     "value": "Wait Show"
+    }
+   ],
+   "callsign": "WAIT"
+  },
+  {
+   "type": "network",
+   "dayparts": [],
+   "offair": [],
+   "slots": [
+    {
+     "id": "wr000",
+     "start": "00:00",
+     "end": "00:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr0030",
+     "start": "00:30",
+     "end": "01:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr010",
+     "start": "01:00",
+     "end": "01:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr0130",
+     "start": "01:30",
+     "end": "02:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr020",
+     "start": "02:00",
+     "end": "02:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr0230",
+     "start": "02:30",
+     "end": "03:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr030",
+     "start": "03:00",
+     "end": "03:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr0330",
+     "start": "03:30",
+     "end": "04:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr040",
+     "start": "04:00",
+     "end": "04:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr0430",
+     "start": "04:30",
+     "end": "05:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr050",
+     "start": "05:00",
+     "end": "05:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr0530",
+     "start": "05:30",
+     "end": "06:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr060",
+     "start": "06:00",
+     "end": "06:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr0630",
+     "start": "06:30",
+     "end": "07:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr070",
+     "start": "07:00",
+     "end": "07:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr0730",
+     "start": "07:30",
+     "end": "08:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr080",
+     "start": "08:00",
+     "end": "08:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr0830",
+     "start": "08:30",
+     "end": "09:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr090",
+     "start": "09:00",
+     "end": "09:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr0930",
+     "start": "09:30",
+     "end": "10:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr100",
+     "start": "10:00",
+     "end": "10:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr1030",
+     "start": "10:30",
+     "end": "11:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr110",
+     "start": "11:00",
+     "end": "11:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr1130",
+     "start": "11:30",
+     "end": "12:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr120",
+     "start": "12:00",
+     "end": "12:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr1230",
+     "start": "12:30",
+     "end": "13:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr130",
+     "start": "13:00",
+     "end": "13:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr1330",
+     "start": "13:30",
+     "end": "14:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr140",
+     "start": "14:00",
+     "end": "14:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr1430",
+     "start": "14:30",
+     "end": "15:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr150",
+     "start": "15:00",
+     "end": "15:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr1530",
+     "start": "15:30",
+     "end": "16:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr160",
+     "start": "16:00",
+     "end": "16:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr1630",
+     "start": "16:30",
+     "end": "17:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr170",
+     "start": "17:00",
+     "end": "17:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr1730",
+     "start": "17:30",
+     "end": "18:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr180",
+     "start": "18:00",
+     "end": "18:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr1830",
+     "start": "18:30",
+     "end": "19:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr190",
+     "start": "19:00",
+     "end": "19:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr1930",
+     "start": "19:30",
+     "end": "20:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr200",
+     "start": "20:00",
+     "end": "20:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr2030",
+     "start": "20:30",
+     "end": "21:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr210",
+     "start": "21:00",
+     "end": "21:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr2130",
+     "start": "21:30",
+     "end": "22:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr220",
+     "start": "22:00",
+     "end": "22:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr2230",
+     "start": "22:30",
+     "end": "23:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr230",
+     "start": "23:00",
+     "end": "23:30",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    },
+    {
+     "id": "wr2330",
+     "start": "23:30",
+     "end": "00:00",
+     "days": "all",
+     "sources": [
+      {
+       "type": "tvshow",
+       "value": "Wait Show"
+      }
+     ],
+     "order": "inorder"
+    }
+   ],
+   "commercials": true,
+   "bumps": false,
+   "slot": 5,
+   "id": "wait0011",
+   "number": 11,
+   "name": "Second Wait",
+   "sources": [
+    {
+     "type": "tvshow",
+     "value": "Plain Show"
+    }
+   ],
+   "callsign": "WTWO"
+  },
+  {
+   "type": "network",
+   "dayparts": [],
+   "offair": [],
+   "slots": [],
+   "commercials": true,
+   "bumps": false,
+   "slot": 5,
+   "id": "plan0012",
+   "number": 12,
+   "name": "Plainline",
+   "sources": [
+    {
+     "type": "tvshow",
+     "value": "Plain Show"
+    }
+   ],
+   "callsign": "PLN"
+  }
+ ]
+}

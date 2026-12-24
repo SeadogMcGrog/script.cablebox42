@@ -608,7 +608,7 @@ class Planner(xbmcgui.WindowXMLDialog):
         """This pinned slot's series from the first episode again, from the end of
         what's on air (the slot keeps its own bookmark; other airings of the show
         are not affected)."""
-        from . import scheduler
+        from . import bookmarks, scheduler, waiting
         lineup = scheduler.Lineup(K.schedule_cfg())
         ch = next((c for c in lineup.channels if c["id"] == self.ch["id"]), None)
         if ch is None:
@@ -616,6 +616,9 @@ class Planner(xbmcgui.WindowXMLDialog):
         s = lineup.schedule(ch, ensure=False)
         with lineup.lock:
             s.cut()                          # first: the cut puts back what the plan moved
+            for ser in library.resolve(rule.get("sources") or [])["series"]:
+                if waiting.waits(ser["key"], lineup.cfg):    # a show that waits has one place, this slot's too
+                    bookmarks.put(ser["key"], None)
             rid = "rule:%s" % rule.get("id", "")
             st = s.data["state"]
             st["last"] = dict((k, v) for k, v in st.get("last", {}).items() if not k.startswith(rid))

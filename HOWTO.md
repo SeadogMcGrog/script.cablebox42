@@ -265,7 +265,7 @@ Main menu → **Watch TV** (picks up on the channel you last watched).
 | Button | What it does |
 |---|---|
 | **CH+ / CH−**, **Up / Down**, **Page Up / Down** | Change channel, with a burst of static |
-| **Number keys** | Go straight to a channel ("CH 1_" while you type) |
+| **Number keys** | Go straight to a channel ("CH 1_" while you type; it tunes as soon as no longer number could be one of your channels) |
 | **Left** | Last channel — flip back and forth |
 | **Right** | What's on now: every channel and its current show; pick one to tune there |
 | **OK / Info** | Show or hide the channel banner |
@@ -308,6 +308,15 @@ straight away (bring it back in the channel's *What's on this channel* list).
 *Never air '…' anywhere* in the same menu keeps it off every channel's automatic programming.
 The list is in *Channel manager → Shows that never air* (also *Settings → Channels*); untick a show there to
 bring it back. A pinned planner slot or a marathon you set yourself still airs it.
+
+**"I keep missing episodes of this one":** while it's on, Menu → *Wait for me on
+'…'*. From then on the show moves on to its next episode only after you've
+watched one: more than half of it on screen (*Settings → Channels → How much counts as
+watched* can make that *Most*). Until then every airing shows the same episode
+again, on every channel and in pinned slots. To pick several shows at once, use
+*Channel manager → Shows that wait for me*, then set *Settings → Channels → Wait for me* to *Shows on my
+list* (CableBox offers to when it's off). *Stop waiting for '…'* in the TV menu
+takes a show off again. *Wait for me: All shows* makes every TV show wait.
 
 ---
 
@@ -445,6 +454,7 @@ as you go.
 | Off-air hours | When this channel signs off |
 | Lineup style | *Same show same time every day*, or *Shuffle* |
 | Programs start on | :00 and :30, the hour, every 15 minutes, or no clock |
+| Between shows | Only with *no clock*: nothing, a station ID, or a short break after each show ([section 14](#a-station-id-or-a-short-break-between-shows-no-clock)) |
 
 **Also**
 
@@ -866,10 +876,33 @@ page) works around a Kodi 21 quirk.
 
 **Getting breaks to fit:** a few dozen clips of mixed lengths (15, 30, 60
 seconds) fill breaks almost exactly. Without commercials, breaks show an *Up
-next* card. Station IDs play between programmes, right before the next show.
+next* card. Station IDs play between programmes, right before the next show. On
+a channel with no clock, switch on *Between shows* to see them (below).
 
 **Clips that won't read** can usually be fixed by remuxing to `.mp4` or `.mkv`
 (no re-encode needed).
+
+**Making your own clips:** save them as H.264, 1080p or lower. A small box such
+as a Raspberry Pi 3B+ plays those smoothly.
+
+### A station ID or a short break between shows (no clock)
+
+A channel with *Programs start on: no clock* plays its shows back to back, so
+your station IDs have no place to air. To give them one:
+
+1. *Channel manager → the channel → Schedule →* **Between shows**.
+2. Pick one:
+   - **Station ID only**: one of your ID clips after each show (the built-in
+     station ID card for 8 seconds if the channel has none).
+   - **Short break (about a minute)**: a retro ad or two, a promo, your station
+     ID and *Up next*. A channel with commercials plays those instead.
+3. Leave the Channel manager. The show that's on stays on; the breaks start
+   after it.
+
+Pinned shows still start on time: the break before one is made to fit. Cartoons
+and other shorts (12 minutes or less) still run back to back, with one break
+after the last. The row isn't there on a channel that's on a clock, which has
+breaks already.
 
 ### Intros before movies
 

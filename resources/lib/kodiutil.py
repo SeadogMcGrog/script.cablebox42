@@ -300,6 +300,7 @@ def schedule_cfg():
         "shorts_mode": setting_int("shorts_mode", 0),
         "skip_short": setting_int("skip_short", 2),
         "chapter_breaks": setting_bool("chapter_breaks", True),
+        "wait": setting_int("wait_mode", 0),           # Wait for me: none / listed / all (waiting.py)
         "seasons": seasons_cfg(),
         "reruns": setting_int("summer_reruns", 1),
         "rerun_today": setting("rerun_today", ""),     # hidden: a date for testing reruns

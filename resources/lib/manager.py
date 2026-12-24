@@ -20,6 +20,7 @@ from . import library
 from . import scheduler
 from . import assign
 from . import stations
+from . import waiting
 from .kodiutil import _
 
 D = xbmcgui.Dialog()
@@ -164,7 +165,7 @@ def _matches(items, query):
     return starts + rest
 
 
-def search_pick(heading, items, multi=False, preselected=None, details=None, query="", note=None):
+def search_pick(heading, items, multi=False, preselected=None, details=None, query="", note=None, bulk=False):
     """Kodi's select dialog has no search, which is painful with 1000 tags.
 
     Single mode returns the chosen string (or None).  Multi mode toggles items
@@ -172,7 +173,9 @@ def search_pick(heading, items, multi=False, preselected=None, details=None, que
     user backs out).  Searching matches every typed word anywhere in the
     name; names starting with the text come first.  note: (line, second line)
     shown as the list's first row, above Search (OK on it does nothing; the
-    focus starts on Search), for what doesn't fit in the heading.
+    focus starts on Search), for what doesn't fit in the heading.  bulk: with
+    multi, Select all and Clear all rows at the top (with a search, they act on
+    the names shown).
     """
     details = details or {}
     chosen = list(preselected or [])
@@ -195,6 +198,10 @@ def search_pick(heading, items, multi=False, preselected=None, details=None, que
             rows.append(xbmcgui.ListItem(_("[B]Done  (%d selected)[/B]") % len(chosen),
                                          ", ".join(chosen[:6]) + (" ..." if len(chosen) > 6 else "")))
             actions.append("done")
+            if bulk:
+                rows.append(xbmcgui.ListItem(_("[B]Select all[/B]"), _("The %d shown") % len(matches) if query else ""))
+                rows.append(xbmcgui.ListItem(_("[B]Clear all[/B]"), _("The %d shown") % len(matches) if query else ""))
+                actions += ["all", "none"]
             if chosen:
                 rows.append(xbmcgui.ListItem(_("[B]Show only selected[/B]"), ""))
                 actions.append("selected")
@@ -231,6 +238,12 @@ def search_pick(heading, items, multi=False, preselected=None, details=None, que
                 pos = top
             elif act == "done":
                 return chosen
+            elif act == "all":
+                have = set(chosen)
+                chosen += [m for m in matches if m not in have]
+            elif act == "none":
+                shown = set(matches)
+                chosen = [c for c in chosen if c not in shown]
             elif act == "selected":
                 sel = search_pick(heading + _(" - selected"), list(chosen), True, chosen, details)
                 if sel is not None:
@@ -1062,6 +1075,10 @@ def schedule_inputs(clips=True, lib=False):
     never = library.never_titles()
     if never:                                # only when used: the fingerprint of everyone else stays as it was
         cfg.update(never_air=sorted(never))
+    cfg.pop("wait", None)                    # Wait for me: the same, only when a show waits
+    waits = waiting.fingerprint(K.schedule_cfg())
+    if waits:
+        cfg.update(wait=waits)
     chans = C.load()
     out = {"settings": md5(cfg),
            "channels": md5([{k: v for k, v in c.items() if k not in COSMETIC} for c in chans])}
@@ -1078,7 +1095,7 @@ def code_fingerprint():
     version number) plans breaks differently, so the first run after one refreshes."""
     import hashlib
     h = hashlib.md5(K.ADDON.getAddonInfo("version").encode("utf-8"))
-    for name in ("scheduler.py", "promos.py", "ads.py", "chapters.py", "specials.py",
+    for name in ("scheduler.py", "promos.py", "ads.py", "chapters.py", "specials.py", "waiting.py",
                  os.path.join("..", "ads", "ads.json")):
         try:
             with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name), "rb") as f:
@@ -1387,7 +1404,8 @@ def manager():
         chans = C.load()
         top = [_("[B]+ Add a channel[/B]"), _("[B]Rearrange channel numbers[/B]"),
                _("[B]Lineup tools[/B]  [COLOR grey]build a lineup, move shows, sign-off, station folders[/COLOR]"),
-               _("[B]Shows that never air[/B]  [COLOR grey]kept off every channel's automatic programming[/COLOR]")]
+               _("[B]Shows that never air[/B]  [COLOR grey]kept off every channel's automatic programming[/COLOR]"),
+               _("[B]Shows that wait for me[/B]  [COLOR grey]%s[/COLOR]") % wait_status()]
         rows = list(top)
         for c in chans:
             what = TYPE_SHORT.get(c["type"], c["type"])
@@ -1409,6 +1427,8 @@ def manager():
             lineup_tools()
         elif i == 3:
             never_air()
+        elif i == 4:
+            wait_list()
         else:
             edit_channel(chans[i - len(top)]["id"])
 
@@ -1453,6 +1473,65 @@ def never_air():
     refresh_assignments()                    # a show's home channel is worked out without these
     refresh_if_changed()
     D.notification(TITLE, _("%d shows never air") % len(sel), time=2500)
+    return True
+
+
+def wait_status():
+    """What the Shows that wait for me row says: who waits now."""
+    mode, n = waiting.mode(K.schedule_cfg()), len(waiting.titles())
+    if mode == waiting.ALL:
+        return _("not used: all shows wait")
+    if mode == waiting.NONE:
+        return _("off now (Settings > Channels)")
+    return _("%d shows move on only once you've watched them") % n if n != 1 else \
+        _("1 show moves on only once you've watched it")
+
+
+def wait_list():
+    """Channel manager > Shows that wait for me (also Settings > Channels): the library's TV shows,
+    the ones on the list ticked.  They go on to the next episode only after the viewer has watched
+    the one that aired, on every channel and in every pinned slot (waiting.py).  The list is kept
+    while the setting Wait for me is None or All shows, and this screen says it isn't used then."""
+    saved, mode = waiting.titles(), waiting.mode(K.schedule_cfg())
+    busy = xbmcgui.DialogProgress()
+    busy.create(TITLE, _("Reading your library..."))
+    try:
+        titles = [s["title"] for s in library.all_tvshows()]
+    finally:
+        busy.close()
+    seen, listed = set(), []
+    for t in sorted(titles, key=library.natural_key) + saved:     # (one the library has lost stays on the list)
+        if t.lower() not in seen:
+            seen.add(t.lower())
+            listed.append(t)
+    if not listed:
+        D.ok(TITLE, _("No TV shows in the library"))
+        return False
+    note = {waiting.ALL: (_("[I]All shows wait: this list isn't used[/I]"),
+                          _("It's kept for when you change it back (Settings > Channels > Wait for me)")),
+            waiting.NONE: (_("[I]Wait for me is off: these shows don't wait yet[/I]"),
+                           _("Settings > Channels > Wait for me"))}.get(
+        mode, (_("[I]These shows move on only once you've watched them[/I]"),
+               _("On every channel, and in pinned slots too")))
+    low = set(t.lower() for t in saved)
+    before = [t for t in listed if t.lower() in low]
+    sel = search_pick(_("Shows that wait for me"), listed, multi=True, preselected=before, note=note, bulk=True)
+    if sel is None:
+        return False
+    changed = sorted(sel) != sorted(before)
+    if changed:
+        waiting.save(sel)
+    if sel and mode == waiting.NONE and confirm(
+            _("Wait for me is off, so the shows on your list don't wait yet.[CR][CR]Turn it on for them?"),
+            _("Turn it on"), _("Leave it off")):
+        K.set_setting("wait_mode", waiting.LISTED)
+        mode, changed = waiting.LISTED, True
+    if not changed:
+        return False
+    refresh_if_changed()
+    if mode == waiting.LISTED:
+        D.notification(TITLE, _("%d shows wait for you") % len(sel) if len(sel) != 1 else _("1 show waits for you"),
+                       time=2500)
     return True
 
 
@@ -1829,6 +1908,10 @@ def _editor_rows(ch, chans):
     add("schedule", "slot", _("Programs start on: %s") % ({0: _("no clock (back to back)"), 15: ":00 :15 :30 :45",
                                                          30: _(":00 and :30"), 60: _("the hour")}.get(ch.get("slot"),
                                                                                                str(ch.get("slot")))))
+    if ch.get("slot") == 0 and ch["type"] in PROGRAM_TYPES:
+        add("schedule", "between", _("Between shows: %s") % {"id": _("Station ID only"), "break": _("Short break (about a minute)")}
+            .get(ch.get("between"), _("Off")),
+            _("What airs after each show. Pinned shows still start on time."))
     hidden = set()
     if ch["type"] not in AIR_TYPES:
         hidden.add("adflavour")                 # retro ads run in house breaks only
@@ -1997,6 +2080,15 @@ def _edit_row(key, ch, chans, cid):
                                            _("every 15 minutes"), _("no clock - back to back")])
         if j >= 0:
             ch["slot"] = opts[j]
+    elif key == "between":
+        opts = [None, "id", "break"]
+        cur = ch.get("between")
+        j = D.select(_("Between shows"), [_("Off"), _("Station ID only"), _("Short break (about a minute)")],
+                     preselect=opts.index(cur) if cur in opts else 0)
+        if j == 0:
+            ch.pop("between", None)         # Off: no key, so the schedule stays as it was
+        elif j > 0:
+            ch["between"] = opts[j]
     elif key in ("cpath", "bpath"):
         field = "commercials_path" if key == "cpath" else "bumps_path"
         j = D.select(_("Folder"), [_("Use global setting"), _("Choose folder...")])
@@ -3367,7 +3459,8 @@ optional sign-off clip (anthem, farewell) and sign-on clip from your own folders
 
 [B]Station IDs[/B]
 Give a channel a folder of station ID clips ("You're watching...") and one plays
-between programs, right before the next show starts.
+between programs, right before the next show starts.  A channel with no clock
+has no breaks: switch on Between shows (channel > Schedule) to see them there.
 
 [B]Commercials & bumps[/B]
 Point Settings at a folder of commercials and (optionally) bumps.  Breaks are cut
@@ -3452,6 +3545,7 @@ TOOLS = {
     "rebuild": lambda: refresh_tool(),      # the old Rebuild schedules (favourites, skins)
     "restart_series": lambda: start_series_over(),
     "never_air": lambda: never_air(),
+    "wait_for_me": lambda: wait_list(),
     "folders": lambda: make_station_folders(),
     "reset": lambda: factory_reset(),
     "cckeys": lambda: cc_button(),

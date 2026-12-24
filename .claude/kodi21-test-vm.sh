@@ -321,6 +321,23 @@ make_shorts() {
     echo "Shorties: $(ls $d/*.mp4 | wc -l) episodes"'
 }
 
+make_waits() {
+  # Wait for me: two shows of 3-minute episodes (lineup-wait.json airs them in 5-minute slots, so
+  # wait_rig.py can watch 30%, 60%, 80% and 95% of an airing in real time)
+  in_root 'set -e
+    for s in "Wait Show|navy|8" "Plain Show|maroon|8"; do
+      t="${s%%|*}"; r="${s#*|}"; c="${r%%|*}"; n="${r#*|}"; d="/root/library/tv/$t"; mkdir -p "$d"
+      printf "<tvshow><title>%s</title><genre>Wait Test</genre><studio>Test</studio><plot>Three-minute episodes.</plot></tvshow>\n" "$t" > "$d/tvshow.nfo"
+      for e in $(seq 1 $n); do
+        f="$d/$t S01E0$e"
+        [ -f "$f.mp4" ] || ffmpeg -loglevel error -y -f lavfi -i "color=c=$c:s=320x240:r=10:d=180,drawtext=text=$e:fontsize=120:fontcolor=white:x=(w-tw)/2:y=(h-th)/2" \
+          -f lavfi -i "sine=frequency=$(( 300 + e * 40 )):duration=180" -c:v libx264 -preset ultrafast -crf 40 -g 20 -c:a aac -b:a 32k "$f.mp4"
+        printf "<episodedetails><title>%s part %d</title><season>1</season><episode>%d</episode><plot>Number %d.</plot></episodedetails>\n" "$t" $e $e $e > "$f.nfo"
+      done
+    done
+    echo "Wait Show: $(ls "/root/library/tv/Wait Show"/*.mp4 | wc -l) episodes"'
+}
+
 make_mvs() {
   # 14 short music videos in a folder ("Artist - Title (Year).mp4", 25 fps) for a Boombox
   # channel (lineup-upnext.json: {"type": "musicvideos", "paths": ["/root/library/mv/"]})
@@ -510,6 +527,7 @@ case "${1:-}" in
   library) make_library; scan ;;
   mvs) make_mvs ;;
   shorts) make_shorts; in_root "kodi-send --action='UpdateLibrary(video,/root/library/tv/)' >/dev/null"; sleep 15; status ;;
+  waits) make_waits; in_root "kodi-send --action='UpdateLibrary(video,/root/library/tv/)' >/dev/null"; sleep 15; status ;;
   zap) zap "${2:-30}" "${3:-3}" ;;
   shot) shot "${2:-shot.png}" ;;
   rec) shift; rec "$@" ;;
