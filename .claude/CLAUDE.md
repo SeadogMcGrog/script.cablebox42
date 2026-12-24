@@ -8,7 +8,7 @@ Inspired by FieldStation42, but a separate Kodi-native implementation.
 License MPL-2.0. Maintainer: Seadog McGrog (GitHub `SeadogMcGrog`).
 
 The maintainer's main test box is **CoreELEC 21.3 on an ODROID N2** (HDMI, 7.1 PCM
-output `surround71`, passthrough on for AC3/E-AC3/DTS/TrueHD/DTS-HD, refresh rate
+output `surround71`, passthrough off since about 21 Dec 2026 by choice (don't change it), refresh rate
 "On start/stop"). Always think about CoreELEC and other low-power boxes.
 
 ## Where things are
