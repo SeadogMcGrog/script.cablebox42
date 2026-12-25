@@ -1,4 +1,5 @@
 # CableBox 42
+Before you post a log: if your media paths or stream links contain a password or key, CableBox can write it to Kodi's log. Please check your log and remove it before sharing. Earlier versions do this too. 1.2.5 will hide these automatically.
 
 **Retro cable TV from your own Kodi library. Flip channels, not menus.**
 
