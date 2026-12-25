@@ -24,7 +24,8 @@ import xbmcvfs
 
 import os
 
-from .kodiutil import rpc, load_json, save_json, DURATIONS_FILE, PROFILE, log, setting_int, closing, kodi_setting
+from .kodiutil import rpc, load_json, save_json, DURATIONS_FILE, PROFILE, log, setting_int, closing, kodi_setting, \
+    shown_name
 from . import probe
 from . import titles as tnames
 
@@ -801,7 +802,9 @@ def _resolve_folder(src, pool):
         items = [it for it in (_file_item(p) for p in _walk_checked(path)) if it["dur"] > 0]
         if mode == "sequential":
             if items:
-                pool["series"].append({"key": "seq:" + path, "title": tnames.folder_title(path, log),
+                # a server's top folder (ftp://user:pass@nas/): titled by the server, not the login
+                name = shown_name(path) if "@" in _basename(path) else ""
+                pool["series"].append({"key": "seq:" + path, "title": tnames.folder_title(path, log, name),
                                        "episodes": items})
         else:
             for it in items:
@@ -1481,7 +1484,7 @@ def extras_programme(loose=False):
 MV_PROPS = ["file", "title", "artist", "album", "year", "studio", "runtime", "streamdetails"]
 MVINFO_FILE = os.path.join(PROFILE, "musicvideos.json")
 MV_UNREADABLE_RETRY = 86400        # a file that couldn't be read is tried again a day later
-MV_SKIPPED = {}            # source key -> [(file name, reason)] for the log and Check music videos
+MV_SKIPPED = {}            # source key -> [(path, reason)] for the log and Check music videos
 _MV_CACHE = [None, 0]
 
 
@@ -1615,7 +1618,7 @@ def _resolve_musicvideos(src, pool):
         audio = c.get("a") if c.get("a") is not None else _lib_has_audio(entry)
         why = MV.skip_reason(p, dur, audio)
         if why:
-            skipped.append((_pname(p), why))
+            skipped.append((p, why))
             continue
         if not dur:
             continue                 # not measured yet: airs once the background has read it
@@ -1625,7 +1628,7 @@ def _resolve_musicvideos(src, pool):
                                 "fps": c.get("f") or 0, "mv": info})
     key = json.dumps(src, sort_keys=True)
     if skipped and MV_SKIPPED.get(key) != skipped:
-        log("Music videos skipped: %s" % "; ".join("%s (%s)" % s for s in skipped[:40]), level=xbmc.LOGINFO)
+        log("Music videos skipped: %s" % "; ".join("%s (%s)" % (shown_name(p), w) for p, w in skipped[:40]), level=xbmc.LOGINFO)
     MV_SKIPPED[key] = skipped
 
 
@@ -1721,7 +1724,7 @@ def musicvideos_refresh(abort=lambda: False, pause=None, sources=None, recheck=F
         _POOL_CACHE.clear()
         log("music videos: %d of %d new files measured in %.1f s%s" % (
             done - len([p for p in todo if p in bad]), len(todo), time.time() - t0,
-            "; couldn't read: " + ", ".join(_pname(p) for p in todo if p in bad) if any(p in bad for p in todo) else ""),
+            "; couldn't read: " + ", ".join(shown_name(p) for p in todo if p in bad) if any(p in bad for p in todo) else ""),
             level=xbmc.LOGINFO)
     return done
 
@@ -1735,10 +1738,10 @@ def musicvideos_report(src):
     cache = _mv_cache()
     airs = set(it["path"] for it in pool["singles"])
     skipped = list(MV_SKIPPED.get(json.dumps(src, sort_keys=True), []))
-    names = set(n for n, _w in skipped)
-    waiting = [p for p in paths if p not in airs and _pname(p) not in names and p not in cache["unreadable"]]
-    return {"airs": pool["singles"], "skipped": skipped, "waiting": len(waiting),
-            "unreadable": [_pname(p) for p in paths if p in cache["unreadable"]],
+    left_out = set(p for p, _w in skipped)
+    waiting = [p for p in paths if p not in airs and p not in left_out and p not in cache["unreadable"]]
+    return {"airs": pool["singles"], "skipped": [(shown_name(p), w) for p, w in skipped], "waiting": len(waiting),
+            "unreadable": [shown_name(p) for p in paths if p in cache["unreadable"]],
             "lib": len(lib), "total": len(paths), "folders": folders}
 
 

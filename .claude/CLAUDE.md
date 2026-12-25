@@ -62,6 +62,9 @@ A task often starts as "implement `briefs\<name>.md`".
 - Every user-visible string goes through `_("...")` **and** must exist in `strings.po`
   (exact text). New ids continue after the highest id in the file (ids above 32999
   are fine). Remove entries nothing uses any more.
+- No login, API key or IPTV path in the log or on the screen: a path that is shown goes through `K.no_login(path)` (the
+  whole path) or `K.shown_name(path)` (its last part, never `os.path.basename`), and only the shown text changes.
+  `K.log` masks every line, but a web address hides the rest of its line: mask the path first when text follows it.
 - Never delete or overwrite the user's own files (station folders, clips, logos).
   Folder renames refuse when the target exists.
 - Every screen is one of five kinds, and each kind always works the same way
@@ -527,6 +530,9 @@ A task often starts as "implement `briefs\<name>.md`".
   rules; run seed ranges side by side), `between_ab.py OLD_ZIP [FROM-TO]` (offline: the same random lineups by both builds, Off and
   clocked, entry by entry, fresh and after a refresh or a change), `G:/CableBox42/rig/between/real.py OLD_ZIP NEW_ZIP` (in the rig, its Kodi not used: the rig's library
   from a cached copy, 11 lineups before / after and the pins at 20:00, 21:00 and 22:00 in both modes).
+  Logins and keys: `mask_check.py` (Windows: the table of paths, names taken from paths, every screen that shows one, and
+  the *What's on this channel* count); `secrets_rig.py run` (rig, about a minute: a .strm with a key, a WebDAV folder, missing
+  files with logins; puts the lineup back; lists Kodi's own lines apart). A new row with a path: add it to `mask_check.py`.
   `shadow_check.py` (Windows or rig) fails on a function whose local variable hides a module it
   uses (the retro14 guide bug: `promos = []` in `fill_guide`).
 - **Fresh start without rebuilding:** `reset-profile` wipes only the Kodi profile and

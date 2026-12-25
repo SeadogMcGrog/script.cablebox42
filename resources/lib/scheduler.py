@@ -27,7 +27,7 @@ import time
 
 import xbmc
 
-from .kodiutil import SCHEDULE_DIR, PROFILE, load_json, save_json, log, ensure_dirs, setting_bool
+from .kodiutil import SCHEDULE_DIR, PROFILE, load_json, save_json, log, no_login, ensure_dirs, setting_bool
 from . import library
 from . import channels as chmod
 from . import assign
@@ -3493,7 +3493,7 @@ class ChannelSchedule(object):
                 off = sum(1 for x in others if when is not None and seasons.out_of_season(x, when, self.cfg))
                 log("%s on %s airs the same file as last time (%s): of its other %d episodes %d are marked "
                     "unplayable, %d are missing from disk, %d are out of season"
-                    % (ptr_key.split("|")[-1], self.ch.get("name"), last, len(others), bad, gone, off),
+                    % (ptr_key.split("|")[-1], self.ch.get("name"), no_login(last), len(others), bad, gone, off),
                     level=xbmc.LOGINFO)
         return e
 

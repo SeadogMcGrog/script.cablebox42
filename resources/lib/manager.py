@@ -121,12 +121,12 @@ def _describe_source(s):
             bits.append(_("set: ") + s["set"])
         return _("Movies: ") + ", ".join(bits)
     if t == "folder":
-        return _("Folder (%s): %s") % (s.get("mode", "shows"), s.get("path"))
+        return _("Folder (%s): %s") % (s.get("mode", "shows"), K.no_login(s.get("path")))
     if t == "playlist":
-        return _("Smart playlist: %s") % os.path.basename(s.get("path", ""))
+        return _("Smart playlist: %s") % K.shown_name(s.get("path"))
     if t == "musicvideos":
         if s.get("paths"):
-            return _("Music videos: %s") % ", ".join(s["paths"])
+            return _("Music videos: %s") % ", ".join(K.no_login(p) for p in s["paths"])
         return _("Music videos: Kodi's library and the folders they're in")
     what = {"both": _("movies + shows"), "tv": _("shows"), "movies": _("movies")}.get(s.get("what", "both"), "")
     v = s.get("value")
@@ -144,7 +144,7 @@ def _describe_source(s):
     if t == "movie":
         v = s.get("value") or []
         return _("Movies: ") + ", ".join(v[:3]) + (_(" +%d more") % (len(v) - 3) if len(v) > 3 else "")
-    return str(s)
+    return K.no_login(str(s))
 
 
 def ask_what():
@@ -667,7 +667,7 @@ def ask_musicvideos(old, mode):
 
 
 def _folders_label(folders):
-    return ", ".join(f.rstrip("/\\") for f in folders or [])
+    return ", ".join(K.no_login(f).rstrip("/\\") for f in folders or [])
 
 
 def _mv_line(c):
@@ -1015,7 +1015,7 @@ def setup_summary(chans):
     root = K.setting("stations_folder")
     lines.append("")
     if root:
-        lines.append(_("[B]Station folders[/B]  [COLOR grey]%s[/COLOR]") % root)
+        lines.append(_("[B]Station folders[/B]  [COLOR grey]%s[/COLOR]") % K.no_login(root))
         for c in chans:
             if c["type"] in CLIP_TYPES:
                 lines += folder_lines(c)
@@ -1885,9 +1885,9 @@ def _editor_rows(ch, chans):
     add("breaks", "midroll", _("Break into shows for commercials: %s") % onoff(ch.get("midroll", ch["type"] != "movies")))
     add("breaks", "adflavour", _("Ad flavour: %s") % _ad_flavour_label(ch),
         _("Which retro ads its house breaks run."))
-    add("breaks", "cpath", _("Channel commercials folder: %s") % (ch.get("commercials_path") or _("global")),
+    add("breaks", "cpath", _("Channel commercials folder: %s") % (K.no_login(ch.get("commercials_path")) or _("global")),
         _("This channel's own commercials, instead of the shared folder in Settings."))
-    add("breaks", "bpath", _("Channel bumps folder: %s") % (ch.get("bumps_path") or _("global")),
+    add("breaks", "bpath", _("Channel bumps folder: %s") % (K.no_login(ch.get("bumps_path")) or _("global")),
         _("This channel's own bumps, instead of the shared folder in Settings."))
     sintro = "" if ch.get("intro_path") else stations.kind_folder(folder, "intros")
     add("breaks", "intro", _("Intros before movies: station folder (%d clips)") % stations.count_clips(sintro) if sintro else
@@ -2371,7 +2371,8 @@ def edit_brand_blocks(ch):
 
 # ------------------------------------------------------------------ branding & clips
 def _folder_name(path):
-    return path.rstrip("/\\").replace("\\", "/").split("/")[-1] if path else ""
+    """For the screen only (never a login): not a name to open or rename."""
+    return K.shown_name(path)
 
 
 def _logo_row(ch, ts=None):
@@ -2379,7 +2380,7 @@ def _logo_row(ch, ts=None):
     from . import stations
     br = stations.brand(ch, ts) if ts else stations.brand(dict(ch, brand_blocks=[]))
     path, src = br["logo"], br["logo_from"]
-    name = os.path.basename(path) if path else _("none")
+    name = K.shown_name(path) or _("none")
     detail = {
         "picked": _("The image you chose for this channel."),
         "block_picked": _("The image you chose for this time-of-day name."),
@@ -2390,7 +2391,7 @@ def _logo_row(ch, ts=None):
         "block_logofolder": _("Matched by this time-of-day name in the logo folder (Settings > Channels)."),
         "none": _("Switched off for this channel. Select to choose a logo."),
     }.get(src, _("No logo found. Select to choose an image, or put a logo.png in the channel's folder."))
-    if src in ("folder", "block_folder") and os.path.splitext(name)[0].lower() != "logo":
+    if src in ("folder", "block_folder") and os.path.splitext(os.path.basename(path))[0].lower() != "logo":
         detail += _(" There's no logo.png, so the first image in the folder is used.")
     return _("Logo: %s") % name, detail
 
@@ -2440,11 +2441,11 @@ def station_folder(ch, chans):
             add("root", _("Station folder: not set up"),
                 _("Select to choose where channel folders go (Settings > Channels > Stations folder)."))
         elif folder:
-            add("browse", _("Station folder: %s") % _folder_name(folder), _("Select to look inside. ") + folder)
+            add("browse", _("Station folder: %s") % _folder_name(folder), _("Select to look inside. ") + K.no_login(folder))
         else:
             add("repair", _("Station folder: none yet"),
                 _("Looking for a folder named %s in %s. Select to make it.") % (
-                    " / ".join("'%s'" % n for n in stations.folder_names(ch)[:3]), root))
+                    " / ".join("'%s'" % n for n in stations.folder_names(ch)[:3]), K.no_login(root)))
         for kind in ("bumps", "ids", "commercials"):
             label, detail, _on = _clip_row(ch, kind, folder)
             add("", label, detail)
@@ -2509,9 +2510,9 @@ def _folder_follows(ch, old_folder):
     stations.clear_cache()
     if stations.channel_folder(ch):
         return
-    old, new = _folder_name(old_folder), _safe_name(ch["name"])
+    old, new = old_folder.rstrip("/\\").replace("\\", "/").split("/")[-1], _safe_name(ch["name"])
     if D.yesno(TITLE, _("Rename its station folder too?[CR][CR]%s  ->  %s[CR][CR]Otherwise the channel stops using "
-                        "that folder's logo and clips.") % (old, new),
+                        "that folder's logo and clips.") % (_folder_name(old_folder), new),
                nolabel=_("Leave it"), yeslabel=_("Rename folder")):
         if not stations.rename_folder(old, new):
             D.ok(TITLE, _("Couldn't rename the folder (a folder with that name may already exist)."))
@@ -2521,14 +2522,14 @@ def _logo_label(ch):
     if ch.get("logo") == "none":
         return _("none")
     if ch.get("logo"):
-        return os.path.basename(ch["logo"])
+        return K.shown_name(ch["logo"])
     from . import stations
     br = stations.brand(dict(ch, brand_blocks=[]))
     if not br["logo"]:
         return _("none")
     how = {"folder": _("%s (station folder)"), "logofolder": _("%s (from the logo folder)"),
            "builtin": _("%s (built-in)")}.get(br["logo_from"], "%s")
-    return how % os.path.basename(br["logo"])
+    return how % K.shown_name(br["logo"])
 
 
 def _browse_logo(ch):
@@ -2643,7 +2644,7 @@ def pick_days(heading, current="all"):
 
 
 def _folder_label(path):
-    return (os.path.basename(path.rstrip("/\\")) or path) if path else ""
+    return K.shown_name(path)
 
 
 def pick_intro_folder(heading, current, none_label):
@@ -2679,7 +2680,7 @@ def _no_intro_text(folder, av1, long_, bad):
 def _signoff_label(ch):
     mode = C.signoff_mode(ch)
     if mode == "folder":
-        return os.path.basename(ch["signoff_path"].rstrip("/\\")) or ch["signoff_path"]
+        return K.shown_name(ch["signoff_path"])
     return _("Built-in sign-off card") if mode == "card" else _("none")
 
 
@@ -2694,7 +2695,7 @@ def edit_offair(ch):
         rows += [_("Off-air screen: %s") % dict(styles).get(style, style),
                  _("Sign-off clip (anthem, farewell...): %s") % _signoff_label(ch),
                  _("Sign-on clip (morning start-up): %s") % (
-                     os.path.basename(ch.get("signon_path", "").rstrip("/\\")) or _("none"))]
+                     K.shown_name(ch.get("signon_path")) or _("none"))]
         i = done_select(_("Off-air hours"), rows)
         if i < 0:
             return
@@ -2810,7 +2811,9 @@ def whats_on(ch):
     others = [c for c in C.load() if c["id"] != ch["id"]] + [ch]
     a = assign.compute(others)
     titles = sorted(effective_titles(ch, a), key=library.natural_key)
-    elsewhere = len(raw_titles(ch)) - len(titles) - len(library.hidden_titles(ch))
+    # the never-air list is every channel's: only the titles these sources have count
+    here = set(t.lower() for t in titles + library.hidden_titles(ch))
+    elsewhere = len(set(t.lower() for t in raw_titles(ch)) - here)
     busy.close()
     if not titles:
         D.ok(TITLE, _("Nothing on this channel yet - add programming first."))
@@ -2857,7 +2860,7 @@ def episode_text(e):
     """'S02E05 The Wedding' for a list of episodes."""
     label = e.get("label") or ""
     sub = e.get("sub") or ""
-    return ("%s %s" % (label, sub)).strip() or os.path.basename(e.get("path", ""))
+    return ("%s %s" % (label, sub)).strip() or K.shown_name(e.get("path"))
 
 
 def file_text(eps, index=None, path=None):
@@ -3294,23 +3297,23 @@ def check_fillers():
     for n, (label, path) in enumerate(paths):
         pd.update(int(100.0 * n / len(paths)), label)
         ok, bad, long_, av1 = library.filler_report(path)
-        out.append(_("[B]%s[/B]  [COLOR grey]%s[/COLOR]") % (label, path))
+        out.append(_("[B]%s[/B]  [COLOR grey]%s[/COLOR]") % (label, K.no_login(path)))
         if ok:
             out.append(_("  %d usable clips, %d minutes total, %ds to %ds long") % (
                 len(ok), sum(ok) // 60, min(ok), max(ok)))
         else:
             out.append(_("  [COLOR red]No usable clips found[/COLOR]"))
         if bad:
-            exts = sorted(set(os.path.splitext(b)[1].lower() for b in bad))
+            exts = sorted(set(os.path.splitext(library._basename(b))[1].lower() for b in bad))
             out.append(_("  [COLOR orange]%d clips skipped - length unreadable (%s):[/COLOR]") % (len(bad), " ".join(exts)))
-            out += ["     " + os.path.basename(b) for b in bad[:12]]
+            out += ["     " + K.shown_name(b) for b in bad[:12]]
             if len(bad) > 12:
                 out.append("     ...")
         if long_:
             out.append(_("  %d clips longer than 10 minutes skipped") % len(long_))
         if av1:
             out.append(_("  [COLOR orange]%d AV1 clips skipped (no hardware decoding):[/COLOR]") % len(av1))
-            out += ["     " + os.path.basename(b) for b in av1[:12]]
+            out += ["     " + K.shown_name(b) for b in av1[:12]]
             if len(av1) > 12:
                 out.append("     ...")
         out.append("")
@@ -3321,7 +3324,7 @@ def check_fillers():
     if bad_now:
         out[0:0] = [_("[B]Videos that wouldn't play[/B]  [COLOR grey]kept off the air for 3 days, "
                       "then tried again[/COLOR]")] + \
-            ["  %s  [COLOR grey]%s[/COLOR]" % (os.path.basename(p), time.strftime("%b %d %H:%M", time.localtime(at)))
+            ["  %s  [COLOR grey]%s[/COLOR]" % (K.shown_name(p), time.strftime("%b %d %H:%M", time.localtime(at)))
              for p, at, _why in bad_now[:30]] + (["  ..."] if len(bad_now) > 30 else []) + \
             [_("  Check that each file plays from Kodi's own menus.  A damaged file can often be "
                "re-downloaded or remuxed.")]
@@ -3675,8 +3678,8 @@ def check_skipped():
     lines = [_("Shorter than %d min (Settings > Channels > Skip episodes shorter than). "
                "Their series go on to the next real episode; the files stay where they are.") % limit, ""]
     for path, series, label, secs in sorted(eps, key=lambda e: (e[1].lower(), e[2], e[0])):
-        lines.append(_("%s  %s  (%d:%02d)") % (series, label or os.path.basename(path), int(secs) // 60, int(secs) % 60))
-        lines.append("    " + path)
+        lines.append(_("%s  %s  (%d:%02d)") % (series, label or K.shown_name(path), int(secs) // 60, int(secs) % 60))
+        lines.append("    " + K.no_login(path))
     xbmcgui.Dialog().textviewer(_("Skipped episodes"), "[CR]".join(lines))
 
 
@@ -3832,7 +3835,7 @@ def make_station_folders(ask=True, report=True):
     stations.clear_cache()
     if not report:
         return made
-    lines = [_("[B]Station folders[/B]  [COLOR grey]%s[/COLOR]") % root,
+    lines = [_("[B]Station folders[/B]  [COLOR grey]%s[/COLOR]") % K.no_login(root),
              _("%d new folders made - nothing that was already there was changed.") % made, ""]
     for c in chans:
         if c["type"] in CLIP_TYPES:
@@ -3897,8 +3900,8 @@ def folder_lines(c):
         return [_("%s   [COLOR orange]no folder[/COLOR]") % head]
     counts = ", ".join("%s %d" % (k, stations.count_clips(stations.kind_folder(f, k))) for k in CLIP_KINDS)
     logo = stations._image_in(f)
-    out = [_("%s   [COLOR grey]%s[/COLOR]") % (head, f.rstrip("/\\").replace("\\", "/").split("/")[-1]),
-           _("        %s   logo: %s") % (counts, os.path.basename(logo) if logo else _("none"))]
+    out = [_("%s   [COLOR grey]%s[/COLOR]") % (head, _folder_name(f)),
+           _("        %s   logo: %s") % (counts, K.shown_name(logo) or _("none"))]
     for b in c.get("brand_blocks") or []:
         bf = stations._subfolder(f, b.get("name"), b.get("call"), loose=True)
         if bf:

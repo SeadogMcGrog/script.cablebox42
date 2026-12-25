@@ -50,7 +50,7 @@ def reason(src, title_l, meta, studios):
         return _("Your pick") if src.get("explicit") or len(_vals(src.get("value"))) <= assign.BROAD_LIST \
             else _("On a long show list")
     if t == "folder":
-        return _("Folder %s") % os.path.basename(src.get("path", "").rstrip("/\\"))
+        return _("Folder %s") % K.shown_name(src.get("path"))
     if t == "network":
         hit = [s for s in studios.get(title_l, []) if s.lower() in set(v.lower() for v in _vals(src.get("value")))]
         return _("%s network match") % (hit[0] if hit else ", ".join(_vals(src.get("value"))[:2]))
@@ -61,7 +61,7 @@ def reason(src, title_l, meta, studios):
     if t == "tag":
         return _("Kodi tag %s") % ", ".join("'%s'" % v for v in _vals(src.get("value"))[:2])
     if t == "playlist":
-        return _("Playlist %s") % os.path.basename(str(src.get("value") or src.get("path") or ""))
+        return _("Playlist %s") % K.shown_name(str(src.get("value") or src.get("path") or ""))
     if t == "keyword":
         return _("Title contains '%s'") % ", ".join(_vals(src.get("value")))
     if t in ("tvgenre", "movies") and (src.get("value") if t == "tvgenre" else src.get("genre")):

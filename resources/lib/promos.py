@@ -418,7 +418,7 @@ def extras_promos(path, title=""):
                 dur = library.durations().get(p)
                 if 0 < dur <= EXTRAS_MAX:
                     out.append({"path": p, "dur": float(dur),
-                                "title": os.path.splitext(os.path.basename(p.replace("\\", "/")))[0]})
+                                "title": os.path.splitext(library._basename(p))[0]})
             break
         library.durations().save()
     except Exception as exc:

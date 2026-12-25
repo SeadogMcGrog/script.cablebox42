@@ -1743,7 +1743,7 @@ class TVWindow(xbmcgui.WindowXML):
         except Exception as exc:
             K.log("unqueue: %s" % exc)
         if why:
-            K.log("Queued %s dropped: %s" % (q["e"].get("p"), why), xbmc.LOGINFO)
+            K.log("Queued %s dropped: %s" % (K.no_login(q["e"].get("p")), why), xbmc.LOGINFO)
 
     def take_queued(self, e, key, now):
         """The slot of e has started.  If e is the queued item, Kodi is on it
@@ -1825,7 +1825,7 @@ class TVWindow(xbmcgui.WindowXML):
             self.retries += 1
             if self.retries <= 1 and not self.file_missing(e.get("p")):
                 K.log("%s stopped %.1f s after it was opened - opening it again" % (
-                    e.get("p"), self.stopped_at - self.play_started_at if self.stopped_at else since), xbmc.LOGINFO)
+                    K.no_login(e.get("p")), self.stopped_at - self.play_started_at if self.stopped_at else since), xbmc.LOGINFO)
                 self.play(e, now)
                 return
             if e.get("k") == "show":
@@ -1999,7 +1999,7 @@ class TVWindow(xbmcgui.WindowXML):
         if t < nxt["s"]:
             self.early_to = (self.ch["id"], nxt)
         K.log("Part of %s ended at its mark (%.2f s) by the picture, %+.2f s from its slot end" % (
-            os.path.basename(e["p"]), mark, t - e["e"]), xbmc.LOGINFO)
+            K.shown_name(e["p"]), mark, t - e["e"]), xbmc.LOGINFO)
         self.start_entry(nxt, (self.ch["id"], nxt["s"]), min(t, nxt["s"]))    # the break's first item from its start
         return True
 
@@ -2014,7 +2014,7 @@ class TVWindow(xbmcgui.WindowXML):
             a = random.choice(fit)
             self.fill_last = (e["s"], a["path"])
             K.log("%s ended %.1f s before its slot: filling with %s" % (
-                os.path.basename(e.get("p") or ""), e["e"] - now, a["path"]), xbmc.LOGINFO)
+                K.shown_name(e.get("p")), e["e"] - now, a["path"]), xbmc.LOGINFO)
             self.play({"p": a["path"], "o": 0, "s": now, "t": a.get("title")}, now)
             self.set_mode("video")
         elif self.prop_mode not in ("card", "station", "upnext"):
@@ -2118,7 +2118,7 @@ class TVWindow(xbmcgui.WindowXML):
                     x["p"] = real["path"]
                     x.pop("cr", None)        # credits were found in the other file
                 K.log("Missing file %s: the library's other file for %s %s airs instead: %s"
-                      % (path, e.get("t", ""), e.get("lb", ""), real["path"]), xbmc.LOGINFO)
+                      % (K.no_login(path), e.get("t", ""), e.get("lb", ""), real["path"]), xbmc.LOGINFO)
             else:
                 need = sum(x["e"] - x["s"] for x in parts)
                 it = self._substitute_pick({path}, need, e)
@@ -2145,7 +2145,7 @@ class TVWindow(xbmcgui.WindowXML):
                         b[k] = v
                     else:
                         b.pop(k, None)
-                K.log("Missing file %s: stand-in for the rest of the slot: %s" % (path, it["path"]),
+                K.log("Missing file %s: stand-in for the rest of the slot: %s" % (K.no_login(path), it["path"]),
                       xbmc.LOGINFO)
             s.save()
             here = s.entry_at(e["s"] + 0.001)
@@ -2535,7 +2535,7 @@ class TVWindow(xbmcgui.WindowXML):
             return
         self.our_files.add(actual)
         self.aliases[actual] = pp[0]
-        K.log("Kodi plays %s as %s" % (pp[0], actual), xbmc.LOGINFO)
+        K.log("Kodi plays %s as %s" % (K.no_login(pp[0]), actual), xbmc.LOGINFO)
 
     # player callbacks (other thread)
     def on_av_started(self):
@@ -2586,7 +2586,7 @@ class TVWindow(xbmcgui.WindowXML):
             self.cc.started(actual)      # captions as the viewer left them, on the next tick
         elif path and self.cur_entry and self.cur_entry.get("k") == "show":
             K.log("Captions: playing %s but the programme on now is %s - not treated as the programme"
-                  % (actual, self.programme_path()), xbmc.LOGINFO)
+                  % (K.no_login(actual), K.no_login(self.programme_path())), xbmc.LOGINFO)
 
     def start_measured(self, path):
         """At AV start of a tune-in partway in: how far behind the real clock the
@@ -3250,7 +3250,7 @@ class TVWindow(xbmcgui.WindowXML):
             bg["fails"] += 1
             if bg["fails"] >= 3:
                 K.log("Guide/weather music: nothing from %s would play - giving up for this visit"
-                      % bg["folder"], xbmc.LOGINFO)
+                      % K.no_login(bg["folder"]), xbmc.LOGINFO)
                 self.bg = None
                 return
         bg["playing"] = False
@@ -3270,7 +3270,7 @@ class TVWindow(xbmcgui.WindowXML):
             pl.add(f)
             self.our_files.add(f)
         bg["len"] = pl.size()
-        K.log("Guide/weather music: another round of %d from %s (%s)" % (len(more), bg["folder"], why),
+        K.log("Guide/weather music: another round of %d from %s (%s)" % (len(more), K.no_login(bg["folder"]), why),
               xbmc.LOGINFO)
 
     # ----------------------------------------------------------- dialogs
@@ -3315,7 +3315,8 @@ class TVWindow(xbmcgui.WindowXML):
             playing = ""
         e = self.cur_entry or {}
         K.log("Captions: no menu entry - on now: %s %s | playing: %s (as %s) | ours: %s" % (
-            e.get("k"), self.programme_path(), playing, self.requested(playing), self.playing_ours()),
+            e.get("k"), *[K.no_login(p) for p in (self.programme_path(), playing, self.requested(playing))],
+            self.playing_ours()),
             xbmc.LOGINFO)
 
     def cc_menu(self):
