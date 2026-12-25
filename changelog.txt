@@ -1,3 +1,15 @@
+v1.2.5 (2026-12-24)
+- Logins and keys stay out of Kodi's log (found in the Kodi repository's review). When a folder's or a video's path
+  carries its login, CableBox's log lines now show smb://***@nas/tv/a.mkv. Of a web or stream address only the server
+  is left (http://server/***), because IPTV links and .strm files often hold a login or a key in the rest. Kodi itself
+  can still log full addresses, and a log saved with an earlier CableBox may hold a login: look before you post one
+- The same on screen: folder rows, station folders, the weekly planner, Video check, Check music videos and the
+  messages that name a folder or a file. Only the text changes; your saved folders and playlists stay as they are
+- A programme named after a web file no longer has the address's key in its title
+- Channel manager > What's on this channel: the message about shows that air on their own home channels took away every
+  show on the Shows that never air list, also the ones that have nothing to do with the channel, so its count was too
+  low or the message didn't come up
+
 v1.2.4 (2026-12-19)
 - Number keys (Discussion #32): typing a channel number no longer brings up Kodi's seek bar or sets a time to jump
   to (OK right after a number could jump the programme there). Number keys enter a channel number whatever a keymap
