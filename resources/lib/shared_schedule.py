@@ -1,13 +1,12 @@
 """Protocol-agnostic shared schedule coordination over Kodi VFS (nfs://, smb://, local).
 
-Layout under ``<share_root>``:
-    clients.json                          Registry of clients, priorities, allowed profiles
-    <profile>/
-        channels.json                     Shared channel list for this profile
-        schedules/<file>.json             Shared schedule files for this profile
-        meta.json                         Last refresh timestamp / owner / version
-        refresh_lock.json                 Expiring lease held by the active refresher
-        heartbeats/<client_id>.json       Active client presence & session start time
+Layout under ``<share_root>/<profile>``:
+    clients.json                          Registry of clients and priorities for this profile
+    channels.json                         Shared channel list for this profile
+    schedules/<file>.json                 Shared schedule files for this profile
+    meta.json                             Last refresh timestamp / owner / version
+    refresh_lock.json                     Expiring lease held by the active refresher
+    heartbeats/<client_id>.json           Active client presence & session start time
 
 Everything is opt-in and degrades safely to the client's local cache when the
 share is unreachable.
@@ -185,20 +184,21 @@ def write_json(path, data):
 
 # ---------------------------------------------------------------- registry & election
 
-def load_clients_registry(root):
-    """Return the ``clients.json`` mapping keyed by client_id (or empty dict)."""
-    data = read_json(vfs_join(root, "clients.json"), default={})
+def load_clients_registry(root, profile):
+    """Return the per-profile ``clients.json`` mapping keyed by client_id."""
+    data = read_json(vfs_join(profile_dir(root, profile), "clients.json"), default={})
     if not isinstance(data, dict):
         return {}
     clients = data.get("clients", data)
     return clients if isinstance(clients, dict) else {}
 
 
-def register_client_if_missing(root, client_id, priority=0, profile=None, now=None):
-    """Ensure ``client_id`` exists in ``clients.json`` without overwriting existing entries."""
+def register_client_if_missing(root, profile, client_id, priority=0, now=None):
+    """Ensure ``client_id`` exists in this profile's ``clients.json`` without overwriting existing entries."""
     now = time.time() if now is None else now
     cid = sanitize_name(client_id)
-    path = vfs_join(root, "clients.json")
+    pdir = profile_dir(root, profile)
+    path = vfs_join(pdir, "clients.json")
     data = read_json(path, default={})
     if not isinstance(data, dict):
         data = {}
@@ -208,14 +208,11 @@ def register_client_if_missing(root, client_id, priority=0, profile=None, now=No
         data["clients"] = clients
     if cid in clients:
         return clients, False
-    _mkdirs(root)
-    entry = {
+    _mkdirs(pdir)
+    clients[cid] = {
         "priority": int(priority),
         "first_seen": float(now),
     }
-    if profile:
-        entry["profiles"] = [sanitize_name(profile)]
-    clients[cid] = entry
     write_json(path, data)
     return clients, True
 

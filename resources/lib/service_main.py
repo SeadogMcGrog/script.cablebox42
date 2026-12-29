@@ -98,7 +98,7 @@ def run():
             root, profile, cid = scfg["root"], scfg["profile"], scfg["client_id"]
             try:
                 registry, _added = shared_schedule.register_client_if_missing(
-                    root, cid, priority=scfg["priority"], profile=profile
+                    root, profile, cid, priority=scfg["priority"]
                 )
                 allowed, prio = shared_schedule.effective_client_info(
                     registry, cid, fallback_priority=scfg["priority"], profile=profile
