@@ -15,6 +15,7 @@ share is unreachable.
 import json
 import os
 import re
+import socket
 import time
 
 try:
@@ -74,7 +75,13 @@ def load_config():
     except Exception:
         enabled = K.ADDON.getSetting("shared_schedule_enabled").lower() == "true"
     root = (K.ADDON.getSetting("shared_schedule_path") or "").strip()
-    client_id = sanitize_name(K.ADDON.getSetting("shared_client_id"), fallback="client")
+    raw_id = (K.ADDON.getSetting("shared_client_id") or "").strip()
+    if not raw_id:
+        try:
+            raw_id = socket.gethostname()
+        except Exception:
+            raw_id = ""
+    client_id = sanitize_name(raw_id, fallback="client")
     profile_override = (K.ADDON.getSetting("shared_profile_override") or "").strip()
     try:
         priority = int(K.ADDON.getSetting("shared_client_priority") or 0)
@@ -185,6 +192,32 @@ def load_clients_registry(root):
         return {}
     clients = data.get("clients", data)
     return clients if isinstance(clients, dict) else {}
+
+
+def register_client_if_missing(root, client_id, priority=0, profile=None, now=None):
+    """Ensure ``client_id`` exists in ``clients.json`` without overwriting existing entries."""
+    now = time.time() if now is None else now
+    cid = sanitize_name(client_id)
+    path = vfs_join(root, "clients.json")
+    data = read_json(path, default={})
+    if not isinstance(data, dict):
+        data = {}
+    clients = data.get("clients")
+    if not isinstance(clients, dict):
+        clients = {}
+        data["clients"] = clients
+    if cid in clients:
+        return clients, False
+    _mkdirs(root)
+    entry = {
+        "priority": int(priority),
+        "first_seen": float(now),
+    }
+    if profile:
+        entry["profiles"] = [sanitize_name(profile)]
+    clients[cid] = entry
+    write_json(path, data)
+    return clients, True
 
 
 def effective_client_info(registry, client_id, fallback_priority=0, profile=None):
