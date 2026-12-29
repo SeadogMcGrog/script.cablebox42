@@ -1,6 +1,6 @@
 """Protocol-agnostic shared schedule coordination over Kodi VFS (nfs://, smb://, local).
 
-Layout under ``<share_root>/<profile>``:
+Layout directly under ``<share_root>`` (each profile points to its own folder):
     clients.json                          Registry of clients and priorities for this profile
     channels.json                         Shared channel list for this profile
     schedules/<file>.json                 Shared schedule files for this profile
@@ -230,8 +230,8 @@ def effective_client_info(registry, client_id, fallback_priority=0, profile=None
     return True, int(entry.get("priority", fallback_priority))
 
 
-def profile_dir(root, profile):
-    return vfs_join(root, sanitize_name(profile))
+def profile_dir(root, profile=None):
+    return (root or "").rstrip("/\\")
 
 
 def write_heartbeat(root, profile, client_id, priority, started_at, now=None):
