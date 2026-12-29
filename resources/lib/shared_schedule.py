@@ -35,6 +35,21 @@ DEFAULT_HEARTBEAT_TTL_S = 180            # ignore heartbeats older than 3 minute
 DEFAULT_LEASE_TTL_S = 300                # 5 minute lock lease before takeover
 DEFAULT_GRACE_WINDOW_S = 8               # wait so higher-priority clients can join
 
+SYNC_FILES = (
+    "channels.json",
+    "assign.json",
+    "chapters.json",
+    "codecs.json",
+    "durations.json",
+    "episode_labels.json",
+    "extras.json",
+    "never_air.json",
+    "series.json",
+    "skipped.json",
+    "library.gen",
+    "applied.json",
+)
+
 _SAFE_NAME = re.compile(r"[^A-Za-z0-9._-]+")
 
 
@@ -404,18 +419,19 @@ def sync_with_remote(root, profile, local_profile_dir=None, local_schedule_dir=N
     pushed = 0
     try:
         _mkdirs(pdir)
-        # 1. channels.json
-        ch_local = os.path.join(local_profile_dir, "channels.json")
-        ch_remote = vfs_join(pdir, "channels.json")
-        l_mt = _mtime(ch_local)
-        r_mt = _mtime(ch_remote)
-        if l_mt > r_mt + 1.0 and l_mt > 0:
-            _write_text(ch_remote, _read_text(ch_local))
-            pushed += 1
-        elif r_mt > l_mt + 1.0 and r_mt > 0:
-            os.makedirs(local_profile_dir, exist_ok=True)
-            _write_text(ch_local, _read_text(ch_remote))
-            pulled += 1
+        # 1. top-level shared library / programming files
+        for name in SYNC_FILES:
+            lp = os.path.join(local_profile_dir, name)
+            rp = vfs_join(pdir, name)
+            l_mt = _mtime(lp)
+            r_mt = _mtime(rp)
+            if l_mt > r_mt + 1.0 and l_mt > 0:
+                _write_text(rp, _read_text(lp))
+                pushed += 1
+            elif r_mt > l_mt + 1.0 and r_mt > 0:
+                os.makedirs(local_profile_dir, exist_ok=True)
+                _write_text(lp, _read_text(rp))
+                pulled += 1
 
         # 2. schedules/*.json
         sched_remote = vfs_join(pdir, "schedules")
