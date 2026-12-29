@@ -97,9 +97,11 @@ def run():
         if scfg["enabled"]:
             root, profile, cid = scfg["root"], scfg["profile"], scfg["client_id"]
             try:
-                registry, _added = shared_schedule.register_client_if_missing(
+                registry, added = shared_schedule.register_client_if_missing(
                     root, profile, cid, priority=scfg["priority"]
                 )
+                if added:
+                    K.log("shared schedule: registered client '%s' (priority %d)" % (cid, scfg["priority"]), xbmc.LOGINFO)
                 allowed, prio = shared_schedule.effective_client_info(
                     registry, cid, fallback_priority=scfg["priority"], profile=profile
                 )

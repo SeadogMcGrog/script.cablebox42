@@ -460,4 +460,10 @@ def sync_with_remote(root, profile, local_profile_dir=None, local_schedule_dir=N
                 pulled += 1
     except Exception as exc:
         K.log_err("shared schedule sync failed (using local cache): %s" % exc)
+    if pulled or pushed:
+        try:
+            K.log("shared schedule sync: pulled %d, pushed %d file(s)" % (pulled, pushed),
+                  xbmc.LOGINFO if xbmc is not None else 1)
+        except Exception:
+            pass
     return pulled, pushed
