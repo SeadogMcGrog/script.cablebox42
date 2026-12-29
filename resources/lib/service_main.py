@@ -108,7 +108,7 @@ def run():
                     return
                 shared_schedule.write_heartbeat(root, profile, cid, prio, session_started)
                 if not shared_schedule.is_refresh_due(root, profile, interval_s=scfg["refresh_interval_s"]):
-                    shared_schedule.pull_to_local(root, profile)
+                    shared_schedule.sync_with_remote(root, profile)
                     return
                 if scfg["grace_s"] > 0 and monitor.waitForAbort(scfg["grace_s"]):
                     return
@@ -117,10 +117,10 @@ def run():
                 )
                 winner = shared_schedule.elect_refresher(hbs)
                 if winner and winner.get("client_id") != cid:
-                    shared_schedule.pull_to_local(root, profile)
+                    shared_schedule.sync_with_remote(root, profile)
                     return
                 if not shared_schedule.try_acquire_lock(root, profile, cid, prio, lease_s=scfg["lease_s"]):
-                    shared_schedule.pull_to_local(root, profile)
+                    shared_schedule.sync_with_remote(root, profile)
                     return
                 refreshed = False
                 try:
@@ -129,7 +129,7 @@ def run():
                         lineup = scheduler.Lineup(K.schedule_cfg())
                         lineup.ensure_all(abort=lambda: monitor.abortRequested() or tv_running())
                         library.durations().save()
-                        shared_schedule.push_from_local(root, profile)
+                        shared_schedule.sync_with_remote(root, profile)
                         refreshed = True
                 finally:
                     shared_schedule.release_lock(root, profile, cid, refreshed=refreshed)

@@ -115,6 +115,16 @@ def _exists(path):
     return os.path.exists(path)
 
 
+def _mtime(path):
+    """Return file modification time as float seconds, or 0.0 if missing/unavailable."""
+    try:
+        if xbmcvfs is not None and "://" in path:
+            return float(xbmcvfs.Stat(path).st_mtime())
+        return float(os.path.getmtime(path))
+    except Exception:
+        return 0.0
+
+
 def _mkdirs(path):
     if xbmcvfs is not None and "://" in path:
         return bool(xbmcvfs.mkdirs(path))
@@ -381,25 +391,57 @@ def pull_to_local(root, profile, local_profile_dir=None, local_schedule_dir=None
     return copied
 
 
-def push_from_local(root, profile, local_profile_dir=None, local_schedule_dir=None):
-    """Publish local ``channels.json`` and ``schedules/*.json`` to the shared profile folder."""
+def sync_with_remote(root, profile, local_profile_dir=None, local_schedule_dir=None):
+    """Bidirectionally sync ``channels.json`` and ``schedules/*.json`` by newest mtime.
+
+    Returns ``(pulled, pushed)`` counts. Safe to call in the background: if the
+    share is unreachable, local files are left untouched.
+    """
     local_profile_dir = local_profile_dir or K.PROFILE
     local_schedule_dir = local_schedule_dir or K.SCHEDULE_DIR
     pdir = profile_dir(root, profile)
-    _mkdirs(pdir)
+    pulled = 0
     pushed = 0
-    ch_local = os.path.join(local_profile_dir, "channels.json")
-    if os.path.exists(ch_local):
-        _write_text(vfs_join(pdir, "channels.json"), _read_text(ch_local))
-        pushed += 1
-    if os.path.isdir(local_schedule_dir):
+    try:
+        _mkdirs(pdir)
+        # 1. channels.json
+        ch_local = os.path.join(local_profile_dir, "channels.json")
+        ch_remote = vfs_join(pdir, "channels.json")
+        l_mt = _mtime(ch_local)
+        r_mt = _mtime(ch_remote)
+        if l_mt > r_mt + 1.0 and l_mt > 0:
+            _write_text(ch_remote, _read_text(ch_local))
+            pushed += 1
+        elif r_mt > l_mt + 1.0 and r_mt > 0:
+            os.makedirs(local_profile_dir, exist_ok=True)
+            _write_text(ch_local, _read_text(ch_remote))
+            pulled += 1
+
+        # 2. schedules/*.json
         sched_remote = vfs_join(pdir, "schedules")
-        _mkdirs(sched_remote)
-        for name in os.listdir(local_schedule_dir):
-            if not name.endswith(".json"):
-                continue
-            local_path = os.path.join(local_schedule_dir, name)
-            if os.path.isfile(local_path):
-                _write_text(vfs_join(sched_remote, name), _read_text(local_path))
+        _dirs, remote_files = _listdir(sched_remote)
+        remote_set = {n for n in remote_files if n.endswith(".json")}
+        local_set = set()
+        if os.path.isdir(local_schedule_dir):
+            local_set = {
+                n for n in os.listdir(local_schedule_dir)
+                if n.endswith(".json") and os.path.isfile(os.path.join(local_schedule_dir, n))
+            }
+        all_names = sorted(local_set | remote_set)
+        if all_names:
+            os.makedirs(local_schedule_dir, exist_ok=True)
+            _mkdirs(sched_remote)
+        for name in all_names:
+            lp = os.path.join(local_schedule_dir, name)
+            rp = vfs_join(sched_remote, name)
+            lm = _mtime(lp) if name in local_set else 0.0
+            rm = _mtime(rp) if name in remote_set else 0.0
+            if lm > rm + 1.0 and lm > 0:
+                _write_text(rp, _read_text(lp))
                 pushed += 1
-    return pushed
+            elif rm > lm + 1.0 and rm > 0:
+                _write_text(lp, _read_text(rp))
+                pulled += 1
+    except Exception as exc:
+        K.log_err("shared schedule sync failed (using local cache): %s" % exc)
+    return pulled, pushed
