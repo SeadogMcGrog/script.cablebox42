@@ -1,0 +1,375 @@
+"""Protocol-agnostic shared schedule coordination over Kodi VFS (nfs://, smb://, local).
+
+Layout under ``<share_root>``:
+    clients.json                          Registry of clients, priorities, allowed profiles
+    <profile>/
+        channels.json                     Shared channel list for this profile
+        schedules/<file>.json             Shared schedule files for this profile
+        meta.json                         Last refresh timestamp / owner / version
+        refresh_lock.json                 Expiring lease held by the active refresher
+        heartbeats/<client_id>.json       Active client presence & session start time
+
+Everything is opt-in and degrades safely to the client's local cache when the
+share is unreachable.
+"""
+import json
+import os
+import re
+import time
+
+try:
+    import xbmc
+except ImportError:
+    xbmc = None
+
+try:
+    import xbmcvfs
+except ImportError:
+    xbmcvfs = None
+
+from . import kodiutil as K
+
+
+DEFAULT_REFRESH_INTERVAL_S = 6 * 3600    # 6 hours between scheduled refreshes
+DEFAULT_HEARTBEAT_TTL_S = 180            # ignore heartbeats older than 3 minutes
+DEFAULT_LEASE_TTL_S = 300                # 5 minute lock lease before takeover
+DEFAULT_GRACE_WINDOW_S = 8               # wait so higher-priority clients can join
+
+_SAFE_NAME = re.compile(r"[^A-Za-z0-9._-]+")
+
+
+def sanitize_name(name, fallback="default"):
+    """Return a filesystem/VFS-safe directory name for a profile or client id."""
+    cleaned = _SAFE_NAME.sub("_", (name or "").strip()).strip("._-")
+    return cleaned or fallback
+
+
+def vfs_join(base, *parts):
+    """Join path segments preserving Kodi VFS URL schemes (nfs://, smb://)."""
+    base = (base or "").rstrip("/\\")
+    if "://" in base:
+        clean = [p.strip("/\\") for p in parts if p]
+        return "/".join([base] + clean)
+    return os.path.join(base, *parts)
+
+
+def current_profile_name(override=""):
+    """Return the sanitized active Kodi profile name."""
+    if override and override.strip():
+        return sanitize_name(override)
+    if xbmc is not None:
+        try:
+            label = xbmc.getInfoLabel("System.ProfileName")
+            if label:
+                return sanitize_name(label)
+        except Exception:
+            pass
+    return "master"
+
+
+def load_config():
+    """Read shared-schedule settings from Kodi add-on settings."""
+    try:
+        enabled = K.ADDON.getSettingBool("shared_schedule_enabled")
+    except Exception:
+        enabled = K.ADDON.getSetting("shared_schedule_enabled").lower() == "true"
+    root = (K.ADDON.getSetting("shared_schedule_path") or "").strip()
+    client_id = sanitize_name(K.ADDON.getSetting("shared_client_id"), fallback="client")
+    profile_override = (K.ADDON.getSetting("shared_profile_override") or "").strip()
+    try:
+        priority = int(K.ADDON.getSetting("shared_client_priority") or 0)
+    except (TypeError, ValueError):
+        priority = 0
+    try:
+        grace_s = int(K.ADDON.getSetting("shared_election_grace") or DEFAULT_GRACE_WINDOW_S)
+    except (TypeError, ValueError):
+        grace_s = DEFAULT_GRACE_WINDOW_S
+    try:
+        lease_s = int(K.ADDON.getSetting("shared_lease_ttl") or DEFAULT_LEASE_TTL_S)
+    except (TypeError, ValueError):
+        lease_s = DEFAULT_LEASE_TTL_S
+    return {
+        "enabled": bool(enabled and root),
+        "root": root,
+        "client_id": client_id,
+        "priority": priority,
+        "profile": current_profile_name(profile_override),
+        "grace_s": max(0, grace_s),
+        "lease_s": max(30, lease_s),
+        "heartbeat_ttl_s": DEFAULT_HEARTBEAT_TTL_S,
+        "refresh_interval_s": DEFAULT_REFRESH_INTERVAL_S,
+    }
+
+
+# ---------------------------------------------------------------- VFS helpers
+
+def _exists(path):
+    if xbmcvfs is not None and "://" in path:
+        return bool(xbmcvfs.exists(path))
+    return os.path.exists(path)
+
+
+def _mkdirs(path):
+    if xbmcvfs is not None and "://" in path:
+        return bool(xbmcvfs.mkdirs(path))
+    os.makedirs(path, exist_ok=True)
+    return True
+
+
+def _listdir(path):
+    if xbmcvfs is not None and "://" in path:
+        try:
+            dirs, files = xbmcvfs.listdir(path)
+            return list(dirs), list(files)
+        except Exception:
+            return [], []
+    try:
+        entries = os.listdir(path)
+    except OSError:
+        return [], []
+    dirs, files = [], []
+    for name in entries:
+        full = os.path.join(path, name)
+        (dirs if os.path.isdir(full) else files).append(name)
+    return dirs, files
+
+
+def _read_text(path):
+    if xbmcvfs is not None and "://" in path:
+        f = xbmcvfs.File(path, "r")
+        try:
+            return f.read()
+        finally:
+            f.close()
+    with open(path, "r", encoding="utf-8") as f:
+        return f.read()
+
+
+def _write_text(path, text):
+    if xbmcvfs is not None and "://" in path:
+        f = xbmcvfs.File(path, "w")
+        try:
+            return bool(f.write(text))
+        finally:
+            f.close()
+    parent = os.path.dirname(path)
+    if parent and not os.path.isdir(parent):
+        os.makedirs(parent, exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(text)
+    os.replace(tmp, path)
+    return True
+
+
+def read_json(path, default=None):
+    try:
+        if not _exists(path):
+            return default
+        raw = _read_text(path)
+        return json.loads(raw) if raw else default
+    except Exception:
+        return default
+
+
+def write_json(path, data):
+    return _write_text(path, json.dumps(data, indent=2, sort_keys=True))
+
+
+# ---------------------------------------------------------------- registry & election
+
+def load_clients_registry(root):
+    """Return the ``clients.json`` mapping keyed by client_id (or empty dict)."""
+    data = read_json(vfs_join(root, "clients.json"), default={})
+    if not isinstance(data, dict):
+        return {}
+    clients = data.get("clients", data)
+    return clients if isinstance(clients, dict) else {}
+
+
+def effective_client_info(registry, client_id, fallback_priority=0, profile=None):
+    """Return (allowed, priority) for ``client_id`` on ``profile``."""
+    entry = registry.get(client_id) if isinstance(registry, dict) else None
+    if not isinstance(entry, dict):
+        return True, int(fallback_priority)
+    allowed_profiles = entry.get("profiles")
+    if profile and isinstance(allowed_profiles, list) and allowed_profiles:
+        safe_allowed = {sanitize_name(p) for p in allowed_profiles}
+        if sanitize_name(profile) not in safe_allowed:
+            return False, int(entry.get("priority", fallback_priority))
+    return True, int(entry.get("priority", fallback_priority))
+
+
+def profile_dir(root, profile):
+    return vfs_join(root, sanitize_name(profile))
+
+
+def write_heartbeat(root, profile, client_id, priority, started_at, now=None):
+    now = time.time() if now is None else now
+    hb_dir = vfs_join(profile_dir(root, profile), "heartbeats")
+    _mkdirs(hb_dir)
+    payload = {
+        "client_id": sanitize_name(client_id),
+        "priority": int(priority),
+        "started_at": float(started_at),
+        "updated_at": float(now),
+        "profile": sanitize_name(profile),
+    }
+    return write_json(vfs_join(hb_dir, payload["client_id"] + ".json"), payload)
+
+
+def active_heartbeats(root, profile, now=None, ttl_s=DEFAULT_HEARTBEAT_TTL_S, registry=None):
+    """Return list of non-stale heartbeat dicts eligible for ``profile``."""
+    now = time.time() if now is None else now
+    hb_dir = vfs_join(profile_dir(root, profile), "heartbeats")
+    _dirs, files = _listdir(hb_dir)
+    active = []
+    for name in files:
+        if not name.endswith(".json"):
+            continue
+        hb = read_json(vfs_join(hb_dir, name))
+        if not isinstance(hb, dict):
+            continue
+        updated_at = float(hb.get("updated_at", 0))
+        if now - updated_at > ttl_s:
+            continue
+        cid = sanitize_name(hb.get("client_id", name[:-5]))
+        allowed, prio = effective_client_info(
+            registry, cid, fallback_priority=hb.get("priority", 0), profile=profile
+        )
+        if not allowed:
+            continue
+        entry = dict(hb)
+        entry["client_id"] = cid
+        entry["priority"] = prio
+        active.append(entry)
+    return active
+
+
+def elect_refresher(heartbeats):
+    """Pick the winning client dict from active heartbeats.
+
+    Tie-break order:
+      1. Highest priority tier
+      2. Longest active session (earliest ``started_at``)
+      3. Lexicographically smallest ``client_id``
+    """
+    if not heartbeats:
+        return None
+    return min(
+        heartbeats,
+        key=lambda hb: (
+            -int(hb.get("priority", 0)),
+            float(hb.get("started_at", 0)),
+            str(hb.get("client_id", "")),
+        ),
+    )
+
+
+def is_refresh_due(root, profile, now=None, interval_s=DEFAULT_REFRESH_INTERVAL_S):
+    now = time.time() if now is None else now
+    meta = read_json(vfs_join(profile_dir(root, profile), "meta.json"), default={})
+    if not isinstance(meta, dict):
+        return True
+    last_at = float(meta.get("last_refresh_at", 0) or 0)
+    if last_at <= 0:
+        return True
+    return (now - last_at) >= interval_s
+
+
+def try_acquire_lock(root, profile, client_id, priority, now=None, lease_s=DEFAULT_LEASE_TTL_S):
+    """Acquire or renew the expiring refresh lease. Returns True if held by ``client_id``."""
+    now = time.time() if now is None else now
+    pdir = profile_dir(root, profile)
+    _mkdirs(pdir)
+    lock_path = vfs_join(pdir, "refresh_lock.json")
+    current = read_json(lock_path)
+    if isinstance(current, dict):
+        holder = current.get("holder")
+        expires_at = float(current.get("expires_at", 0) or 0)
+        if holder and holder != client_id and expires_at > now:
+            return False
+    write_json(lock_path, {
+        "holder": client_id,
+        "priority": int(priority),
+        "acquired_at": float(now),
+        "expires_at": float(now + lease_s),
+    })
+    verify = read_json(lock_path)
+    return isinstance(verify, dict) and verify.get("holder") == client_id
+
+
+def release_lock(root, profile, client_id, refreshed=False, now=None):
+    now = time.time() if now is None else now
+    pdir = profile_dir(root, profile)
+    lock_path = vfs_join(pdir, "refresh_lock.json")
+    current = read_json(lock_path)
+    if isinstance(current, dict) and current.get("holder") == client_id:
+        write_json(lock_path, {
+            "holder": None,
+            "priority": 0,
+            "acquired_at": 0,
+            "expires_at": 0,
+        })
+    if refreshed:
+        meta_path = vfs_join(pdir, "meta.json")
+        meta = read_json(meta_path, default={})
+        if not isinstance(meta, dict):
+            meta = {}
+        meta["last_refresh_at"] = float(now)
+        meta["last_refreshed_by"] = client_id
+        meta["version"] = int(meta.get("version", 0)) + 1
+        write_json(meta_path, meta)
+
+
+# ---------------------------------------------------------------- sync helpers
+
+def pull_to_local(root, profile, local_profile_dir=None, local_schedule_dir=None):
+    """Copy shared ``channels.json`` and ``schedules/*.json`` into local cache."""
+    local_profile_dir = local_profile_dir or K.PROFILE
+    local_schedule_dir = local_schedule_dir or K.SCHEDULE_DIR
+    pdir = profile_dir(root, profile)
+    copied = 0
+    try:
+        ch_remote = vfs_join(pdir, "channels.json")
+        if _exists(ch_remote):
+            os.makedirs(local_profile_dir, exist_ok=True)
+            _write_text(os.path.join(local_profile_dir, "channels.json"), _read_text(ch_remote))
+            copied += 1
+        sched_remote = vfs_join(pdir, "schedules")
+        _dirs, files = _listdir(sched_remote)
+        if files:
+            os.makedirs(local_schedule_dir, exist_ok=True)
+            for name in files:
+                if not name.endswith(".json"):
+                    continue
+                content = _read_text(vfs_join(sched_remote, name))
+                _write_text(os.path.join(local_schedule_dir, name), content)
+                copied += 1
+    except Exception as exc:
+        K.log_err("shared schedule pull failed (using local cache): %s" % exc)
+    return copied
+
+
+def push_from_local(root, profile, local_profile_dir=None, local_schedule_dir=None):
+    """Publish local ``channels.json`` and ``schedules/*.json`` to the shared profile folder."""
+    local_profile_dir = local_profile_dir or K.PROFILE
+    local_schedule_dir = local_schedule_dir or K.SCHEDULE_DIR
+    pdir = profile_dir(root, profile)
+    _mkdirs(pdir)
+    pushed = 0
+    ch_local = os.path.join(local_profile_dir, "channels.json")
+    if os.path.exists(ch_local):
+        _write_text(vfs_join(pdir, "channels.json"), _read_text(ch_local))
+        pushed += 1
+    if os.path.isdir(local_schedule_dir):
+        sched_remote = vfs_join(pdir, "schedules")
+        _mkdirs(sched_remote)
+        for name in os.listdir(local_schedule_dir):
+            if not name.endswith(".json"):
+                continue
+            local_path = os.path.join(local_schedule_dir, name)
+            if os.path.isfile(local_path):
+                _write_text(vfs_join(sched_remote, name), _read_text(local_path))
+                pushed += 1
+    return pushed
