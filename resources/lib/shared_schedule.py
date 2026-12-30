@@ -140,6 +140,52 @@ def _mtime(path):
         return 0.0
 
 
+def _is_blank_data(text, filename=""):
+    """Return True if file content is empty or represents a blank/unpopulated database."""
+    stripped = (text or "").strip()
+    if not stripped or stripped in ("{}", "[]", "null"):
+        return True
+    if filename == "channels.json":
+        try:
+            data = json.loads(stripped)
+            if isinstance(data, list):
+                return len(data) == 0
+            if isinstance(data, dict):
+                chans = data.get("channels")
+                if chans is None or (isinstance(chans, list) and len(chans) == 0):
+                    return len(data) == 0 or "channels" in data
+        except Exception:
+            return False
+    return False
+
+
+def _sync_direction(lp, rp, l_mt, r_mt, filename=""):
+    """Decide whether to 'push', 'pull', or None for a single file pair.
+
+    Non-blank data always beats blank/empty data regardless of mtime, so a
+    brand-new client cannot overwrite a populated shared copy.
+    """
+    has_l = l_mt > 0
+    has_r = r_mt > 0
+    if not has_l and not has_r:
+        return None
+    if has_l and not has_r:
+        return "push"
+    if has_r and not has_l:
+        return "pull"
+    l_blank = _is_blank_data(_read_text(lp), filename)
+    r_blank = _is_blank_data(_read_text(rp), filename)
+    if l_blank and not r_blank:
+        return "pull"
+    if r_blank and not l_blank:
+        return "push"
+    if l_mt > r_mt + 1.0:
+        return "push"
+    if r_mt > l_mt + 1.0:
+        return "pull"
+    return None
+
+
 def _mkdirs(path):
     if xbmcvfs is not None and "://" in path:
         return bool(xbmcvfs.mkdirs(path))
@@ -423,12 +469,11 @@ def sync_with_remote(root, profile, local_profile_dir=None, local_schedule_dir=N
         for name in SYNC_FILES:
             lp = os.path.join(local_profile_dir, name)
             rp = vfs_join(pdir, name)
-            l_mt = _mtime(lp)
-            r_mt = _mtime(rp)
-            if l_mt > r_mt + 1.0 and l_mt > 0:
+            action = _sync_direction(lp, rp, _mtime(lp), _mtime(rp), filename=name)
+            if action == "push":
                 _write_text(rp, _read_text(lp))
                 pushed += 1
-            elif r_mt > l_mt + 1.0 and r_mt > 0:
+            elif action == "pull":
                 os.makedirs(local_profile_dir, exist_ok=True)
                 _write_text(lp, _read_text(rp))
                 pulled += 1
@@ -452,10 +497,11 @@ def sync_with_remote(root, profile, local_profile_dir=None, local_schedule_dir=N
             rp = vfs_join(sched_remote, name)
             lm = _mtime(lp) if name in local_set else 0.0
             rm = _mtime(rp) if name in remote_set else 0.0
-            if lm > rm + 1.0 and lm > 0:
+            action = _sync_direction(lp, rp, lm, rm, filename=name)
+            if action == "push":
                 _write_text(rp, _read_text(lp))
                 pushed += 1
-            elif rm > lm + 1.0 and rm > 0:
+            elif action == "pull":
                 _write_text(lp, _read_text(rp))
                 pulled += 1
     except Exception as exc:
