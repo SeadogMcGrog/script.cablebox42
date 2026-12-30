@@ -1748,6 +1748,66 @@ The fictional station logos in `resources/stations` were made with an AI image
 generator and are released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
 (public domain): use them however you like. See `resources/stations/LICENSE.txt`.
 
+## Shared schedule (multiple Kodi clients)
+
+If you run CableBox 42 on more than one Kodi device (for example, Android TV
+streamers or a desktop PC) against the same media library, you can share the
+channel lineup and schedules through a network folder (`nfs://`, `smb://`, or a
+local path) without needing a dedicated master server or extra open ports.
+
+This feature is **off by default**; standalone setups are unchanged.
+
+### Setup
+
+1. Create a folder on your share for each Kodi profile you want to keep in sync
+   (each profile has its own `settings.xml`, so one profile can be shared while
+   another stays local).
+2. On each client, open **Add-on Settings → Shared schedule**:
+   - **Enable shared schedule (NFS / SMB / local)**: turn on.
+   - **Shared schedule folder**: point to that profile's shared folder.
+   - **Client ID** *(optional)*: leave blank to auto-detect from the device's
+     hostname, or set a custom name.
+   - **Election priority**: higher number wins when multiple clients are online
+     and a refresh is due (e.g., `100` for an Android TV box, `10` for a phone).
+   - **Profile name override** *(optional)*: overrides the label stored in
+     heartbeats if needed.
+   - **Election grace window** *(default `8` s)*: short wait so higher-priority
+     clients can join before a lower-priority client starts a refresh.
+   - **Refresh lease timeout** *(default `300` s)*: how long another client
+     waits before taking over if the active refresher stops responding.
+3. Restart Kodi. Each client registers itself automatically in `clients.json`
+   inside that folder without overwriting any custom priorities you edit there.
+
+### What is synced
+
+Files are synced bidirectionally by newest modification time (`1.0` s jitter
+tolerance). **Non-blank data always beats blank data**, so a brand-new client
+pulls the populated shared copy instead of overwriting it.
+
+- **Synced:** `channels.json`, `assign.json`, `chapters.json`, `codecs.json`,
+  `durations.json`, `episode_labels.json`, `extras.json`, `never_air.json`,
+  `series.json`, `skipped.json`, `library.gen`, `applied.json`, and
+  `schedules/*.json`.
+- **Kept local:** `settings.xml`, `progress_restore.json`, `state.json`, and
+  `state.json.lock`.
+
+If the share is temporarily unreachable, clients continue using their last local
+copy.
+
+### How election works
+
+When a refresh is due, active clients write a heartbeat under `heartbeats/` and
+pick a single refresher in this order:
+
+1. Highest **priority** (from `clients.json`, or the local setting if unlisted)
+2. Longest active session (earliest `started_at`)
+3. Smallest `client_id` (tie-breaker)
+
+The winner acquires `refresh_lock.json`, runs the refresh, syncs the updated
+files back to the share, and updates `meta.json`.
+
+---
+
 The BACKLOT logo and corner bug (`resources/stations/backlot.png`,
 `backlot_bug.png`) are original artwork made with Gemini, Google's AI image
 generator, for CableBox 42, and are also released under CC0.
