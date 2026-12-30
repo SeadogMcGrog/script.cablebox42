@@ -134,4 +134,14 @@
         <setting label="34478" type="lsep"/>
         <setting id="dev_tools" type="bool" label="33429" default="false"/>
     </category>
+    <!-- Shared schedule -->
+    <category label="Shared schedule">
+        <setting id="shared_schedule_enabled" type="bool" label="Enable shared schedule (NFS / SMB / local)" default="false"/>
+        <setting id="shared_schedule_path" type="folder" label="Shared schedule folder" source="files" default="" enable="eq(-1,true)"/>
+        <setting id="shared_client_id" type="text" label="Client ID" default="" enable="eq(-2,true)"/>
+        <setting id="shared_client_priority" type="number" label="Election priority (higher wins)" default="10" enable="eq(-3,true)"/>
+        <setting id="shared_profile_override" type="text" label="Profile name override (optional)" default="" enable="eq(-4,true)"/>
+        <setting id="shared_election_grace" type="number" label="Election grace window (seconds)" default="8" enable="eq(-5,true)"/>
+        <setting id="shared_lease_ttl" type="number" label="Refresh lease timeout (seconds)" default="300" enable="eq(-6,true)"/>
+    </category>
 </settings>

@@ -89,7 +89,55 @@ def run():
     def tv_running():
         return home.getProperty("cablebox42.running") == "1"
 
+    session_started = time.time()
+
     def topup():
+        from . import shared_schedule
+        scfg = shared_schedule.load_config()
+        if scfg["enabled"]:
+            root, profile, cid = scfg["root"], scfg["profile"], scfg["client_id"]
+            try:
+                registry, added = shared_schedule.register_client_if_missing(
+                    root, profile, cid, priority=scfg["priority"]
+                )
+                if added:
+                    K.log("shared schedule: registered client '%s' (priority %d)" % (cid, scfg["priority"]), xbmc.LOGINFO)
+                allowed, prio = shared_schedule.effective_client_info(
+                    registry, cid, fallback_priority=scfg["priority"], profile=profile
+                )
+                if not allowed:
+                    shared_schedule.pull_to_local(root, profile)
+                    return
+                shared_schedule.write_heartbeat(root, profile, cid, prio, session_started)
+                if not shared_schedule.is_refresh_due(root, profile, interval_s=scfg["refresh_interval_s"]):
+                    shared_schedule.sync_with_remote(root, profile)
+                    return
+                if scfg["grace_s"] > 0 and monitor.waitForAbort(scfg["grace_s"]):
+                    return
+                hbs = shared_schedule.active_heartbeats(
+                    root, profile, ttl_s=scfg["heartbeat_ttl_s"], registry=registry
+                )
+                winner = shared_schedule.elect_refresher(hbs)
+                if winner and winner.get("client_id") != cid:
+                    shared_schedule.sync_with_remote(root, profile)
+                    return
+                if not shared_schedule.try_acquire_lock(root, profile, cid, prio, lease_s=scfg["lease_s"]):
+                    shared_schedule.sync_with_remote(root, profile)
+                    return
+                refreshed = False
+                try:
+                    if os.path.exists(K.CHANNELS_FILE):
+                        from . import scheduler, library
+                        lineup = scheduler.Lineup(K.schedule_cfg())
+                        lineup.ensure_all(abort=lambda: monitor.abortRequested() or tv_running())
+                        library.durations().save()
+                        shared_schedule.sync_with_remote(root, profile)
+                        refreshed = True
+                finally:
+                    shared_schedule.release_lock(root, profile, cid, refreshed=refreshed)
+                return
+            except Exception as exc:
+                K.log_err("shared schedule sync failed (falling back to local): %s" % exc)
         if not os.path.exists(K.CHANNELS_FILE):
             return
         from . import scheduler, library
